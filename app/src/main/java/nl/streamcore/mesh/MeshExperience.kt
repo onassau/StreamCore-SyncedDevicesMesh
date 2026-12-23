@@ -159,11 +159,15 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                             RadioButton(selected = theme == id, onClick = null, modifier = Modifier.padding(horizontal = 12.dp)); Text(label)
                                         }
                                     }
+                                    val hostGrant = remember { MeshHostGrant(activity) }
+                                    var host by remember { mutableStateOf(hostGrant.current()) }
+                                    Text(if (host != null) t("Core-host gekoppeld","Core host paired") else t("Geen Core-host gekoppeld","No Core host paired"))
+                                    if (host != null) OutlinedButton(onClick = { if (hostGrant.revoke()) host = null }) { Text(t("Trek hosttoegang in","Revoke host access")) }
                                     MeshAction(t("Onboarding opnieuw bekijken","Review onboarding")) { go(0) }
                                 }
                                 MeshSection(t("Over & diagnostiek","About & diagnostics"), Icons.Default.Info) {
-                                    Text("Synced Devices Mesh · 0.4.1-alpha", style = MaterialTheme.typography.labelMedium)
-                                    Text(t("Core-koppeling en automatische synchronisatie zijn nog niet beschikbaar.","Core integration and automatic synchronization are not available yet."))
+                                    Text("Synced Devices Mesh · 0.4.2-alpha", style = MaterialTheme.typography.labelMedium)
+                                    Text(t("Core-IPC is beschikbaar voor status en synthetische overdracht; echte catalogusdata is nog geblokkeerd.","Core IPC supports status and synthetic delivery; real catalog data remains gated."))
                                     Text("IPTV, the way it should be. Powerful. No ads. No nonsense.")
                                 }
                             }
