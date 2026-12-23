@@ -22,3 +22,7 @@ This is single local inbound queue groundwork. Per-peer outbound tracking, durab
 ## Verification
 
 Synthetic unit and Android instrumentation fixtures cover codec compatibility, deterministic event IDs, AES-GCM tamper and associated data, reopening persisted queue, exact ACK, stale ACK, replay, capacity, scope mismatch, deny-by-default caller checks, expiry versus ACK, and revocation. Physical UAT separate.
+
+## v0.3.3 synthetic transport adapter
+
+The [signed delta lab](lab-delta-exchange.md) exercises the journal in an isolated synthetic database with separate encryption key. The peer receipt confirms journal acceptance or duplicate only, never a Core acknowledgment. Repeated same-day signed observations have the same event ID and cannot resurrect an acknowledged or discarded payload. Epoch reset discards pending synthetic payloads from that peer; existing minimal receipts expire normally. No production transport or Core adapter is exposed.

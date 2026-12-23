@@ -58,3 +58,7 @@ Lease optimization is not a distributed lock: partitions may duplicate calls, no
 - Positive and negative cross-APK host pairing, forged UID, changed signer, revoke, unknown version, bad types/lengths, wrong correlation, process death, stale lease and no-addon regression.
 - Synthetic catalog only before real-source integrity evidence; physical two-device opt-in and no credential/history export.
 - Current code in `MeshIpcContract.kt` declares operation IDs and validates scope-bound typed request payloads; ProviderScopedProtocol.kt implements task/content IDs and signature primitives; no scoped record wire mapper or journal. Wire mapper, reply encoding, Android authorization and service are a follow-up; this document specifies them so Core does not depend on Mesh-specific implementation.
+
+## v0.3.3 network lab boundary
+
+The [pair epoch and signed delta lab](lab-delta-exchange.md) is not host IPC. Its scope identifier and transport receipt are not accepted as a real catalog authorization or a committed Core ACK. Host adapter must negotiate production scope and independently validate entitlement, generation, record/signature and expected revision before atomic application. No Android Binder or platform type enters the peer framing.
