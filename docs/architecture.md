@@ -99,3 +99,7 @@ See [Mesh IPC v1](mesh-ipc-v1.md). Proposed host protocol intentionally independ
 ## Roadmap
 
 See [README](../README.md) for staged versions. No official signed publication.
+
+## v0.4.3 actual single-item pilot
+
+See [actual scoped knowledge pilot](real-knowledge-pilot.md). Live Core Binder challenges revalidate local eligibility; production SCK1 has distinct framing from SCS1/3/4 fixtures. No actual catalog replication or automatic application.

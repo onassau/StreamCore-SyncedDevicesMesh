@@ -33,6 +33,9 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
     var scopeLab by remember { mutableStateOf(false) }
     var deltaLab by remember { mutableStateOf(false) }
     var taskLab by remember { mutableStateOf(false) }
+    var realMode by remember { mutableStateOf(false) }
+    var realReady by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { while (true) { realReady = RealHostBridge.current() != null; delay(500) } }
     var taskAvailable by remember { mutableStateOf(true) }
     var resetting by remember { mutableStateOf(false) }
     var resetConfirm by remember { mutableStateOf(false) }
@@ -100,10 +103,12 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
             blePermission.launch(BlePermissions.required(true))
             return
         }
-        val doDelta = scopeLab && deltaLab
+        val real = if (realMode) RealHostBridge.current()?.takeIf { it.claim() } else null
+        if (realMode && real == null) { status = "Start a current real-item session in Core first."; return }
+        val doDelta = !realMode && scopeLab && deltaLab
         val doTask = doDelta && taskLab
         val available = taskAvailable
-        val offer = if (scopeLab) ScopeLabOffer.fixture(listen, differentProvider, noOverlap) else null
+        val offer = if (!realMode && scopeLab) ScopeLabOffer.fixture(listen, differentProvider, noOverlap) else null
         stop()
         val token = ProbeCancellation()
         active = token
@@ -124,7 +129,7 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
             try {
                 val identity = MeshTlsIdentity.load()
                 val delta = if (doDelta) LabDeltaAdapter(activity.applicationContext, membership, expected, checkNotNull(offer), taskMode = doTask, taskAvailable = available) else null
-                if (listen) lan.listen(local, identity, membership, expected, token, offer, { scopeResult = it }, delta, { deltaResult = it }) { number ->
+                if (listen) lan.listen(local, identity, membership, expected, token, offer, { scopeResult = it }, delta, { deltaResult = it }, real) { number ->
                     val waiting = "Waiting up to 45 seconds. Address: ${local.address.hostAddress}  Port: $number"
                     update(waiting)
                     if (advertiseBle) {
@@ -143,10 +148,10 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                         }.getOrNull()
                         if (advertisement == null) update("$waiting · Use manual address")
                     }
-                } else lan.connect(local, checkNotNull(destination), checkNotNull(destinationPort), identity, membership, expected, token, offer, { scopeResult = it }, delta, { deltaResult = it })
+                } else lan.connect(local, checkNotNull(destination), checkNotNull(destinationPort), identity, membership, expected, token, offer, { scopeResult = it }, delta, { deltaResult = it }, real)
                 val result = scopeResult
                 val delivered = deltaResult
-                update(if (delivered != null) "Synthetic sync · " +
+                update(if (real != null) "Real scoped session completed. Review the result in Core." else if (delivered != null) "Synthetic sync · " +
                     (if (delivered.reusedEpoch) "epoch reused" else "new epoch") + " · " +
                     "Sent ${delivered.sent} · received ${delivered.received} · skipped ${delivered.skipped}" +
                     (if (delivered.equalRoot) " · equal Merkle root" else " · journal receipt only") +
@@ -161,7 +166,7 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                     else "Synthetic scope test · same provider · ${result.commonItems} common items.", true)
             } catch (_: Exception) {
                 update("Probe failed or expired. Check pairing, local network, test mode and epoch state.", true)
-            } finally { advertisement?.close(); bleAdvertisement?.close(); token.close() }
+            } finally { if (real != null) RealHostBridge.finish(real, null); advertisement?.close(); bleAdvertisement?.close(); token.close() }
         }
     }
 
@@ -190,7 +195,11 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
         }
         val canStart = !resetting && active == null && selected != null && peers.any { it == peer }
         Row {
-            Checkbox(checked = scopeLab, onCheckedChange = { scopeLab = it }, enabled = canStart)
+            Checkbox(checked = realMode, onCheckedChange = { realMode = it }, enabled = canStart && realReady)
+            Text(if (realReady) "Real scoped knowledge (one selected Core item)" else "Real scoped knowledge · start session in Core")
+        }
+        Row {
+            Checkbox(checked = scopeLab, onCheckedChange = { scopeLab = it }, enabled = canStart && !realMode)
             Text("Synthetic provider overlap test (enable on both devices)")
         }
         if (scopeLab) {
