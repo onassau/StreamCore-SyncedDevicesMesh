@@ -17,3 +17,7 @@ Bilateral pairing and local network selection as before. Enable Synthetic provid
 ## Cross-platform & validation
 
 Fixed big-endian frame, TLS, standard HMAC/HKDF and explicit state are independent of OS; ScopedDeltaWire v1 uses JVM modified UTF-8 (see platform architecture); a portable replacement or independent conformance implementation is mandatory before production interoperability. Android instrumentation exercises real pinned Keystore TLS, new/reused epoch, duplicate suppression, provider mismatch, no overlap and one-sided reset. JVM tests check token isolation. Physical two-device tests and production security review remain pending. Next: incremental bounded reconciliation and per-peer cursors; only later Core integration and authorized catalog evidence.
+
+## v0.3.4 evolution
+
+[SCS3 incremental reconciliation](delta-reconciliation.md) supersedes SCS2 for the delta lab; the epoch derivation and encrypted storage remain compatible, but the frame version is deliberately incompatible. It exchanges up to 16 offered events and uses exact receipt checkpoints instead of resending a single record every time.

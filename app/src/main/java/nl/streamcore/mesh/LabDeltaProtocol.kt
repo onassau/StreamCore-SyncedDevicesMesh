@@ -14,7 +14,8 @@ internal interface LabEpochSlot {
     fun saveNew(secret: ByteArray)
 }
 
-internal data class LabDeltaResult(val reusedEpoch: Boolean, val duplicate: Boolean)
+internal data class LabDeltaResult(val reusedEpoch: Boolean, val sent: Int, val received: Int,
+    val skipped: Int, val equalRoot: Boolean)
 
 internal object LabDeltaProtocol {
     private const val SIZE = 32
@@ -31,12 +32,14 @@ internal object LabDeltaProtocol {
         return ProviderItemScope(hex(provider), hex(item))
     }
 
-    /** Execute only after the SCS2 scope check, on the same mutually pinned TLS session.
+    /** Execute only after the SCS3 scope check, on the same mutually pinned TLS session.
      * The caller checks local consent, current peer and scope before each phase.
      * Missing or unequal stored epochs fail closed; no automatic recovery or fallback. */
     fun exchange(inputStream: InputStream, outputStream: OutputStream, listener: Boolean, binding: String,
         slot: LabEpochSlot, requireAuthorized: () -> Unit,
-        sign: (ProviderItemScope) -> SignedScopedObservation,
+        sign: (ProviderItemScope) -> List<SignedScopedObservation>,
+        known: (ProviderItemScope) -> Set<String>?,
+        hasReceipt: (ProviderItemScope, String) -> Boolean,
         admit: (ProviderItemScope, SignedScopedObservation) -> IngestResult): LabDeltaResult {
         requireAuthorized()
         val input = DataInputStream(inputStream)
@@ -89,36 +92,16 @@ internal object LabDeltaProtocol {
             require(MessageDigest.isEqual(confirmation, peerConfirmation))
             val scope = scope(key, binding)
             requireAuthorized()
-            val record = sign(scope)
-            require(record.attestation.scope == scope)
-            fun send() {
-                requireAuthorized()
-                val encoded = ScopedDeltaWire.encode(record)
-                output.writeShort(encoded.size); output.write(encoded); output.flush()
-                val receipt = input.readUnsignedByte()
-                require(receipt in 1..2)
-                require(hex(input.fixed()) == ScopedDeltaWire.eventId(record))
-            }
-            fun receive(): Boolean {
-                requireAuthorized()
-                val length = input.readUnsignedShort()
-                require(length in 1..ScopedDeltaWire.MAX_RECORD_BYTES)
-                val incoming = ScopedDeltaWire.decode(ByteArray(length).also { input.readFully(it) })
-                require(incoming.attestation.scope == scope)
-                requireAuthorized()
-                val result = admit(scope, incoming)
-                require(result == IngestResult.ACCEPTED || result == IngestResult.DUPLICATE)
-                requireAuthorized()
-                // Receipt means accepted into the pending journal, NOT committed by Core.
-                output.writeByte(if (result == IngestResult.DUPLICATE) 2 else 1)
-                output.write(hexToBytes(ScopedDeltaWire.eventId(incoming))); output.flush()
-                return result == IngestResult.DUPLICATE
-            }
-            val duplicate = if (listener) receive().also { send() } else { send(); receive() }
+            val records = sign(scope)
+            fun send() = DeltaReconciliation.send(input, output, scope, records, requireAuthorized)
+            fun receive() = DeltaReconciliation.receive(input, output, scope, requireAuthorized,
+                { known(scope) }, { hasReceipt(scope, it) }, { admit(scope, it) })
+            val sent: Int
+            val received: ReceivedPage
+            if (listener) { received = receive(); sent = send() }
+            else { sent = send(); received = receive() }
             requireAuthorized()
-            return LabDeltaResult(reused, duplicate)
+            return LabDeltaResult(reused, sent, received.transferred, received.skipped, received.equalRoot)
         } finally { secret?.fill(0) }
     }
-
-    private fun hexToBytes(value: String) = value.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 }

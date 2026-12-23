@@ -28,7 +28,7 @@ internal data class ScopeProbeResult(val sameProvider: Boolean, val commonItems:
 
 internal object ScopeProbe {
     const val MAGIC = 0x53435331 // SCS1; independent of APK version
-    const val DELTA_MAGIC = 0x53435332 // SCS2, explicitly selected delta lab
+    const val DELTA_MAGIC = 0x53435333 // SCS3, explicitly selected delta lab
     const val MAX_ITEMS = 128
     private const val SIZE = 32
     private val random = SecureRandom()

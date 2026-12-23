@@ -158,6 +158,35 @@ internal class DeltaJournal(context: Context, private val membership: DeviceMemb
         }
     }
 
+    /** Exact, scoped replay receipt inventory. No titles or payloads and no cross-peer cursor.
+     * More than one bounded page disables root equality; exact individual queries still work. */
+    @Synchronized fun receiptPage(scope: ProviderItemScope, signer: String, now: Long,
+        locallyEligible: () -> Boolean): Set<String>? {
+        require(DeltaMerkle.validId(signer) && now >= 0)
+        if (!locallyEligible() || membership.trustedKey(signer) == null) return null
+        val db = writableDatabase
+        prune(db, now)
+        val ids = db.query("deltas", arrayOf("event"),
+            "household=? AND provider=? AND item=? AND signer=? AND expires>?",
+            arrayOf(membership.household, scope.providerToken, scope.itemToken, signer, now.toString()),
+            null, null, "event", (DeltaMerkle.MAX_EVENTS + 1).toString()).use { cursor ->
+            buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) }
+        }
+        return if (ids.size <= DeltaMerkle.MAX_EVENTS && locallyEligible() &&
+            membership.trustedKey(signer) != null) ids else null
+    }
+
+    @Synchronized fun hasReceipt(scope: ProviderItemScope, signer: String, event: String, now: Long,
+        locallyEligible: () -> Boolean): Boolean {
+        require(DeltaMerkle.validId(signer) && DeltaMerkle.validId(event) && now >= 0)
+        if (!locallyEligible() || membership.trustedKey(signer) == null) return false
+        val found = readableDatabase.query("deltas", arrayOf("event"),
+            "household=? AND provider=? AND item=? AND signer=? AND event=? AND expires>?",
+            arrayOf(membership.household, scope.providerToken, scope.itemToken, signer, event, now.toString()),
+            null, null, null, "1").use { it.moveToFirst() }
+        return found && locallyEligible() && membership.trustedKey(signer) != null
+    }
+
     /** Only after Core confirms its own durable transaction. Never ACK merely on network receipt.
      * Exact event match prevents an old ACK from deleting a newer replacement. */
     @Synchronized fun acknowledge(expected: ScopedLookup, eventId: String, now: Long,

@@ -74,6 +74,10 @@ See [delta journal](delta-journal.md). Inbound scoped queue uses app-private SQL
 
 [Encrypted delta exchange](lab-delta-exchange.md) uses the SCS2 test mode, independently random contributions over pinned TLS, pair/domain-bound HKDF epoch, Keystore AES-GCM persistence and exact signed synthetic observation transfer with bounded journal receipts. Matching provider and common fixture are mandatory on each session. One-sided reset, different stored epochs or invalid scopes fail closed. No household-wide gossip key or Core ACK; actual entitlement, production scope protocol review, local catalog revalidation and physical tests remain required.
 
+## v0.3.4-alpha: incremental reconciliation
+
+[Bounded Merkle page reconciliation](delta-reconciliation.md) compares exact peer/scope receipt roots before sending payloads, then requests only missing observations. Durable per-event receipts are restart checkpoints; no global log cursor, no inferred catalog eligibility and no second library. SCS3 replaces the previous synthetic SCS2 mode without fallback. A larger paged inventory and portable wire conformance remain future work.
+
 ## Cross-platform contract
 
 [Platform-neutral architecture](platform-architecture.md) is mandatory for all future protocol increments: Android is first, iOS/iPadOS, webOS, Tizen and Windows are future adapters. Root identity and transport credentials are distinct. No Android types in peer wire messages.

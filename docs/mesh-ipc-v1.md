@@ -62,3 +62,7 @@ Lease optimization is not a distributed lock: partitions may duplicate calls, no
 ## v0.3.3 network lab boundary
 
 The [pair epoch and signed delta lab](lab-delta-exchange.md) is not host IPC. Its scope identifier and transport receipt are not accepted as a real catalog authorization or a committed Core ACK. Host adapter must negotiate production scope and independently validate entitlement, generation, record/signature and expected revision before atomic application. No Android Binder or platform type enters the peer framing.
+
+## v0.3.4 reconciliation boundary
+
+SCS3 Merkle page equality and individual journal receipts optimize network transfer; neither implies committed Core data or local availability. A future host adapter must maintain independently authorized, revision-aware change cursors and atomic Core ACK. No protocol from the synthetic network lab is directly exposed through IPC.
