@@ -54,6 +54,14 @@ ProviderItemScope validates two opaque 64-character lowercase hex tokens; Scoped
 
 See [delta journal](delta-journal.md). Inbound scoped queue uses app-private SQLite, Keystore AES-GCM encrypted temporary payloads and bounded replay receipts. ACK follows a durable Core commit; no duplicate catalog/cache. No per-peer cursor, outbound adapter, scheduled cleanup, actual Core binding or network yet. Unscoped lab storage remains synthetic-only.
 
+## v0.2.3-alpha: QR pairing and trust management
+
+[Pairing design](qr-pairing.md): signed invitation QR display and optional on-device camera scanning with no image storage or external scanner. Review of the entire fingerprint and explicit trust remain mandatory, including bilateral exchange. A local revoked identity cannot rejoin; pending scoped payloads from revoked identities are discarded on revocation and cleanup retries on launch. Physical device camera tests and network authentication remain outstanding.
+
+## Distributed knowledge direction
+
+Mesh is not a blockchain: no global consensus, immutable permanent history, token economics or full replication. Future authenticated transport uses scoped content-addressed signed observations, selective gossip between explicitly trusted peers, Merkle reconciliation where justified, and deterministic conflict handling/CRDT semantics only for compatible data types. Core holds authoritative local catalog/metadata and manual decisions. Bounded delta delivery, retractions, replay receipts, provenance and trust assessment allow correction and expiration. No public ledger, no automatic transitive trust, and no implication that several peer signatures establish independent evidence.
+
 ## IPC boundary
 
 ![Core and Mesh IPC](diagrams/mesh-ipc.svg)

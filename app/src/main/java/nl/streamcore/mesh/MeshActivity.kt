@@ -16,9 +16,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 class MeshActivity : ComponentActivity() {
+    private fun discardRevokedDeltas(membership: DeviceMembership, peers: List<String>): Boolean = runCatching {
+        if (peers.isNotEmpty() && getDatabasePath("mesh_deltas_v1").exists()) {
+            val journal = DeltaJournal(this, membership)
+            try { peers.forEach { journal.discardSigner(it) } } finally { journal.close() }
+        }
+        true
+    }.getOrDefault(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val membership = runCatching { DeviceMembership(this) }.getOrNull()
+        membership?.let { discardRevokedDeltas(it, it.revokedPeers()) }
         setContent {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize()) {
@@ -36,6 +45,7 @@ class MeshActivity : ComponentActivity() {
                             var join by remember { mutableStateOf(false) }
                             var status by remember { mutableStateOf("") }
                             var revoking by remember { mutableStateOf<String?>(null) }
+                            var qrInvitation by remember { mutableStateOf<String?>(null) }
                             Text("This device", style = MaterialTheme.typography.titleLarge)
                             SelectionContainer { Text(membership.fingerprint.chunked(8).joinToString(" ")) }
                             Button(onClick = {
@@ -46,9 +56,20 @@ class MeshActivity : ComponentActivity() {
                                     "Invitation copied. Valid for 10 minutes."
                                 }.getOrDefault("Unable to create invitation.")
                             }) { Text("Copy pairing invitation") }
+                            Button(onClick = {
+                                qrInvitation = runCatching { membership.invitation(System.currentTimeMillis()) }.getOrNull()
+                                if (qrInvitation == null) status = "Unable to create invitation."
+                            }) { Text("Show pairing QR") }
+                            qrInvitation?.let { PairingQrDialog(it) { qrInvitation = null } }
                             HorizontalDivider()
                             Text("Pair a device", style = MaterialTheme.typography.titleLarge)
                             Text("Exchange invitations in both directions. Compare the full fingerprint with the other device in person.")
+                            PairingScanButton(this@MeshActivity, onInvitation = { scanned ->
+                                code = scanned
+                                reviewed = runCatching { membership.review(scanned, System.currentTimeMillis()) }.getOrNull()
+                                verified = false; join = false
+                                status = if (reviewed == null) "Invalid, expired or revoked invitation." else "Compare fingerprints before trusting."
+                            }, onStatus = { status = it })
                             OutlinedTextField(value = code, onValueChange = {
                                 code = it.take(1024); reviewed = null; verified = false; join = false
                             }, label = { Text("Paste pairing invitation") }, modifier = Modifier.fillMaxWidth())
@@ -75,6 +96,8 @@ class MeshActivity : ComponentActivity() {
                             if (status.isNotEmpty()) Text(status)
                             HorizontalDivider()
                             Text("Trusted devices", style = MaterialTheme.typography.titleLarge)
+                            val revokedCount = remember(peers) { membership.revokedPeers().size }
+                            if (revokedCount > 0) Text("Revoked identities: $revokedCount")
                             if (peers.isEmpty()) Text("No devices paired")
                             peers.forEach { peer ->
                                 SelectionContainer { Text(peer.chunked(8).joinToString(" ")) }
@@ -84,7 +107,8 @@ class MeshActivity : ComponentActivity() {
                                 AlertDialog(onDismissRequest = { revoking = null }, title = { Text("Revoke device?") },
                                     text = { Text("This device will no longer trust that identity. Revocation is local.") },
                                     confirmButton = { TextButton(onClick = {
-                                        status = runCatching { membership.revoke(peer); peers = membership.peers(); "Device revoked." }
+                                        status = runCatching { membership.revoke(peer); peers = membership.peers()
+                                            if (discardRevokedDeltas(membership, listOf(peer))) "Device revoked." else "Device revoked. Local queue cleanup will retry on next launch." }
                                             .getOrDefault("Revocation failed.")
                                         revoking = null
                                     }) { Text("Revoke") } },
@@ -95,7 +119,7 @@ class MeshActivity : ComponentActivity() {
                                 Text(if (showKnowledge) "Hide knowledge exchange" else "Open knowledge exchange")
                             }
                             if (showKnowledge) KnowledgePanel(membership)
-                            Text("No account required. No network permission. Automatic synchronization is not yet available.")
+                            Text("No account required. Camera is optional. No network permission. Automatic synchronization is not yet available.")
                         }
                     }
                 }

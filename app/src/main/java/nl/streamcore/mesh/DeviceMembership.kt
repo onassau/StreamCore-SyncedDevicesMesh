@@ -49,6 +49,7 @@ class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdent
         val key = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(it)))
         ObservationCrypto.peerId(key) to key
     }
+    fun revokedPeers(): List<String> = synchronized(lock) { revoked().sorted() }
     fun peers(): List<String> = synchronized(lock) { records().keys.sorted() }
     fun invitation(now: Long): String = synchronized(lock) { PairingCodec.create(household, keys, now) }
     fun review(value: String, now: Long): PairingInvitation = synchronized(lock) {
