@@ -4,6 +4,10 @@
 
 ![IPC boundary](diagrams/mesh-ipc.svg)
 
+## Provider-scoped contract amendment (normative, not implemented)
+
+The DTO shown below is an **unscoped lab prototype**. Before binding IPC to real catalog data, LOOKUP, RESERVE and COMPLETE must require an opaque negotiated provider/item scope in addition to the lookup key. RELEASE/CANCEL and replies are bound to the exact owning scope/session/request. The signed observation, content and lease identifiers must commit to their scope, and compatible scope must be validated on export, import, lookup and application. STATUS advertises provider-scope support; missing capability or incompatible version returns unavailable, never falls back to unscoped exchange. No raw configured endpoint, domain, account identifier or provider-local ID in peer messages or logs. Core validates locally enabled provider domain and common authorized items, including compatible kind/year/edition/variant, before and after transfer. A bundle revision is a local optimistic concurrency guard, not a portable identity or peer freshness measure. Preserve independent metadata IPC v2 and no-addon behavior. See [architecture](architecture.md) and [generic Core contract](https://github.com/onassau/StreamCore/blob/develop/docs/provider-scope-revision.md). This amendment is a prerequisite to production IPC; current code is not yet compliant or exposed.
+
 ## Responsibilities
 
 Core owns opt-in, source eligibility, identity resolution, local cache, manual decisions, quota and execution. Mesh owns signed scoped evidence, trust, exchange, lease hints. Metadata Companion continues to execute authorized external metadata lookups using its own credentials via existing Core↔Metadata IPC v2. Mesh never invokes the metadata add-on directly. Never transmit account identifiers, credentials, stream URLs, provider IDs, watch history, profiles, playlist dumps, artwork URLs or arbitrary commands. No background processing or content access merely because a peer requests it. No network role for Core itself. The real-source catalog-integrity gate must be verified before received knowledge can change a catalog.
@@ -41,6 +45,8 @@ Reply what=100, version=1, id, operation, status. Allowed enum: OK, UNPAIRED, IN
 Lease optimization is not a distributed lock: partitions may duplicate calls, no exactly-once claim. Account quota is authoritative locally; unknown shared provider concurrency fails closed. No lease before consent; no forced work. Expiration uses local monotonic clocks, not remote wall clock. Changing holder/fencing invalidates old completion.
 
 ## Acceptance
+
+- Exact provider domain and local authorized item intersection; same-domain different subscriptions, different domains/subdomains, hidden/removed streams and stale generation must deny. No plaintext domain in discovery or unscoped fallback. Test independently with zero/some/all add-ons.
 
 - Shared golden fixtures for lookup ID, DTO/version/operation bounds and record bytes across Core and Mesh; compare independent APKs in API 29+ instrumentation.
 - Positive and negative cross-APK host pairing, forged UID, changed signer, revoke, unknown version, bad types/lengths, wrong correlation, process death, stale lease and no-addon regression.
