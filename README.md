@@ -11,7 +11,7 @@
 
 Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the overlapping part of the same IPTV provider catalog without each device doing the same work. Only a matching configured provider domain and catalogs' locally authorized common items are eligible for future synchronization. Core works independently with no add-ons, some or all. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
 
-## What you can try — v0.2.0-alpha development
+## What you can try — v0.2.1-alpha development
 
 - **Pair devices:** copy a short-lived signed invitation, review the complete fingerprint in person, explicitly join the household and trust the sender. Exchange invitations both ways.
 - **Remember knowledge:** record a manually confirmed metadata ID, search fresh local observations, see conflicts instead of silently merging incompatible identities.
@@ -19,6 +19,8 @@ Optional Android add-on for the [StreamCore IPTV Media Library](https://github.c
 - No network permission, no automatic transfer, no Core catalog changes, no official signed APK yet. Test builds and results live in [Actions](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions).
 
 ![Local evidence flow](docs/diagrams/knowledge-exchange.svg)
+
+**Protocol development:** provider/item-scoped request DTOs, task identifiers and signed observations now bind both opaque scope tokens. No actual provider negotiation, scoped journal or IPC service yet. The manual lab exchange remains isolated and unscoped.
 
 ## What's next
 

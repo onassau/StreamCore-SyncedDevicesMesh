@@ -2,7 +2,7 @@ package nl.streamcore.mesh
 
 import java.util.UUID
 
-/** Proposed generic host IPC v1. DTOs and validation only: no exported endpoint in v0.2.0. */
+/** Proposed generic host IPC v1. DTOs and validation only: no exported endpoint in v0.2.1. */
 object MeshIpcContract {
     const val VERSION = 1
     const val DISCOVERY_ACTION = "nl.streamcore.action.MESH_SERVICE"
@@ -16,12 +16,12 @@ object MeshIpcContract {
     enum class Status { OK, UNPAIRED, INCOMPATIBLE, INVALID, BUSY, MISS, CONFLICT, WAIT, EXPIRED, REJECTED, CANCELLED, FAILED }
     sealed interface Payload {
         data object Empty : Payload
-        data class Lookup(val key: LookupKey) : Payload
-        data class Reserve(val key: LookupKey, val leaseMillis: Long) : Payload
-        data class Complete(val key: LookupKey, val leaseId: String, val externalId: String,
+        data class Lookup(val lookup: ScopedLookup) : Payload
+        data class Reserve(val lookup: ScopedLookup, val leaseMillis: Long) : Payload
+        data class Complete(val lookup: ScopedLookup, val leaseId: String, val externalId: String,
             val provenance: Provenance) : Payload
-        data class Release(val leaseId: String) : Payload
-        data class Cancel(val targetId: String) : Payload
+        data class Release(val scope: ProviderItemScope, val leaseId: String) : Payload
+        data class Cancel(val scope: ProviderItemScope, val targetId: String) : Payload
     }
     data class Request(val version: Int, val id: String, val operation: Operation, val payload: Payload) {
         init {
@@ -37,7 +37,7 @@ object MeshIpcContract {
         }
     }
     private fun validComplete(body: Payload.Complete): Boolean = canonicalUuid(body.leaseId) &&
-        runCatching { MetadataFact(body.key, body.externalId) }.isSuccess
+        runCatching { MetadataFact(body.lookup.key, body.externalId) }.isSuccess
 
     fun canonicalUuid(value: String): Boolean = value.length == 36 &&
         runCatching { UUID.fromString(value).toString() == value }.getOrDefault(false)

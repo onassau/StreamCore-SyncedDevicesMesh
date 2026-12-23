@@ -29,12 +29,14 @@ class KnowledgeWireTest {
         val id = UUID.randomUUID().toString()
         val lease = UUID.randomUUID().toString()
         val operation = MeshIpcContract.Operation.RESERVE
-        MeshIpcContract.Request(1, id, operation, MeshIpcContract.Payload.Reserve(lookup, 100))
-        MeshIpcContract.Request(1, id, MeshIpcContract.Operation.COMPLETE, MeshIpcContract.Payload.Complete(lookup, lease, "17", Provenance.HUMAN_CONFIRMATION))
-        assertTrue(runCatching { MeshIpcContract.Request(1, id, MeshIpcContract.Operation.COMPLETE, MeshIpcContract.Payload.Complete(lookup, lease, "", Provenance.HUMAN_CONFIRMATION)) }.isFailure)
-        assertTrue(runCatching { MeshIpcContract.Request(2, id, operation, MeshIpcContract.Payload.Reserve(lookup, 100)) }.isFailure)
-        assertTrue(runCatching { MeshIpcContract.Request(1, id, operation, MeshIpcContract.Payload.Reserve(lookup, 60001)) }.isFailure)
-        assertTrue(runCatching { MeshIpcContract.Request(1, id, operation, MeshIpcContract.Payload.Release(lease)) }.isFailure)
-        assertTrue(runCatching { MeshIpcContract.Request(1, id, MeshIpcContract.Operation.CANCEL, MeshIpcContract.Payload.Cancel(id)) }.isFailure)
+        val scope = ProviderItemScope("a".repeat(64), "b".repeat(64))
+        val scoped = ScopedLookup(scope, lookup)
+        MeshIpcContract.Request(1, id, operation, MeshIpcContract.Payload.Reserve(scoped, 100))
+        MeshIpcContract.Request(1, id, MeshIpcContract.Operation.COMPLETE, MeshIpcContract.Payload.Complete(scoped, lease, "17", Provenance.HUMAN_CONFIRMATION))
+        assertTrue(runCatching { MeshIpcContract.Request(1, id, MeshIpcContract.Operation.COMPLETE, MeshIpcContract.Payload.Complete(scoped, lease, "", Provenance.HUMAN_CONFIRMATION)) }.isFailure)
+        assertTrue(runCatching { MeshIpcContract.Request(2, id, operation, MeshIpcContract.Payload.Reserve(scoped, 100)) }.isFailure)
+        assertTrue(runCatching { MeshIpcContract.Request(1, id, operation, MeshIpcContract.Payload.Reserve(scoped, 60001)) }.isFailure)
+        assertTrue(runCatching { MeshIpcContract.Request(1, id, operation, MeshIpcContract.Payload.Release(scope, lease)) }.isFailure)
+        assertTrue(runCatching { MeshIpcContract.Request(1, id, MeshIpcContract.Operation.CANCEL, MeshIpcContract.Payload.Cancel(scope, id)) }.isFailure)
     }
 }
