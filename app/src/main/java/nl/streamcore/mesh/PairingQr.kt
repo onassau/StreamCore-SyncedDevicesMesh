@@ -2,6 +2,7 @@ package nl.streamcore.mesh
 
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
 import com.google.zxing.EncodeHintType
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.BitMatrix
@@ -34,7 +35,13 @@ internal object PairingQr {
             luma.size.toLong() != width.toLong() * height) return null
         return runCatching {
             val source = PlanarYUVLuminanceSource(luma, width, height, 0, 0, width, height, false)
-            invitation(QRCodeReader().decode(BinaryBitmap(HybridBinarizer(source))).text, now)
+            val bitmap = BinaryBitmap(HybridBinarizer(source))
+            // The finder-pattern detector can miss some otherwise clean generated codes.
+            // Try a more exhaustive search, then the aligned-symbol path for screen captures.
+            val decoded = runCatching { QRCodeReader().decode(bitmap) }.getOrNull()
+                ?: runCatching { QRCodeReader().decode(bitmap, mapOf(DecodeHintType.TRY_HARDER to true)) }.getOrNull()
+                ?: QRCodeReader().decode(bitmap, mapOf(DecodeHintType.PURE_BARCODE to true))
+            invitation(decoded.text, now)
         }.getOrNull()
     }
 }
