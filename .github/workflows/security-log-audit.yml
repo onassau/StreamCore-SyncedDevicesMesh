@@ -1,0 +1,52 @@
+name: Incremental security log audit
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mesh-security-log-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    # Main-only. No unattended runner consumption while the repository is private.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.repository.private == false)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Recover most recent successful main-only checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p previous
+          runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/security-log-audit.yml/runs" -f branch=main -f status=success -f per_page=100 --jq "[.workflow_runs[] | select(.id != ($GITHUB_RUN_ID | tonumber)) | .id][]")
+          while IFS= read -r previous; do
+            [[ -n "$previous" ]] || continue
+            available=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$previous/artifacts" --jq '[.artifacts[] | select(.name == "security-log-checkpoint" and .expired == false)] | length')
+            if [[ "$available" != 0 ]]; then
+              gh run download "$previous" --repo "$GITHUB_REPOSITORY" --name security-log-checkpoint --dir previous
+              test -f previous/ledger.json
+              break
+            fi
+          done <<< "$runs"
+      - name: Scan newly completed log attempts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/security_log_audit.py --previous previous/ledger.json --output security-log-result --limit 60
+      - name: Scan sanitized checkpoint before upload
+        if: always()
+        id: checkpoint_scan
+        run: python3 tools/security_scan.py artifacts --allow-empty security-log-result/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && steps.checkpoint_scan.outcome == 'success'
+        with:
+          name: security-log-checkpoint
+          path: security-log-result/
+          if-no-files-found: warn
+          retention-days: 90
