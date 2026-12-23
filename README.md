@@ -9,13 +9,13 @@
 ![Android 10+](docs/badges/android.svg)
 ![Local-first](docs/badges/privacy.svg)
 
-Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the same catalog without each device doing the same work. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
+Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the overlapping part of the same IPTV provider catalog without each device doing the same work. Only a matching configured provider domain and catalogs' locally authorized common items are eligible for future synchronization. Core works independently with no add-ons, some or all. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
 
 ## What you can try — v0.2.0-alpha development
 
 - **Pair devices:** copy a short-lived signed invitation, review the complete fingerprint in person, explicitly join the household and trust the sender. Exchange invitations both ways.
 - **Remember knowledge:** record a manually confirmed metadata ID, search fresh local observations, see conflicts instead of silently merging incompatible identities.
-- **Move knowledge manually:** export bounded pages of signed records to a local file, transfer to a trusted paired device, and import. Unknown/revoked signers, tampered, expired and wrong-household observations are rejected. Files are **not encrypted**; choose local storage and share privately.
+- **Move knowledge manually:** export bounded pages of signed records to a local file, transfer to a trusted paired device, and import. Unknown/revoked signers, tampered, expired and wrong-household observations are rejected. Files are **not encrypted or provider-scoped**; use synthetic lab observations only, local storage and trusted private transfer. Never use real IPTV catalog data in this preview.
 - No network permission, no automatic transfer, no Core catalog changes, no official signed APK yet. Test builds and results live in [Actions](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions).
 
 ![Local evidence flow](docs/diagrams/knowledge-exchange.svg)
@@ -24,8 +24,8 @@ Optional Android add-on for the [StreamCore IPTV Media Library](https://github.c
 
 | Increment | Planned goal |
 | --- | --- |
-| 0.2.x | Durable knowledge, physical acceptance, QR pairing and transport-ready reconciliation |
-| 0.3.x | Authenticated encrypted LAN transport, discovery and incremental delta synchronization |
+| 0.2.x | Durable knowledge, scope-aware protocol design, physical acceptance, QR pairing |
+| 0.3.x | Authenticated encrypted LAN transport, private provider/item intersection and incremental delta synchronization |
 | 0.4.x | Distributed task reservation, expiry and quota-aware scheduling |
 | 0.5.x | Core/Metadata Companion pilot, only after real-catalog integrity validation |
 | 0.6.x | Optional user-controlled off-LAN connectivity and store-and-forward |
