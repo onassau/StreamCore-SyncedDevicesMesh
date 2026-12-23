@@ -23,12 +23,17 @@ class MeshHostService : Service() {
     }
     override fun onBind(intent: Intent?): IBinder? =
         if (intent?.action == MeshIpcContract.DISCOVERY_ACTION) messenger.binder else null
-    override fun onDestroy() { handler.removeCallbacksAndMessages(null); worker.quitSafely(); super.onDestroy() }
+    override fun onUnbind(intent: Intent?): Boolean { RealHostBridge.clear(); return super.onUnbind(intent) }
+    override fun onDestroy() { RealHostBridge.clear(); handler.removeCallbacksAndMessages(null); worker.quitSafely(); super.onDestroy() }
 
     @Suppress("DEPRECATION")
     private fun receive(msg: Message) {
-        val reply = msg.replyTo ?: return
         val uid = msg.sendingUid
+        if (!grant.authorized(uid)) return
+        if (msg.what == RealHostBridge.ANSWER) {
+            runCatching { RealHostBridge.answer(uid, msg.data) }; return
+        }
+        val reply = msg.replyTo ?: return
         // Drop untrusted requests before unparcelling any payload.
         if (!grant.authorized(uid)) return
         val request = runCatching {
@@ -40,6 +45,13 @@ class MeshHostService : Service() {
             id to data.getInt("version")
         }.getOrNull() ?: return
         val (id, version) = request
+        if (msg.what == RealHostBridge.EXCHANGE && version == MeshIpcContract.VERSION) {
+            val session = RealHostBridge.Session(grant, uid, id, reply)
+            if (RealHostBridge.begin(session)) {
+                if (runCatching { session.announce() }.isFailure) RealHostBridge.finish(session, null)
+                return
+            }
+        }
         val body = Bundle().apply {
             putString("id", id); putInt("version", MeshIpcContract.VERSION); putInt("operation", msg.what)
             when {

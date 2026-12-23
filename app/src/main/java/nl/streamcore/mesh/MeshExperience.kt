@@ -166,8 +166,8 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     MeshAction(t("Onboarding opnieuw bekijken","Review onboarding")) { go(0) }
                                 }
                                 MeshSection(t("Over & diagnostiek","About & diagnostics"), Icons.Default.Info) {
-                                    Text("Synced Devices Mesh · 0.4.2-alpha", style = MaterialTheme.typography.labelMedium)
-                                    Text(t("Core-IPC is beschikbaar voor status en synthetische overdracht; echte catalogusdata is nog geblokkeerd.","Core IPC supports status and synthetic delivery; real catalog data remains gated."))
+                                    Text("Synced Devices Mesh · 0.4.3-alpha", style = MaterialTheme.typography.labelMedium)
+                                    Text(t("Core-IPC is beschikbaar voor status en synthetische overdracht; de pilot ondersteunt nu één actief gekozen item.","Core IPC supports status and synthetic delivery; the pilot supports one actively selected item."))
                                     Text("IPTV, the way it should be. Powerful. No ads. No nonsense.")
                                 }
                             }

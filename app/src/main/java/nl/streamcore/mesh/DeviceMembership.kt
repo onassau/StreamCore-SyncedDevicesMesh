@@ -114,6 +114,13 @@ class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdent
             ScopedObservationCrypto.sign(ScopedAttestation(scope,
                 Attestation(household, fingerprint, fact, Provenance.LOCAL_ANALYSIS, now, expiresAt)), keys.private)
         }
+    /** Scoped actual observation, only after the live authorized host attested current eligibility.
+     * The peer receives the opaque item token rather than the raw catalog title. */
+    internal fun signRealDelta(input: ScopedAttestationInput, now: Long): SignedScopedObservation = synchronized(lock) {
+        require(input.fact.lookup.title == input.scope.itemToken)
+        ScopedObservationCrypto.sign(ScopedAttestation(input.scope,
+            Attestation(household, fingerprint, input.fact, Provenance.HUMAN_CONFIRMATION, now, now + 600_000L)), keys.private)
+    }
     /** New consumers get only current members. No network or Core integration in this increment. */
     fun newIndex(): ObservationIndex = synchronized(lock) {
         ObservationIndex(household).apply { trust(keys.public); records().values.forEach { trust(it) } }

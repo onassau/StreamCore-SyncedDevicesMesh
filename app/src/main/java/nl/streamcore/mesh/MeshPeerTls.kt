@@ -123,7 +123,7 @@ internal object PeerProbe {
     fun listen(identity: MeshTlsIdentity, membership: DeviceMembership, expectedPeer: String, bind: InetAddress,
         cancel: ProbeCancellation, addressAllowed: (InetAddress) -> Boolean, ready: (Int) -> Unit,
         scopeOffer: ScopeLabOffer? = null, onScope: (ScopeProbeResult) -> Unit = {},
-        delta: LabDeltaAdapter? = null, onDelta: (LabDeltaResult?) -> Unit = {}) {
+        delta: LabDeltaAdapter? = null, onDelta: (LabDeltaResult?) -> Unit = {}, real: RealHostBridge.Session? = null) {
         val ctx = identity.context(membership, expectedPeer)
         val server = cancel.track(ctx.serverSocketFactory.createServerSocket() as SSLServerSocket)
         server.use {
@@ -138,6 +138,23 @@ internal object PeerProbe {
                 client.useClientMode = false
                 client.needClientAuth = true
                 authenticate(client, membership, expectedPeer)
+                if (real != null) {
+                    fun authorized() {
+                        cancel.requireActive()
+                        check(real.live())
+                        requireCurrentPeer(client, membership, expectedPeer)
+                        require(addressAllowed(client.inetAddress))
+                    }
+                    val result = RealKnowledgeProtocol.exchange(client.inputStream, client.outputStream, true, real::offer, ::authorized,
+                        { membership.signRealDelta(it, System.currentTimeMillis()) },
+                        { observation, lookup ->
+                            val key = membership.trustedKey(expectedPeer)
+                            key != null && observation.attestation.claim.signer == expectedPeer &&
+                                ScopedObservationCrypto.verify(observation, key, lookup, membership.household, System.currentTimeMillis())
+                        })
+                    RealHostBridge.finish(real, result)
+                    return
+                }
                 if (scopeOffer != null) {
                     fun authorized() {
                         cancel.requireActive()
@@ -159,7 +176,7 @@ internal object PeerProbe {
     fun connect(identity: MeshTlsIdentity, membership: DeviceMembership, expectedPeer: String,
         remote: InetAddress, port: Int, cancel: ProbeCancellation, scopeOffer: ScopeLabOffer? = null,
         onScope: (ScopeProbeResult) -> Unit = {}, delta: LabDeltaAdapter? = null,
-        onDelta: (LabDeltaResult?) -> Unit = {}, socketFactory: () -> Socket) {
+        onDelta: (LabDeltaResult?) -> Unit = {}, real: RealHostBridge.Session? = null, socketFactory: () -> Socket) {
         require(port in 1..65535)
         val context = identity.context(membership, expectedPeer)
         val raw = cancel.track(socketFactory())
@@ -170,6 +187,23 @@ internal object PeerProbe {
                 socket.useClientMode = true
                 authenticate(socket, membership, expectedPeer)
                 requireCurrentPeer(socket, membership, expectedPeer)
+                if (real != null) {
+                    fun authorized() {
+                        cancel.requireActive()
+                        check(real.live())
+                        requireCurrentPeer(socket, membership, expectedPeer)
+                        
+                    }
+                    val result = RealKnowledgeProtocol.exchange(socket.inputStream, socket.outputStream, false, real::offer, ::authorized,
+                        { membership.signRealDelta(it, System.currentTimeMillis()) },
+                        { observation, lookup ->
+                            val key = membership.trustedKey(expectedPeer)
+                            key != null && observation.attestation.claim.signer == expectedPeer &&
+                                ScopedObservationCrypto.verify(observation, key, lookup, membership.household, System.currentTimeMillis())
+                        })
+                    RealHostBridge.finish(real, result)
+                    return
+                }
                 if (scopeOffer != null) {
                     fun authorized() {
                         cancel.requireActive()

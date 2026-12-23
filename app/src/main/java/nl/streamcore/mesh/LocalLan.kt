@@ -56,9 +56,9 @@ internal class LocalLan(private val context: Context) {
     fun connect(iface: LanInterface, remote: InetAddress, port: Int, identity: MeshTlsIdentity,
         membership: DeviceMembership, peer: String, cancel: ProbeCancellation,
         scopeOffer: ScopeLabOffer? = null, onScope: (ScopeProbeResult) -> Unit = {},
-        delta: LabDeltaAdapter? = null, onDelta: (LabDeltaResult?) -> Unit = {}) {
+        delta: LabDeltaAdapter? = null, onDelta: (LabDeltaResult?) -> Unit = {}, real: RealHostBridge.Session? = null) {
         require(current(iface) && iface.allows(remote))
-        PeerProbe.connect(identity, membership, peer, remote, port, cancel, scopeOffer, onScope, delta, onDelta) {
+        PeerProbe.connect(identity, membership, peer, remote, port, cancel, scopeOffer, onScope, delta, onDelta, real) {
             iface.network.socketFactory.createSocket().apply {
                 try { bind(InetSocketAddress(iface.address, 0)) } catch (e: Exception) { close(); throw e }
             }
@@ -66,9 +66,9 @@ internal class LocalLan(private val context: Context) {
     }
     fun listen(iface: LanInterface, identity: MeshTlsIdentity, membership: DeviceMembership, peer: String,
         cancel: ProbeCancellation, scopeOffer: ScopeLabOffer? = null, onScope: (ScopeProbeResult) -> Unit = {}, delta: LabDeltaAdapter? = null,
-        onDelta: (LabDeltaResult?) -> Unit = {}, ready: (Int) -> Unit) {
+        onDelta: (LabDeltaResult?) -> Unit = {}, real: RealHostBridge.Session? = null, ready: (Int) -> Unit) {
         require(current(iface))
         PeerProbe.listen(identity, membership, peer, iface.address, cancel,
-            { current(iface) && iface.allows(it) }, ready, scopeOffer, onScope, delta, onDelta)
+            { current(iface) && iface.allows(it) }, ready, scopeOffer, onScope, delta, onDelta, real)
     }
 }
