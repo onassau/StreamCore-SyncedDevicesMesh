@@ -158,6 +158,32 @@ internal class DeltaJournal(context: Context, private val membership: DeviceMemb
         }
     }
 
+    /** Isolated synthetic IPC diagnostic: expose only verified fixed fixture facts, never real
+     * catalog, scope tokens, claimant identity or a journal ACK. IPC opens only the lab queue. */
+    @Synchronized fun syntheticHostRecords(now: Long): List<String> {
+        val db = writableDatabase
+        prune(db, now)
+        return db.query("deltas", arrayOf("event", "payload"),
+            "household=? AND payload IS NOT NULL", arrayOf(membership.household), null, null,
+            "observed,event", MeshHostWire.MAX_RECORDS.toString()).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    val event = cursor.getString(0)
+                    val observation = runCatching { ScopedDeltaWire.decode(cipher.open(event, cursor.getBlob(1))) }.getOrNull() ?: continue
+                    val claim = observation.attestation.claim
+                    val fact = claim.fact
+                    val key = fact.lookup
+                    if (key.namespace != "mesh-lab" || key != LookupKey("mesh-lab", MediaType.MOVIE,
+                            "Synthetic fixture common", 2020, key.locale) || fact.externalId != "fixture-001" ||
+                        claim.provenance != Provenance.LOCAL_ANALYSIS || claim.retracted ||
+                        ScopedDeltaWire.eventId(observation) != event ||
+                        membership.trustedTransportKey(claim.signer) == null || !verified(observation, ScopedLookup(observation.attestation.scope, key), now)) continue
+                    runCatching { MeshHostWire.record(event, key.locale) }.getOrNull()?.let { add(it) }
+                }
+            }
+        }
+    }
+
     /** Exact, scoped replay receipt inventory. No titles or payloads and no cross-peer cursor.
      * More than one bounded page disables root equality; exact individual queries still work. */
     @Synchronized fun receiptPage(scope: ProviderItemScope, signer: String, now: Long,

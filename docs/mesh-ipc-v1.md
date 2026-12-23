@@ -1,6 +1,6 @@
 # StreamCore Mesh host IPC v1 — proposed contract
 
-**Status:** Scoped DTO/request validation and inbound journal foundation in Mesh v0.2.2-alpha; transport, binding, host authorization, response validation, integration and physical acceptance are not implemented. Do not treat this as an exposed API. Separate from [metadata IPC v2](https://github.com/onassau/StreamCore/blob/develop/docs/headless-ipc.md).
+**Status:** v0.4.2-alpha implements a limited local [host IPC pilot](host-ipc-pilot.md) (authenticated STATUS and separate synthetic delivery only). Production lookup, reservation, application, ACK and real-source acceptance remain unimplemented; do not treat the proposal below as an exposed production API. Separate from [metadata IPC v2](https://github.com/onassau/StreamCore/blob/develop/docs/headless-ipc.md).
 
 ![IPC boundary](diagrams/mesh-ipc.svg)
 
