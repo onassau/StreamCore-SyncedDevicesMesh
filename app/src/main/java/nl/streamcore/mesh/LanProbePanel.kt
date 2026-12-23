@@ -23,6 +23,9 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
     var discovery by remember { mutableStateOf<LanDiscovery?>(null) }
     var hints by remember { mutableStateOf(emptyList<DiscoveryHint>()) }
     var announce by remember { mutableStateOf(false) }
+    var scopeLab by remember { mutableStateOf(false) }
+    var differentProvider by remember { mutableStateOf(false) }
+    var noOverlap by remember { mutableStateOf(false) }
     val worker = remember { Executors.newSingleThreadExecutor() }
     val lan = remember { LocalLan(activity) }
 
@@ -80,6 +83,7 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
             return
         }
         val advertise = listen && announce
+        val offer = if (scopeLab) ScopeLabOffer.fixture(listen, differentProvider, noOverlap) else null
         stop()
         val token = ProbeCancellation()
         active = token
@@ -94,9 +98,10 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                 }
             }
             var advertisement: LanAdvertisement? = null
+            var scopeResult: ScopeProbeResult? = null
             try {
                 val identity = MeshTlsIdentity.load()
-                if (listen) lan.listen(local, identity, membership, expected, token) { number ->
+                if (listen) lan.listen(local, identity, membership, expected, token, offer, { scopeResult = it }) { number ->
                     val waiting = "Waiting up to 45 seconds. Address: ${local.address.hostAddress}  Port: $number"
                     update(waiting)
                     if (advertise) {
@@ -107,8 +112,11 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                         }.getOrNull()
                         if (advertisement == null) update("$waiting · Use manual address")
                     }
-                } else lan.connect(local, checkNotNull(destination), checkNotNull(destinationPort), identity, membership, expected, token)
-                update("Verified trusted peer · TLS 1.3 · ping successful.", true)
+                } else lan.connect(local, checkNotNull(destination), checkNotNull(destinationPort), identity, membership, expected, token, offer) { scopeResult = it }
+                val result = scopeResult
+                update(if (result == null) "Verified trusted peer · TLS 1.3 · ping successful."
+                    else if (!result.sameProvider) "Synthetic scope test · different provider · blocked."
+                    else "Synthetic scope test · same provider · ${result.commonItems} common items.", true)
             } catch (_: Exception) {
                 update("Probe failed or expired. Check pairing, local network and address.", true)
             } finally { advertisement?.close(); token.close() }
@@ -139,6 +147,20 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
             }
         }
         val canStart = active == null && selected != null && peers.any { it == peer }
+        Row {
+            Checkbox(checked = scopeLab, onCheckedChange = { scopeLab = it }, enabled = canStart)
+            Text("Synthetic provider overlap test (enable on both devices)")
+        }
+        if (scopeLab) {
+            Row {
+                Checkbox(checked = differentProvider, onCheckedChange = { differentProvider = it }, enabled = canStart)
+                Text("Use different synthetic provider")
+            }
+            Row {
+                Checkbox(checked = noOverlap, onCheckedChange = { noOverlap = it }, enabled = canStart)
+                Text("Use non-overlapping synthetic item")
+            }
+        }
         Row {
             Checkbox(checked = announce, onCheckedChange = { announce = it }, enabled = canStart)
             Text("Advertise temporary endpoint on local network")

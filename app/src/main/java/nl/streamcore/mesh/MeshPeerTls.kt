@@ -98,8 +98,8 @@ internal class ProbeCancellation(timeoutMillis: Long = 60_000L) : Closeable {
     }
 }
 
-/** The only application protocol in v0.3.0: fixed, versioned ping/pong. No metadata,
- * discovery, provider tokens, files, stream access, or remotely invokable tasks. */
+/** Fixed ping/pong or explicitly selected synthetic scope test on the pinned TLS connection.
+ * No real provider tokens, files, stream access, or remotely invokable tasks. */
 internal object PeerProbe {
     private const val PING = 0x53434d31
     private const val PONG = 0x53434d32
@@ -119,7 +119,8 @@ internal object PeerProbe {
     }
 
     fun listen(identity: MeshTlsIdentity, membership: DeviceMembership, expectedPeer: String, bind: InetAddress,
-        cancel: ProbeCancellation, addressAllowed: (InetAddress) -> Boolean, ready: (Int) -> Unit) {
+        cancel: ProbeCancellation, addressAllowed: (InetAddress) -> Boolean, ready: (Int) -> Unit,
+        scopeOffer: ScopeLabOffer? = null, onScope: (ScopeProbeResult) -> Unit = {}) {
         val ctx = identity.context(membership, expectedPeer)
         val server = cancel.track(ctx.serverSocketFactory.createServerSocket() as SSLServerSocket)
         server.use {
@@ -134,6 +135,13 @@ internal object PeerProbe {
                 client.useClientMode = false
                 client.needClientAuth = true
                 authenticate(client, membership, expectedPeer)
+                if (scopeOffer != null) {
+                    onScope(ScopeProbe.exchange(client.inputStream, client.outputStream, true, scopeOffer) {
+                        require(addressAllowed(client.inetAddress))
+                        requireCurrentPeer(client, membership, expectedPeer)
+                    })
+                    return
+                }
                 require(DataInputStream(client.inputStream).readInt() == PING)
                 requireCurrentPeer(client, membership, expectedPeer)
                 DataOutputStream(client.outputStream).apply { writeInt(PONG); flush() }
@@ -142,7 +150,8 @@ internal object PeerProbe {
     }
 
     fun connect(identity: MeshTlsIdentity, membership: DeviceMembership, expectedPeer: String,
-        remote: InetAddress, port: Int, cancel: ProbeCancellation, socketFactory: () -> Socket) {
+        remote: InetAddress, port: Int, cancel: ProbeCancellation, scopeOffer: ScopeLabOffer? = null,
+        onScope: (ScopeProbeResult) -> Unit = {}, socketFactory: () -> Socket) {
         require(port in 1..65535)
         val context = identity.context(membership, expectedPeer)
         val raw = cancel.track(socketFactory())
@@ -153,6 +162,12 @@ internal object PeerProbe {
                 socket.useClientMode = true
                 authenticate(socket, membership, expectedPeer)
                 requireCurrentPeer(socket, membership, expectedPeer)
+                if (scopeOffer != null) {
+                    onScope(ScopeProbe.exchange(socket.inputStream, socket.outputStream, false, scopeOffer) {
+                        requireCurrentPeer(socket, membership, expectedPeer)
+                    })
+                    return
+                }
                 DataOutputStream(socket.outputStream).apply { writeInt(PING); flush() }
                 require(DataInputStream(socket.inputStream).readInt() == PONG)
                 requireCurrentPeer(socket, membership, expectedPeer)

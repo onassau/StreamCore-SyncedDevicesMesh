@@ -66,6 +66,10 @@ See [delta journal](delta-journal.md). Inbound scoped queue uses app-private SQL
 
 [Local DNS-SD discovery](lan-discovery.md) supplies temporary untrusted endpoint hints only. Explicit opt-in advertisement during a one-shot listener, user-started bounded scan and manual endpoint selection; the pinned mutual TLS check remains decisive. No provider/item information is disclosed by the app during discovery. No background scan, public discovery or automatic connection.
 
+## v0.3.2-alpha: synthetic scope negotiation
+
+[Session scope test](scope-negotiation.md) compares one synthetic provider first, then a bounded synthetic item set, over the pinned mutually authenticated TLS connection. Ephemeral HKDF/HMAC tags are not persistent scopes, not anonymous to a trusted peer and not proof of local access. Real catalog data remains disabled pending the Core eligibility gateway, reviewed durable scope keys, and integration and physical integrity tests.
+
 ## Cross-platform contract
 
 [Platform-neutral architecture](platform-architecture.md) is mandatory for all future protocol increments: Android is first, iOS/iPadOS, webOS, Tizen and Windows are future adapters. Root identity and transport credentials are distinct. No Android types in peer wire messages.

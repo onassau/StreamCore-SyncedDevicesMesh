@@ -31,27 +31,42 @@ class PeerProbeDeviceTest {
             val cTls = MeshTlsIdentity.load(transport[2])
             val loopback = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
             // Loopback only in the isolated TLS test. The production LocalLan rejects loopback.
-            fun probe(client: DeviceMembership, identity: MeshTlsIdentity, success: Boolean) {
+            fun probe(client: DeviceMembership, identity: MeshTlsIdentity, success: Boolean,
+                scope: Boolean = false, different: Boolean = false, noOverlap: Boolean = false) {
                 ProbeCancellation(15_000).use { serverCancel ->
                     ProbeCancellation(15_000).use { clientCancel ->
                         val ready = CompletableFuture<Int>()
+                        val serverResult = CompletableFuture<ScopeProbeResult>()
+                        var clientResult: ScopeProbeResult? = null
                         val server = worker.submit<Boolean> {
                             runCatching {
                                 PeerProbe.listen(aTls, a, b.fingerprint, loopback, serverCancel,
-                                    { it == loopback }, { ready.complete(it) })
+                                    { it == loopback }, { ready.complete(it) },
+                                    if (scope) ScopeLabOffer.fixture(true) else null, { serverResult.complete(it) })
                             }.also { if (success) it.getOrThrow() }.isSuccess
                         }
                         val port = ready.get(5, TimeUnit.SECONDS)
                         val result = runCatching {
-                            PeerProbe.connect(identity, client, a.fingerprint, loopback, port, clientCancel) { Socket() }
+                            PeerProbe.connect(identity, client, a.fingerprint, loopback, port, clientCancel,
+                                if (scope) ScopeLabOffer.fixture(false, different, noOverlap) else null,
+                                { clientResult = it }) { Socket() }
                         }.also { if (success) it.getOrThrow() }.isSuccess
                         assertEquals(success, result)
                         assertEquals(success, server.get(10, TimeUnit.SECONDS))
+                        if (scope && success) {
+                            val expected = ScopeProbeResult(!different, if (different || noOverlap) 0 else 1)
+                            assertEquals(expected, clientResult)
+                            assertEquals(expected, serverResult.get(1, TimeUnit.SECONDS))
+                        }
                     }
                 }
             }
             probe(b, bTls, true)
+            probe(b, bTls, true, scope = true)
+            probe(b, bTls, true, scope = true, different = true)
+            probe(b, bTls, true, scope = true, noOverlap = true)
             probe(c, cTls, false)
+            probe(c, cTls, false, scope = true)
             a.revoke(b.fingerprint)
             assertTrue(runCatching { aTls.context(a, b.fingerprint) }.isFailure)
             assertTrue(runCatching { bTls.context(a, b.fingerprint) }.isFailure)

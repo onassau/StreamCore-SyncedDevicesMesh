@@ -54,18 +54,19 @@ internal class LocalLan(private val context: Context) {
     }.distinct()
     fun current(iface: LanInterface) = iface in interfaces()
     fun connect(iface: LanInterface, remote: InetAddress, port: Int, identity: MeshTlsIdentity,
-        membership: DeviceMembership, peer: String, cancel: ProbeCancellation) {
+        membership: DeviceMembership, peer: String, cancel: ProbeCancellation,
+        scopeOffer: ScopeLabOffer? = null, onScope: (ScopeProbeResult) -> Unit = {}) {
         require(current(iface) && iface.allows(remote))
-        PeerProbe.connect(identity, membership, peer, remote, port, cancel) {
+        PeerProbe.connect(identity, membership, peer, remote, port, cancel, scopeOffer, onScope) {
             iface.network.socketFactory.createSocket().apply {
                 try { bind(InetSocketAddress(iface.address, 0)) } catch (e: Exception) { close(); throw e }
             }
         }
     }
     fun listen(iface: LanInterface, identity: MeshTlsIdentity, membership: DeviceMembership, peer: String,
-        cancel: ProbeCancellation, ready: (Int) -> Unit) {
+        cancel: ProbeCancellation, scopeOffer: ScopeLabOffer? = null, onScope: (ScopeProbeResult) -> Unit = {}, ready: (Int) -> Unit) {
         require(current(iface))
         PeerProbe.listen(identity, membership, peer, iface.address, cancel,
-            { current(iface) && iface.allows(it) }, ready)
+            { current(iface) && iface.allows(it) }, ready, scopeOffer, onScope)
     }
 }
