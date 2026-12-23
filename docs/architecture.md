@@ -35,7 +35,7 @@ Android Keystore generates a non-exportable P-256 signing key without requiring 
 ## Next stages
 
 - Identity and membership: QR invitation with out-of-band key verification, distributed revocation and key rotation; no implicit household membership. Pairing authorization and storage must precede network listener.
-- Transport-neutral adapter: LAN mDNS (only opaque pairing capability), encrypted authenticated sessions, Wi-Fi/BLE/NFC as optional discovery/pairing assists; Tailscale/Headscale/WireGuard optional user-controlled reachability, no required cloud. Evaluate Iroh/QUIC transport against Android footprint, F-Droid buildability, permissions and relay metadata leakage before adopting. No public WAN exposure by default.
+- Transport-neutral adapter: LAN mDNS (temporary opaque endpoint name; never a pairing credential), encrypted authenticated sessions, Wi-Fi/BLE/NFC as optional discovery/pairing assists; Tailscale/Headscale/WireGuard optional user-controlled reachability, no required cloud. Evaluate Iroh/QUIC transport against Android footprint, F-Droid buildability, permissions and relay metadata leakage before adopting. No public WAN exposure by default.
 - Bounded encrypted pending delta journal and per-peer cursor negotiation, optional compressed packs after decompression bounds, Merkle reconciliation/delta sync, origin-specific invalidation, deterministic CRDT-style merge and conflict review. Store-and-forward optional peer/mailbox with opt-in scope; encrypted end to end; no inference that remote database is authoritative. Self-hosted node is optional coordination only, never a media server.
 - Core integration: generic signer-authorized IPC, local source visibility and matching, individual user decisions override imported evidence, provider/account quotas and WorkManager scheduling. Core 0.6.9 target; actual real-provider identity integrity must be verified before applying remote evidence.
 - Physical two-device acceptance: overlapping catalog, local rejection, conflicting years/identities, replay, revoked peer, reconnect/partition, duplicate lease, bounded data, no credentials, no-addon regression. Measure reused observations, avoided lookups, elapsed time and errors without telemetry.
@@ -61,6 +61,10 @@ See [delta journal](delta-journal.md). Inbound scoped queue uses app-private SQL
 ## v0.3.0-alpha: mutually authenticated LAN probe
 
 [LAN transport design](lan-transport.md) implements explicit one-shot TLS 1.3 with the exact transport keys delegated by the selected paired identities on both sides. Numeric RFC1918 IPv4 on the selected Wi-Fi/Ethernet subnet only, no DNS, public discovery, background listener, WAN relay or metadata transfer. Fixed bounded ping/pong only. Socket deadline and lifecycle cancellation. Private scope negotiation, application protocol, authenticated discovery, cursors and real Core data remain future work.
+
+## v0.3.1-alpha: local endpoint discovery
+
+[Local DNS-SD discovery](lan-discovery.md) supplies temporary untrusted endpoint hints only. Explicit opt-in advertisement during a one-shot listener, user-started bounded scan and manual endpoint selection; the pinned mutual TLS check remains decisive. No provider/item information is disclosed by the app during discovery. No background scan, public discovery or automatic connection.
 
 ## Cross-platform contract
 

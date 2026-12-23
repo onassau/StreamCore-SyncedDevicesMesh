@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import java.util.concurrent.Executors
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMembership, peers: List<String>) {
@@ -19,10 +20,27 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
     var port by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
     var active by remember { mutableStateOf<ProbeCancellation?>(null) }
+    var discovery by remember { mutableStateOf<LanDiscovery?>(null) }
+    var hints by remember { mutableStateOf(emptyList<DiscoveryHint>()) }
+    var announce by remember { mutableStateOf(false) }
     val worker = remember { Executors.newSingleThreadExecutor() }
     val lan = remember { LocalLan(activity) }
 
+    fun stopDiscovery() {
+        discovery?.close()
+        discovery = null
+        hints = emptyList()
+    }
+
+    LaunchedEffect(discovery, hints) {
+        if (discovery == null && hints.isNotEmpty()) {
+            delay(20_000)
+            hints = emptyList()
+        }
+    }
+
     fun stop() {
+        stopDiscovery()
         active?.close()
         active = null
     }
@@ -30,7 +48,7 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
     DisposableEffect(activity) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
-                if (active != null) status = "Probe stopped."
+                if (active != null || discovery != null) status = "Probe stopped."
                 stop()
             }
         }
@@ -61,6 +79,7 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
             status = "Enter a private IPv4 address on the same subnet and a valid port."
             return
         }
+        val advertise = listen && announce
         stop()
         val token = ProbeCancellation()
         active = token
@@ -74,29 +93,40 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                     }
                 }
             }
+            var advertisement: LanAdvertisement? = null
             try {
                 val identity = MeshTlsIdentity.load()
                 if (listen) lan.listen(local, identity, membership, expected, token) { number ->
-                    update("Waiting up to 45 seconds. Address: ${local.address.hostAddress}  Port: $number")
+                    val waiting = "Waiting up to 45 seconds. Address: ${local.address.hostAddress}  Port: $number"
+                    update(waiting)
+                    if (advertise) {
+                        advertisement = runCatching {
+                            LanAdvertisement(activity.applicationContext, number) { advertised ->
+                                update(waiting + if (advertised) " · Discoverable locally" else " · Use manual address")
+                            }
+                        }.getOrNull()
+                        if (advertisement == null) update("$waiting · Use manual address")
+                    }
                 } else lan.connect(local, checkNotNull(destination), checkNotNull(destinationPort), identity, membership, expected, token)
                 update("Verified trusted peer · TLS 1.3 · ping successful.", true)
             } catch (_: Exception) {
                 update("Probe failed or expired. Check pairing, local network and address.", true)
-            } finally { token.close() }
+            } finally { advertisement?.close(); token.close() }
         }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Encrypted LAN test", style = MaterialTheme.typography.titleLarge)
-        Text("On each device, select the other device as the trusted peer. Start listening on one, enter its address and port on the other. No catalog data is sent.")
+        Text("On each device, select the other device as the trusted peer. Start listening on one, discover or enter its address and port on the other. No catalog data is sent.")
         OutlinedButton(enabled = active == null, onClick = {
+            stopDiscovery()
             interfaces = runCatching { lan.interfaces() }.getOrDefault(emptyList())
             selected = interfaces.singleOrNull()
             status = if (interfaces.isEmpty()) "No eligible Wi-Fi or Ethernet IPv4 network." else ""
         }) { Text("Find local network") }
         interfaces.forEach { iface ->
             Row {
-                RadioButton(selected = selected == iface, onClick = { selected = iface }, enabled = active == null)
+                RadioButton(selected = selected == iface, onClick = { stopDiscovery(); selected = iface }, enabled = active == null)
                 Text("${iface.address.hostAddress}/${iface.prefix}")
             }
         }
@@ -104,12 +134,44 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
         if (peers.isEmpty()) Text("Pair both devices first.")
         peers.forEach { id ->
             Row {
-                RadioButton(selected = peer == id, onClick = { peer = id }, enabled = active == null)
+                RadioButton(selected = peer == id, onClick = { stopDiscovery(); peer = id }, enabled = active == null)
                 Text(id.chunked(8).joinToString(" "))
             }
         }
         val canStart = active == null && selected != null && peers.any { it == peer }
+        Row {
+            Checkbox(checked = announce, onCheckedChange = { announce = it }, enabled = canStart)
+            Text("Advertise temporary endpoint on local network")
+        }
         Button(enabled = canStart, onClick = { start(true) }) { Text("Start one-shot listener") }
+        OutlinedButton(enabled = canStart && discovery == null, onClick = {
+            val iface = selected ?: return@OutlinedButton
+            stopDiscovery()
+            if (!lan.current(iface)) {
+                status = "Select the current local network again."
+                return@OutlinedButton
+            }
+            status = "Finding nearby endpoints for up to 20 seconds…"
+            val scan = runCatching {
+                LanDiscovery(activity.applicationContext, { lan.current(iface) && iface.allows(it) },
+                    { hints = it }, { message -> status = message; discovery = null })
+            }.getOrNull()
+            discovery = scan
+            if (scan == null) status = "Discovery unavailable. Manual address entry still works."
+            else scan.start()
+        }) { Text("Find nearby endpoints") }
+        if (discovery != null) TextButton(onClick = { stopDiscovery(); status = "Discovery stopped." }) {
+            Text("Stop discovery")
+        }
+        if (hints.isNotEmpty()) Text("Unverified local endpoints")
+        hints.forEach { hint ->
+            OutlinedButton(onClick = {
+                remote = hint.address
+                port = hint.port.toString()
+                stopDiscovery()
+                status = "Unverified endpoint selected. Connect to verify the selected peer."
+            }) { Text("${hint.address}:${hint.port}") }
+        }
         OutlinedTextField(value = remote, onValueChange = { remote = it.take(15) }, enabled = active == null,
             label = { Text("Other device IPv4") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         OutlinedTextField(value = port, onValueChange = { port = it.take(5) }, enabled = active == null,

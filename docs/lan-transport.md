@@ -20,10 +20,10 @@ Automated tests: numeric IPv4, subnet, broadcast, public/loopback denial; Androi
 
 ## Cross-platform boundary
 
-See [platform-neutral design](platform-architecture.md). Root identity, signed delegation and TLS are distinct from Android's Keystore access and network enumeration. Current Android-10 integration failed on the initial root-key TLS attempt; this correction separates the transport key and adds explicit diagnostic test failures without changing trust policy. CI verification of the correction remains pending.
+See [platform-neutral design](platform-architecture.md). Root identity, signed delegation and TLS are distinct from Android's Keystore access and network enumeration. Current Android-10 integration failed on the initial root-key TLS attempt; this correction separates the transport key and adds explicit diagnostic test failures without changing trust policy. The correction passed both push and pull-request mandatory Android CI, and was integrated into main in PR #7. Physical two-device acceptance remains outstanding.
 
 ## Next stages
 
-Authenticated discovery and private provider/item intersection, authenticated durable scope epoch/key establishment (not derived from public household ID), bounded scoped frames and peer-specific cursors. No catalog exchange before that work and actual Core integrity validation. This probe cannot export TLS session key material and makes no claim to implement that negotiation. Core remains standalone; Mesh remains optional, no duplicate library.
+[Local endpoint discovery](lan-discovery.md) is introduced separately in v0.3.1. Next: private provider/item intersection, authenticated durable scope epoch/key establishment (not derived from public household ID), bounded scoped frames and peer-specific cursors. No catalog exchange before that work and actual Core integrity validation. This probe cannot export TLS session key material and makes no claim to implement that negotiation. Core remains standalone; Mesh remains optional, no duplicate library.
 
 References: [Android 10 TLS 1.3](https://developer.android.com/about/versions/10/behavior-changes-all), [Android Keystore certificates](https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec), [Android Network](https://developer.android.com/reference/android/net/Network).
