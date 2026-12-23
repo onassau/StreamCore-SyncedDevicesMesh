@@ -14,13 +14,15 @@ import java.util.Base64
 
 /** Private key remains in Android Keystore; only the public key is exported. */
 object DeviceIdentity {
-    @Synchronized fun open(alias: String = "streamcore.mesh.identity.v1"): KeyPair {
+    @Synchronized fun open(alias: String = "streamcore.mesh.identity.v1"): KeyPair = openKey(alias, false)
+    @Synchronized fun openTransport(alias: String = "streamcore.mesh.transport.v1"): KeyPair = openKey(alias, true)
+    private fun openKey(alias: String, transport: Boolean): KeyPair {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         if (!store.containsAlias(alias)) {
             KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore").apply {
                 initialize(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
                     .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
-                    .setDigests(KeyProperties.DIGEST_SHA256).build())
+                    .setDigests(*(if (transport) arrayOf(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_NONE) else arrayOf(KeyProperties.DIGEST_SHA256))).build())
             }.generateKeyPair()
         }
         val entry = store.getEntry(alias, null) as KeyStore.PrivateKeyEntry
@@ -30,9 +32,11 @@ object DeviceIdentity {
 
 /** App-private, atomic local membership registry. No implicit admission. */
 class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdentity.open(),
-    storageName: String = "mesh_membership_v1") {
+    storageName: String = "mesh_membership_v1", private val transportKeys: KeyPair? = null) {
     private val storage = context.getSharedPreferences(storageName, Context.MODE_PRIVATE)
     val fingerprint = ObservationCrypto.peerId(keys.public)
+    val localTransportKey: PublicKey? get() = transportKeys?.public
+    init { require(localTransportKey == null || ObservationCrypto.peerId(localTransportKey!!) != fingerprint) }
     init {
         synchronized(lock) {
             val existing = storage.getString("owner", null)
@@ -51,7 +55,7 @@ class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdent
     }
     fun revokedPeers(): List<String> = synchronized(lock) { revoked().sorted() }
     fun peers(): List<String> = synchronized(lock) { records().keys.sorted() }
-    fun invitation(now: Long): String = synchronized(lock) { PairingCodec.create(household, keys, now) }
+    fun invitation(now: Long): String = synchronized(lock) { PairingCodec.create(household, keys, now, localTransportKey) }
     fun review(value: String, now: Long): PairingInvitation = synchronized(lock) {
         val invitation = PairingCodec.decode(value, now)
         require(invitation.fingerprint != fingerprint && invitation.fingerprint !in revoked())
@@ -69,6 +73,16 @@ class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdent
         val editor = storage.edit().putStringSet("members", updated.values.map {
             Base64.getEncoder().encodeToString(it.encoded)
         }.toSet())
+        invitation.transportKey?.let { transport ->
+            val id = invitation.fingerprint
+            val encoded = Base64.getEncoder().encodeToString(transport.encoded)
+            val previous = storage.getString("transport.$id", null)
+            val issued = storage.getLong("transportTime.$id", -1L)
+            require(previous == null || previous == encoded || invitation.issuedAt > issued)
+            if (previous != encoded || invitation.issuedAt > issued) {
+                editor.putString("transport.$id", encoded).putLong("transportTime.$id", invitation.issuedAt)
+            }
+        }
         if (joining) editor.putString("household", invitation.household)
         check(editor.commit())
     }
@@ -79,7 +93,12 @@ class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdent
         require(blocked.size < 1024)
         check(storage.edit().putStringSet("members", (members - id).values.map {
             Base64.getEncoder().encodeToString(it.encoded)
-        }.toSet()).putStringSet("revoked", blocked + id).commit())
+        }.toSet()).putStringSet("revoked", blocked + id).remove("transport.$id").remove("transportTime.$id").commit())
+    }
+    fun trustedTransportKey(peer: String): PublicKey? = synchronized(lock) {
+        if (peer == fingerprint || peer !in records()) return@synchronized null
+        val value = storage.getString("transport.$peer", null) ?: return@synchronized null
+        runCatching { KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(value))) }.getOrNull()
     }
     fun trustedKey(signer: String): PublicKey? = synchronized(lock) {
         if (signer == fingerprint) keys.public else records()[signer]
