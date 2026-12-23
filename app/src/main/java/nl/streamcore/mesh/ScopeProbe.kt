@@ -29,6 +29,7 @@ internal data class ScopeProbeResult(val sameProvider: Boolean, val commonItems:
 internal object ScopeProbe {
     const val MAGIC = 0x53435331 // SCS1; independent of APK version
     const val DELTA_MAGIC = 0x53435333 // SCS3, explicitly selected delta lab
+    const val TASK_MAGIC = 0x53435334 // SCS4, explicit task reservation lab
     const val MAX_ITEMS = 128
     private const val SIZE = 32
     private val random = SecureRandom()
@@ -68,8 +69,9 @@ internal object ScopeProbe {
     /** Caller enforces the socket deadline and current pin before each phase.
      * Client sends first, listener receives first; no negotiation fallback. */
     fun exchange(inputStream: InputStream, outputStream: OutputStream, listener: Boolean, offer: ScopeLabOffer,
-        deltaMode: Boolean = false, requireAuthorized: () -> Unit): ScopeProbeResult {
-        val magic = if (deltaMode) DELTA_MAGIC else MAGIC
+        deltaMode: Boolean = false, taskMode: Boolean = false, requireAuthorized: () -> Unit): ScopeProbeResult {
+        require(!taskMode || deltaMode)
+        val magic = if (taskMode) TASK_MAGIC else if (deltaMode) DELTA_MAGIC else MAGIC
         requireAuthorized()
         val input = DataInputStream(inputStream)
         val output = DataOutputStream(outputStream)

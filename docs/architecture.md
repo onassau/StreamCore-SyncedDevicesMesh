@@ -78,6 +78,10 @@ See [delta journal](delta-journal.md). Inbound scoped queue uses app-private SQL
 
 [Bounded Merkle page reconciliation](delta-reconciliation.md) compares exact peer/scope receipt roots before sending payloads, then requests only missing observations. Durable per-event receipts are restart checkpoints; no global log cursor, no inferred catalog eligibility and no second library. SCS3 replaces the previous synthetic SCS2 mode without fallback. A larger paged inventory and portable wire conformance remain future work.
 
+## v0.4.0-alpha: task reservation and shared add-on experience
+
+See [task reservation](task-reservation.md) and [experience](experience.md). SCS4 is an explicitly selected synthetic extension of SCS3; a bilateral availability offer and claim vote bind the local reservation to a single scoped task. Each side uses a monotonic 15-second lease, releases on exit, and never starts a real operation. No global distributed lock, multi-peer arbitration, task takeover or real Core adapter. The dashboard and five-step onboarding use the Metadata Companion visual language without creating a runtime dependency on it.
+
 ## Cross-platform contract
 
 [Platform-neutral architecture](platform-architecture.md) is mandatory for all future protocol increments: Android is first, iOS/iPadOS, webOS, Tizen and Windows are future adapters. Root identity and transport credentials are distinct. No Android types in peer wire messages.

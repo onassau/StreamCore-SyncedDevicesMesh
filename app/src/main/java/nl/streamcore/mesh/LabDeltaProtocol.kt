@@ -15,7 +15,7 @@ internal interface LabEpochSlot {
 }
 
 internal data class LabDeltaResult(val reusedEpoch: Boolean, val sent: Int, val received: Int,
-    val skipped: Int, val equalRoot: Boolean)
+    val skipped: Int, val equalRoot: Boolean, val task: LabTaskOutcome? = null)
 
 internal object LabDeltaProtocol {
     private const val SIZE = 32
@@ -40,7 +40,8 @@ internal object LabDeltaProtocol {
         sign: (ProviderItemScope) -> List<SignedScopedObservation>,
         known: (ProviderItemScope) -> Set<String>?,
         hasReceipt: (ProviderItemScope, String) -> Boolean,
-        admit: (ProviderItemScope, SignedScopedObservation) -> IngestResult): LabDeltaResult {
+        admit: (ProviderItemScope, SignedScopedObservation) -> IngestResult,
+        reserve: ((ProviderItemScope, DataInputStream, DataOutputStream) -> LabTaskOutcome)? = null): LabDeltaResult {
         requireAuthorized()
         val input = DataInputStream(inputStream)
         val output = DataOutputStream(outputStream)
@@ -101,7 +102,9 @@ internal object LabDeltaProtocol {
             if (listener) { received = receive(); sent = send() }
             else { sent = send(); received = receive() }
             requireAuthorized()
-            return LabDeltaResult(reused, sent, received.transferred, received.skipped, received.equalRoot)
+            val task = reserve?.invoke(scope, input, output)
+            requireAuthorized()
+            return LabDeltaResult(reused, sent, received.transferred, received.skipped, received.equalRoot, task)
         } finally { secret?.fill(0) }
     }
 }

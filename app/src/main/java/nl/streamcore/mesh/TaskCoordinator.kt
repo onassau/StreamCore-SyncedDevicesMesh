@@ -21,11 +21,11 @@ class TaskCoordinator(private val maxLeases: Int = 2048) {
             else -> TaskDecision.CLAIM_LOCAL
         }
     }
-    @Synchronized fun claim(task: String, owner: String, now: Long, durationMs: Long): TaskLease? {
+    @Synchronized fun claim(task: String, owner: String, now: Long, durationMs: Long, claimId: java.util.UUID = java.util.UUID.randomUUID()): TaskLease? {
         require(valid(task) && valid(owner) && now >= 0 && now <= Long.MAX_VALUE - 120_000L && durationMs in 1..120_000)
         leases.entries.removeAll { it.value.expiresElapsedMs <= now }
         if (task in leases || leases.size >= maxLeases) return null
-        return TaskLease(task, owner, now + durationMs, java.util.UUID.randomUUID()).also { leases[task] = it }
+        return TaskLease(task, owner, now + durationMs, claimId).also { leases[task] = it }
     }
     @Synchronized fun release(lease: TaskLease): Boolean = leases.remove(lease.task, lease)
     @Synchronized fun disconnected(owner: String) { leases.entries.removeAll { it.value.owner == owner } }

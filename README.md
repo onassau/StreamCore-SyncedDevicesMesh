@@ -11,8 +11,9 @@
 
 Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the overlapping part of the same IPTV provider catalog without each device doing the same work. Only a matching configured provider domain and catalogs' locally authorized common items are eligible for future synchronization. Core works independently with no add-ons, some or all. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
 
-## What you can try — v0.3.4-alpha development
+## What you can try — v0.4.0-alpha development
 
+- **Welcome and setup:** Companion-style five-step onboarding, persisted progress, system/light/dark appearance and expandable dashboard. Review onboarding whenever you like.
 - **Pair devices:** show a short-lived signed invitation QR, scan with the optional in-app camera (or copy/paste the invitation), review the complete fingerprint in person, explicitly join the household and trust the sender. Exchange invitations both ways.
 - **Synthetic lab only — remember knowledge:** record a manually confirmed metadata ID, search fresh local observations, see conflicts instead of silently merging incompatible identities.
 - **Synthetic lab only — move knowledge manually:** export bounded pages of signed records to a local file, transfer to a trusted paired device, and import. Unknown/revoked signers, tampered, expired and wrong-household observations are rejected. Files are **not encrypted or provider-scoped**; use synthetic lab observations only, local storage and trusted private transfer. Never use real IPTV catalog data in this preview.
@@ -21,6 +22,7 @@ Optional Android add-on for the [StreamCore IPTV Media Library](https://github.c
 - **Find nearby endpoints:** optional one-shot DNS-SD/mDNS discovery on the local network. Select an unverified endpoint instead of typing its address; the existing mutual TLS verification is still mandatory. Advertising is opt-in and temporary, with a random service name and no app identity or provider fields.
 - **Synthetic scope test:** compare one synthetic provider and bounded synthetic item sets over the pinned TLS connection. Same provider is necessary, then only common items count. No actual provider domains or catalog data are used; enable the test on both devices.
 - **Synthetic signed delta exchange:** after provider and item overlap, establish or reuse an encrypted-at-rest pair epoch and reconcile eight signed fictional observations in each direction over TLS. Equal bounded Merkle roots skip the entire page; otherwise only missing event IDs are requested. Durable per-peer journal receipts resume interrupted transfers without re-sending accepted records. Real catalog data remains disabled.
+- **Synthetic task reservation:** after verified overlap, epoch and delta reconciliation, two opted-in peers independently agree on an available task owner and a short-lived advisory claim. It is released at session exit. No real API call or distributed execution yet.
 - No automatic transfer, no Core catalog changes, no official signed APK yet. Test builds and results live in [Actions](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions).
 
 ![Local evidence flow](docs/diagrams/knowledge-exchange.svg)
@@ -38,12 +40,15 @@ Optional Android add-on for the [StreamCore IPTV Media Library](https://github.c
 | 0.3.2-alpha | Synthetic session-scoped provider/item intersection test (development) |
 | 0.3.3-alpha | Synthetic durable pair epoch and encrypted signed delta exchange (development) |
 | 0.3.4-alpha | Bounded Merkle page reconciliation and durable per-peer receipt checkpoints (development) |
-| 0.4.x | Distributed task reservation, expiry and quota-aware scheduling |
+| 0.4.0-alpha | Companion-style onboarding/dashboard and bilateral synthetic task reservation |
+| 0.4.1-alpha | Capability- and resource-aware candidate selection |
+| 0.4.2-alpha | Expiry, disconnect and task takeover |
+| 0.4.3-alpha | API-quota-aware scheduling |
 | 0.5.x | Core/Metadata Companion pilot, only after real-catalog integrity validation |
 | 0.6.x | Optional user-controlled off-LAN connectivity and store-and-forward |
 | 0.7.x | Collective evidence, conflict review and trust-policy improvements |
 | 1.0.0 | Production readiness |
 
-[Cross-platform architecture](docs/platform-architecture.md) · [Incremental reconciliation](docs/delta-reconciliation.md) · [Durable delta exchange](docs/lab-delta-exchange.md) · [Scope negotiation](docs/scope-negotiation.md) · [Local discovery](docs/lan-discovery.md) · [Encrypted LAN](docs/lan-transport.md) · [QR pairing](docs/qr-pairing.md) · [Delta journal](docs/delta-journal.md) · [Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Maintainer guide](AGENTS.md)
+[Task reservation](docs/task-reservation.md) · [Onboarding and design](docs/experience.md) · [Cross-platform architecture](docs/platform-architecture.md) · [Incremental reconciliation](docs/delta-reconciliation.md) · [Durable delta exchange](docs/lab-delta-exchange.md) · [Scope negotiation](docs/scope-negotiation.md) · [Local discovery](docs/lan-discovery.md) · [Encrypted LAN](docs/lan-transport.md) · [QR pairing](docs/qr-pairing.md) · [Delta journal](docs/delta-journal.md) · [Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Maintainer guide](AGENTS.md)
 
 **IPTV, the way it should be. Powerful. No ads. No nonsense.**

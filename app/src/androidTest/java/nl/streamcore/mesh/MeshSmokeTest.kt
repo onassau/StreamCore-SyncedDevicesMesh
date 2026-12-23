@@ -2,6 +2,9 @@ package nl.streamcore.mesh
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.Assert.*
@@ -11,7 +14,13 @@ import java.security.spec.ECGenParameterSpec
 class MeshSmokeTest {
     @get:Rule val compose = createAndroidComposeRule<MeshActivity>()
     @Test fun foundationAndPlatformCrypto() {
-        compose.onNodeWithText("No devices paired").assertExists()
+        val nl = Locale.getDefault().language == "nl"
+        compose.onNodeWithText(if (nl) "Samen sneller verrijken" else "Enrich faster together").assertExists()
+        repeat(5) { compose.onNodeWithTag("onboarding-next").performClick() }
+        compose.onNodeWithText(if (nl) "Overzicht" else "Overview").assertExists()
+        compose.onNodeWithText(if (nl) "Geen apparaten gekoppeld" else "No devices paired").assertExists()
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText(if (nl) "Overzicht" else "Overview").assertExists()
         val key = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp256r1")) }.generateKeyPair()
         val house = "a".repeat(64)
         val index = ObservationIndex(house)

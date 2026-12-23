@@ -36,16 +36,17 @@ class PeerProbeDeviceTest {
             // Loopback only in the isolated TLS test. The production LocalLan rejects loopback.
             fun probe(client: DeviceMembership, identity: MeshTlsIdentity, success: Boolean,
                 scope: Boolean = false, different: Boolean = false, noOverlap: Boolean = false,
-                deltaMode: Boolean = false, expectedDelta: LabDeltaResult? = null) {
+                deltaMode: Boolean = false, expectedDelta: LabDeltaResult? = null,
+                taskMode: Boolean = false, aAvailable: Boolean = true, bAvailable: Boolean = true) {
                 ProbeCancellation(15_000).use { serverCancel ->
                     ProbeCancellation(15_000).use { clientCancel ->
                         val ready = CompletableFuture<Int>()
                         val aOffer = if (scope) ScopeLabOffer.fixture(true) else null
                         val bOffer = if (scope) ScopeLabOffer.fixture(false, different, noOverlap) else null
                         val aDelta = if (deltaMode) LabDeltaAdapter(context, a, b.fingerprint, checkNotNull(aOffer),
-                            LabEpochStore(context, DeltaPayloadCipher.device(epochAlias), stores[0]), databases[0], { now }) else null
+                            LabEpochStore(context, DeltaPayloadCipher.device(epochAlias), stores[0]), databases[0], { now }, taskMode, aAvailable, TaskCoordinator()) else null
                         val bDelta = if (deltaMode) LabDeltaAdapter(context, client, a.fingerprint, checkNotNull(bOffer),
-                            LabEpochStore(context, DeltaPayloadCipher.device(epochAlias), stores[1]), databases[1], { now }) else null
+                            LabEpochStore(context, DeltaPayloadCipher.device(epochAlias), stores[1]), databases[1], { now }, taskMode, bAvailable, TaskCoordinator()) else null
                         val serverDelta = CompletableFuture<LabDeltaResult?>()
                         var clientDelta: LabDeltaResult? = null
                         val serverResult = CompletableFuture<ScopeProbeResult>()
@@ -65,8 +66,13 @@ class PeerProbeDeviceTest {
                         assertEquals(success, result)
                         assertEquals(success, server.get(10, TimeUnit.SECONDS))
                         if (deltaMode && success) {
-                            assertEquals(expectedDelta, clientDelta)
-                            assertEquals(expectedDelta, serverDelta.get(1, TimeUnit.SECONDS))
+                            val owner = if (taskMode && expectedDelta != null)
+                                TaskReservationLab.choose(a.fingerprint, client.fingerprint, aAvailable, bAvailable) else null
+                            fun expected(local: String): LabDeltaResult? = if (!taskMode || expectedDelta == null) expectedDelta
+                                else expectedDelta.copy(task = if (owner == null) LabTaskOutcome.DEFERRED
+                                    else if (owner == local) LabTaskOutcome.LOCAL else LabTaskOutcome.PEER)
+                            assertEquals(expected(client.fingerprint), clientDelta)
+                            assertEquals(expected(a.fingerprint), serverDelta.get(1, TimeUnit.SECONDS))
                         }
                         if (scope && success) {
                             val expected = ScopeProbeResult(!different, if (different || noOverlap) 0 else 1)
@@ -84,6 +90,13 @@ class PeerProbeDeviceTest {
             probe(b, bTls, true, scope = true, deltaMode = true, noOverlap = true)
             probe(b, bTls, true, scope = true, deltaMode = true, expectedDelta = LabDeltaResult(false, 8, 8, 0, false))
             probe(b, bTls, true, scope = true, deltaMode = true, expectedDelta = LabDeltaResult(true, 0, 0, 8, true))
+            probe(b, bTls, true, scope = true, deltaMode = true, taskMode = true,
+                expectedDelta = LabDeltaResult(true, 0, 0, 8, true))
+            probe(b, bTls, true, scope = true, deltaMode = true, taskMode = true, aAvailable = false,
+                expectedDelta = LabDeltaResult(true, 0, 0, 8, true))
+            probe(b, bTls, true, scope = true, deltaMode = true, taskMode = true, aAvailable = false, bAvailable = false,
+                expectedDelta = LabDeltaResult(true, 0, 0, 8, true))
+            probe(b, bTls, true, scope = true, deltaMode = true, taskMode = true, different = true)
             LabEpochStore(context, DeltaPayloadCipher.device(epochAlias), stores[0]).resetPeer(b.fingerprint)
             probe(b, bTls, false, scope = true, deltaMode = true)
             probe(c, cTls, false)
