@@ -1,0 +1,88 @@
+package nl.streamcore.mesh
+
+import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import java.security.KeyFactory
+import java.security.KeyPair
+import java.security.KeyPairGenerator
+import java.security.KeyStore
+import java.security.PublicKey
+import java.security.spec.ECGenParameterSpec
+import java.security.spec.X509EncodedKeySpec
+import java.util.Base64
+
+/** Private key remains in Android Keystore; only the public key is exported. */
+object DeviceIdentity {
+    @Synchronized fun open(alias: String = "streamcore.mesh.identity.v1"): KeyPair {
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        if (!store.containsAlias(alias)) {
+            KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore").apply {
+                initialize(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
+                    .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
+                    .setDigests(KeyProperties.DIGEST_SHA256).build())
+            }.generateKeyPair()
+        }
+        val entry = store.getEntry(alias, null) as KeyStore.PrivateKeyEntry
+        return KeyPair(entry.certificate.publicKey, entry.privateKey)
+    }
+}
+
+/** App-private, atomic local membership registry. No implicit admission. */
+class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdentity.open(),
+    storageName: String = "mesh_membership_v1") {
+    private val storage = context.getSharedPreferences(storageName, Context.MODE_PRIVATE)
+    val fingerprint = ObservationCrypto.peerId(keys.public)
+    init {
+        synchronized(lock) {
+            val existing = storage.getString("owner", null)
+            if (existing == null) {
+                check(!storage.contains("household"))
+                check(storage.edit().putString("owner", fingerprint)
+                    .putString("household", PairingCodec.newHousehold()).commit())
+            } else check(existing == fingerprint) // Never silently adopt trust from a lost/replaced key.
+        }
+    }
+    val household: String get() = checkNotNull(storage.getString("household", null))
+    private fun revoked() = storage.getStringSet("revoked", emptySet()).orEmpty().toSet()
+    private fun records(): Map<String, PublicKey> = storage.getStringSet("members", emptySet()).orEmpty().associate {
+        val key = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(it)))
+        ObservationCrypto.peerId(key) to key
+    }
+    fun peers(): List<String> = synchronized(lock) { records().keys.sorted() }
+    fun invitation(now: Long): String = synchronized(lock) { PairingCodec.create(household, keys, now) }
+    fun review(value: String, now: Long): PairingInvitation = synchronized(lock) {
+        val invitation = PairingCodec.decode(value, now)
+        require(invitation.fingerprint != fingerprint && invitation.fingerprint !in revoked())
+        invitation
+    }
+    /** Full fingerprint comparison is an explicit user decision; revalidate before committing. */
+    fun accept(value: String, confirmedFingerprint: String, allowJoinHousehold: Boolean, now: Long) = synchronized(lock) {
+        val invitation = review(value, now)
+        require(invitation.fingerprint == confirmedFingerprint)
+        val members = records()
+        require(invitation.fingerprint in members || members.size < 63)
+        val joining = household != invitation.household
+        require(!joining || (allowJoinHousehold && members.isEmpty() && revoked().isEmpty()))
+        val updated = members + (invitation.fingerprint to invitation.publicKey)
+        val editor = storage.edit().putStringSet("members", updated.values.map {
+            Base64.getEncoder().encodeToString(it.encoded)
+        }.toSet())
+        if (joining) editor.putString("household", invitation.household)
+        check(editor.commit())
+    }
+    fun revoke(id: String) = synchronized(lock) {
+        val members = records()
+        require(id in members)
+        val blocked = revoked()
+        require(blocked.size < 1024)
+        check(storage.edit().putStringSet("members", (members - id).values.map {
+            Base64.getEncoder().encodeToString(it.encoded)
+        }.toSet()).putStringSet("revoked", blocked + id).commit())
+    }
+    /** New consumers get only current members. No network or Core integration in this increment. */
+    fun newIndex(): ObservationIndex = synchronized(lock) {
+        ObservationIndex(household).apply { trust(keys.public); records().values.forEach { trust(it) } }
+    }
+    companion object { private val lock = Any() }
+}

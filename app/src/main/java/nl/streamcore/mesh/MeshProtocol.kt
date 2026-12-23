@@ -99,8 +99,8 @@ class ObservationIndex(private val household: String, private val maxAttestation
             // Equal timestamps only allow conservative retraction, not contradictory replacements.
             if (a.observedAt < prior.observedAt || (a.observedAt == prior.observedAt &&
                 (!a.retracted || prior.retracted))) return false
-            // A retraction must outlive the fact that it invalidates to prevent replay.
-            if (a.retracted && a.expiresAt < prior.expiresAt) return false
+            // A replacement must outlive the earlier claim to prevent replay after expiry.
+            if (a.expiresAt < prior.expiresAt) return false
         }
         if (prior == null && claims.size >= maxAttestations) return false
         claims[slot] = a

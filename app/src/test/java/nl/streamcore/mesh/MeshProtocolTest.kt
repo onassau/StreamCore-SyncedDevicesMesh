@@ -51,6 +51,14 @@ class MeshProtocolTest {
         index.revoke(peer)
         assertNull(index.candidate(lookup, now + 1, false))
     }
+    @Test fun shorterReplacementCannotResurrectEarlierFact() {
+        val index = ObservationIndex(house)
+        index.trust(a.public)
+        val original = signed(a, expiry = now + 10_000)
+        assertTrue(index.ingest(original, now))
+        assertFalse(index.ingest(signed(a, time = now + 1, expiry = now + 100), now + 1))
+        assertEquals("17", index.candidate(lookup, now + 101, false)?.externalId)
+    }
     @Test fun boundedClaimsAndPriority() {
         val c = TaskCoordinator(1)
         val id = lookup.id

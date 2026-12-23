@@ -1,27 +1,97 @@
 package nl.streamcore.mesh
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 class MeshActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val membership = runCatching { DeviceMembership(this) }.getOrNull()
         setContent {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize()) {
-                    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("Synced Devices Mesh", style = MaterialTheme.typography.headlineMedium)
-                        Text("v0.1.0-alpha • Protocol foundation")
                         Text("Shared knowledge and task coordination")
-                        HorizontalDivider()
-                        Text("No devices paired")
-                        Text("Network discovery, secure device pairing and Core integration are not available in this foundation build.")
-                        Text("No account required. No network permission.")
+                        if (membership == null) {
+                            Text("Device identity unavailable. Pairing is disabled.")
+                        } else {
+                            var peers by remember { mutableStateOf(membership.peers()) }
+                            var code by remember { mutableStateOf("") }
+                            var reviewed by remember { mutableStateOf<PairingInvitation?>(null) }
+                            var verified by remember { mutableStateOf(false) }
+                            var join by remember { mutableStateOf(false) }
+                            var status by remember { mutableStateOf("") }
+                            var revoking by remember { mutableStateOf<String?>(null) }
+                            Text("This device", style = MaterialTheme.typography.titleLarge)
+                            SelectionContainer { Text(membership.fingerprint.chunked(8).joinToString(" ")) }
+                            Button(onClick = {
+                                status = runCatching {
+                                    val invitation = membership.invitation(System.currentTimeMillis())
+                                    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    clipboard.setPrimaryClip(ClipData.newPlainText("Mesh public invitation", invitation))
+                                    "Invitation copied. Valid for 10 minutes."
+                                }.getOrDefault("Unable to create invitation.")
+                            }) { Text("Copy pairing invitation") }
+                            HorizontalDivider()
+                            Text("Pair a device", style = MaterialTheme.typography.titleLarge)
+                            Text("Exchange invitations in both directions. Compare the full fingerprint with the other device in person.")
+                            OutlinedTextField(value = code, onValueChange = {
+                                code = it.take(1024); reviewed = null; verified = false; join = false
+                            }, label = { Text("Paste pairing invitation") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedButton(onClick = {
+                                reviewed = runCatching { membership.review(code.trim(), System.currentTimeMillis()) }.getOrNull()
+                                verified = false; join = false
+                                status = if (reviewed == null) "Invalid, expired or revoked invitation." else ""
+                            }, enabled = code.isNotBlank()) { Text("Review invitation") }
+                            reviewed?.let { invitation ->
+                                SelectionContainer { Text(invitation.fingerprint.chunked(8).joinToString(" ")) }
+                                Row { Checkbox(checked = verified, onCheckedChange = { verified = it }); Text("Full fingerprint matches the other device") }
+                                val different = invitation.household != membership.household
+                                if (different) {
+                                    Row { Checkbox(checked = join, onCheckedChange = { join = it }); Text("Join this household (only if not previously paired)") }
+                                }
+                                Button(enabled = verified && (!different || join), onClick = {
+                                    status = runCatching {
+                                        membership.accept(code.trim(), invitation.fingerprint, join, System.currentTimeMillis())
+                                        peers = membership.peers(); code = ""; reviewed = null
+                                        "Device trusted locally. Exchange your invitation with the other device too."
+                                    }.getOrDefault("Pairing not accepted.")
+                                }) { Text("Trust device") }
+                            }
+                            if (status.isNotEmpty()) Text(status)
+                            HorizontalDivider()
+                            Text("Trusted devices", style = MaterialTheme.typography.titleLarge)
+                            if (peers.isEmpty()) Text("No devices paired")
+                            peers.forEach { peer ->
+                                SelectionContainer { Text(peer.chunked(8).joinToString(" ")) }
+                                TextButton(onClick = { revoking = peer }) { Text("Revoke device") }
+                            }
+                            revoking?.let { peer ->
+                                AlertDialog(onDismissRequest = { revoking = null }, title = { Text("Revoke device?") },
+                                    text = { Text("This device will no longer trust that identity. Revocation is local.") },
+                                    confirmButton = { TextButton(onClick = {
+                                        status = runCatching { membership.revoke(peer); peers = membership.peers(); "Device revoked." }
+                                            .getOrDefault("Revocation failed.")
+                                        revoking = null
+                                    }) { Text("Revoke") } },
+                                    dismissButton = { TextButton(onClick = { revoking = null }) { Text("Cancel") } })
+                            }
+                            Text("No account required. No network permission. Synchronization is not yet available.")
+                        }
                     }
                 }
             }
