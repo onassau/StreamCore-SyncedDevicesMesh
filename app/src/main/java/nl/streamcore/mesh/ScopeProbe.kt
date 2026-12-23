@@ -28,6 +28,7 @@ internal data class ScopeProbeResult(val sameProvider: Boolean, val commonItems:
 
 internal object ScopeProbe {
     const val MAGIC = 0x53435331 // SCS1; independent of APK version
+    const val DELTA_MAGIC = 0x53435332 // SCS2, explicitly selected delta lab
     const val MAX_ITEMS = 128
     private const val SIZE = 32
     private val random = SecureRandom()
@@ -67,17 +68,18 @@ internal object ScopeProbe {
     /** Caller enforces the socket deadline and current pin before each phase.
      * Client sends first, listener receives first; no negotiation fallback. */
     fun exchange(inputStream: InputStream, outputStream: OutputStream, listener: Boolean, offer: ScopeLabOffer,
-        requireAuthorized: () -> Unit): ScopeProbeResult {
+        deltaMode: Boolean = false, requireAuthorized: () -> Unit): ScopeProbeResult {
+        val magic = if (deltaMode) DELTA_MAGIC else MAGIC
         requireAuthorized()
         val input = DataInputStream(inputStream)
         val output = DataOutputStream(outputStream)
         val local = ByteArray(SIZE).also(random::nextBytes)
         val remote = if (listener) {
-            require(input.readInt() == MAGIC)
-            input.bytes().also { output.writeInt(MAGIC); output.write(local); output.flush() }
+            require(input.readInt() == magic)
+            input.bytes().also { output.writeInt(magic); output.write(local); output.flush() }
         } else {
-            output.writeInt(MAGIC); output.write(local); output.flush()
-            require(input.readInt() == MAGIC)
+            output.writeInt(magic); output.write(local); output.flush()
+            require(input.readInt() == magic)
             input.bytes()
         }
         val ikm = if (listener) remote + local else local + remote

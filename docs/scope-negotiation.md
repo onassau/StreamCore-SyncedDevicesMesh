@@ -24,3 +24,7 @@ All fields are inside pinned mutually authenticated TLS, with existing deadlines
 Automated JVM tests exercise overlap, different provider, non-overlap, unknown version, and pre-send revocation. Android instrumentation repeats overlap and negative cases using actual paired Keystore TLS credentials. Physical two-device acceptance is pending. Real-catalog sync is blocked until local eligibility, durable scoped keys and safe application are implemented and validated.
 
 Reference: [RFC 5869 HKDF](https://www.rfc-editor.org/rfc/rfc5869).
+
+## v0.3.3 extension
+
+SCS1 remains the ephemeral overlap-only test. SCS2 uses magic 0x53435332, the same ephemeral overlap exchange, and an additional [isolated durable synthetic epoch/delta stage](lab-delta-exchange.md) only after overlap. No fallback between modes.

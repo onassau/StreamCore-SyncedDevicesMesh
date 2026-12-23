@@ -21,6 +21,7 @@ class MeshActivity : ComponentActivity() {
             val journal = DeltaJournal(this, membership)
             try { peers.forEach { journal.discardSigner(it) } } finally { journal.close() }
         }
+        if (peers.isNotEmpty()) peers.forEach { LabDeltaAdapter.reset(this, membership, it) }
         true
     }.getOrDefault(false)
 

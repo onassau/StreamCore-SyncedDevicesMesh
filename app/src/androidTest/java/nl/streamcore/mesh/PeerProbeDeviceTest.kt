@@ -17,6 +17,9 @@ class PeerProbeDeviceTest {
         val suffix = UUID.randomUUID().toString()
         val aliases = listOf("probe-a-$suffix", "probe-b-$suffix", "probe-c-$suffix")
         val transport = aliases.map { "$it-transport" }
+        val epochAlias = "epoch-$suffix"
+        val stores = listOf("epoch-a-$suffix", "epoch-b-$suffix")
+        val databases = listOf("lab-a-$suffix", "lab-b-$suffix")
         val worker = Executors.newSingleThreadExecutor()
         try {
             val a = DeviceMembership(context, DeviceIdentity.open(aliases[0]), aliases[0], DeviceIdentity.openTransport(transport[0]))
@@ -32,27 +35,39 @@ class PeerProbeDeviceTest {
             val loopback = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
             // Loopback only in the isolated TLS test. The production LocalLan rejects loopback.
             fun probe(client: DeviceMembership, identity: MeshTlsIdentity, success: Boolean,
-                scope: Boolean = false, different: Boolean = false, noOverlap: Boolean = false) {
+                scope: Boolean = false, different: Boolean = false, noOverlap: Boolean = false,
+                deltaMode: Boolean = false, expectedDelta: LabDeltaResult? = null) {
                 ProbeCancellation(15_000).use { serverCancel ->
                     ProbeCancellation(15_000).use { clientCancel ->
                         val ready = CompletableFuture<Int>()
+                        val aOffer = if (scope) ScopeLabOffer.fixture(true) else null
+                        val bOffer = if (scope) ScopeLabOffer.fixture(false, different, noOverlap) else null
+                        val aDelta = if (deltaMode) LabDeltaAdapter(context, a, b.fingerprint, checkNotNull(aOffer),
+                            LabEpochStore(context, DeltaPayloadCipher.device(epochAlias), stores[0]), databases[0], { now }) else null
+                        val bDelta = if (deltaMode) LabDeltaAdapter(context, client, a.fingerprint, checkNotNull(bOffer),
+                            LabEpochStore(context, DeltaPayloadCipher.device(epochAlias), stores[1]), databases[1], { now }) else null
+                        val serverDelta = CompletableFuture<LabDeltaResult?>()
+                        var clientDelta: LabDeltaResult? = null
                         val serverResult = CompletableFuture<ScopeProbeResult>()
                         var clientResult: ScopeProbeResult? = null
                         val server = worker.submit<Boolean> {
                             runCatching {
                                 PeerProbe.listen(aTls, a, b.fingerprint, loopback, serverCancel,
                                     { it == loopback }, { ready.complete(it) },
-                                    if (scope) ScopeLabOffer.fixture(true) else null, { serverResult.complete(it) })
+                                    aOffer, { serverResult.complete(it) }, aDelta, { serverDelta.complete(it) })
                             }.also { if (success) it.getOrThrow() }.isSuccess
                         }
                         val port = ready.get(5, TimeUnit.SECONDS)
                         val result = runCatching {
                             PeerProbe.connect(identity, client, a.fingerprint, loopback, port, clientCancel,
-                                if (scope) ScopeLabOffer.fixture(false, different, noOverlap) else null,
-                                { clientResult = it }) { Socket() }
+                                bOffer, { clientResult = it }, bDelta, { clientDelta = it }) { Socket() }
                         }.also { if (success) it.getOrThrow() }.isSuccess
                         assertEquals(success, result)
                         assertEquals(success, server.get(10, TimeUnit.SECONDS))
+                        if (deltaMode && success) {
+                            assertEquals(expectedDelta, clientDelta)
+                            assertEquals(expectedDelta, serverDelta.get(1, TimeUnit.SECONDS))
+                        }
                         if (scope && success) {
                             val expected = ScopeProbeResult(!different, if (different || noOverlap) 0 else 1)
                             assertEquals(expected, clientResult)
@@ -65,6 +80,12 @@ class PeerProbeDeviceTest {
             probe(b, bTls, true, scope = true)
             probe(b, bTls, true, scope = true, different = true)
             probe(b, bTls, true, scope = true, noOverlap = true)
+            probe(b, bTls, true, scope = true, deltaMode = true, different = true)
+            probe(b, bTls, true, scope = true, deltaMode = true, noOverlap = true)
+            probe(b, bTls, true, scope = true, deltaMode = true, expectedDelta = LabDeltaResult(false, false))
+            probe(b, bTls, true, scope = true, deltaMode = true, expectedDelta = LabDeltaResult(true, true))
+            LabEpochStore(context, DeltaPayloadCipher.device(epochAlias), stores[0]).resetPeer(b.fingerprint)
+            probe(b, bTls, false, scope = true, deltaMode = true)
             probe(c, cTls, false)
             probe(c, cTls, false, scope = true)
             a.revoke(b.fingerprint)
@@ -72,8 +93,9 @@ class PeerProbeDeviceTest {
             assertTrue(runCatching { bTls.context(a, b.fingerprint) }.isFailure)
         } finally {
             worker.shutdownNow()
-            aliases.forEach { context.deleteSharedPreferences(it) }
-            KeyStore.getInstance("AndroidKeyStore").apply { load(null); (aliases + transport).forEach { deleteEntry(it) } }
+            (aliases + stores).forEach { context.deleteSharedPreferences(it) }
+            databases.forEach { context.deleteDatabase(it) }
+            KeyStore.getInstance("AndroidKeyStore").apply { load(null); (aliases + transport + epochAlias).forEach { deleteEntry(it) } }
         }
     }
 }

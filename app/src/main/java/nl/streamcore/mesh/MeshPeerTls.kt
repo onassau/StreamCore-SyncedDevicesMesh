@@ -89,6 +89,8 @@ internal class ProbeCancellation(timeoutMillis: Long = 60_000L) : Closeable {
         return socket
     }
 
+    @Synchronized fun requireActive() { check(!stopped) }
+
     @Synchronized override fun close() {
         if (stopped) return
         stopped = true
@@ -120,7 +122,8 @@ internal object PeerProbe {
 
     fun listen(identity: MeshTlsIdentity, membership: DeviceMembership, expectedPeer: String, bind: InetAddress,
         cancel: ProbeCancellation, addressAllowed: (InetAddress) -> Boolean, ready: (Int) -> Unit,
-        scopeOffer: ScopeLabOffer? = null, onScope: (ScopeProbeResult) -> Unit = {}) {
+        scopeOffer: ScopeLabOffer? = null, onScope: (ScopeProbeResult) -> Unit = {},
+        delta: LabDeltaAdapter? = null, onDelta: (LabDeltaResult?) -> Unit = {}) {
         val ctx = identity.context(membership, expectedPeer)
         val server = cancel.track(ctx.serverSocketFactory.createServerSocket() as SSLServerSocket)
         server.use {
@@ -136,10 +139,14 @@ internal object PeerProbe {
                 client.needClientAuth = true
                 authenticate(client, membership, expectedPeer)
                 if (scopeOffer != null) {
-                    onScope(ScopeProbe.exchange(client.inputStream, client.outputStream, true, scopeOffer) {
+                    fun authorized() {
+                        cancel.requireActive()
                         require(addressAllowed(client.inetAddress))
                         requireCurrentPeer(client, membership, expectedPeer)
-                    })
+                    }
+                    val result = ScopeProbe.exchange(client.inputStream, client.outputStream, true, scopeOffer, delta != null, ::authorized)
+                    onScope(result)
+                    if (delta != null) onDelta(delta.exchange(client.inputStream, client.outputStream, true, result, ::authorized))
                     return
                 }
                 require(DataInputStream(client.inputStream).readInt() == PING)
@@ -151,7 +158,8 @@ internal object PeerProbe {
 
     fun connect(identity: MeshTlsIdentity, membership: DeviceMembership, expectedPeer: String,
         remote: InetAddress, port: Int, cancel: ProbeCancellation, scopeOffer: ScopeLabOffer? = null,
-        onScope: (ScopeProbeResult) -> Unit = {}, socketFactory: () -> Socket) {
+        onScope: (ScopeProbeResult) -> Unit = {}, delta: LabDeltaAdapter? = null,
+        onDelta: (LabDeltaResult?) -> Unit = {}, socketFactory: () -> Socket) {
         require(port in 1..65535)
         val context = identity.context(membership, expectedPeer)
         val raw = cancel.track(socketFactory())
@@ -163,9 +171,13 @@ internal object PeerProbe {
                 authenticate(socket, membership, expectedPeer)
                 requireCurrentPeer(socket, membership, expectedPeer)
                 if (scopeOffer != null) {
-                    onScope(ScopeProbe.exchange(socket.inputStream, socket.outputStream, false, scopeOffer) {
+                    fun authorized() {
+                        cancel.requireActive()
                         requireCurrentPeer(socket, membership, expectedPeer)
-                    })
+                    }
+                    val result = ScopeProbe.exchange(socket.inputStream, socket.outputStream, false, scopeOffer, delta != null, ::authorized)
+                    onScope(result)
+                    if (delta != null) onDelta(delta.exchange(socket.inputStream, socket.outputStream, false, result, ::authorized))
                     return
                 }
                 DataOutputStream(socket.outputStream).apply { writeInt(PING); flush() }

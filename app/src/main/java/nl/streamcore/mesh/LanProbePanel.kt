@@ -24,6 +24,9 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
     var hints by remember { mutableStateOf(emptyList<DiscoveryHint>()) }
     var announce by remember { mutableStateOf(false) }
     var scopeLab by remember { mutableStateOf(false) }
+    var deltaLab by remember { mutableStateOf(false) }
+    var resetting by remember { mutableStateOf(false) }
+    var resetConfirm by remember { mutableStateOf(false) }
     var differentProvider by remember { mutableStateOf(false) }
     var noOverlap by remember { mutableStateOf(false) }
     val worker = remember { Executors.newSingleThreadExecutor() }
@@ -83,6 +86,7 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
             return
         }
         val advertise = listen && announce
+        val doDelta = scopeLab && deltaLab
         val offer = if (scopeLab) ScopeLabOffer.fixture(listen, differentProvider, noOverlap) else null
         stop()
         val token = ProbeCancellation()
@@ -99,9 +103,11 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
             }
             var advertisement: LanAdvertisement? = null
             var scopeResult: ScopeProbeResult? = null
+            var deltaResult: LabDeltaResult? = null
             try {
                 val identity = MeshTlsIdentity.load()
-                if (listen) lan.listen(local, identity, membership, expected, token, offer, { scopeResult = it }) { number ->
+                val delta = if (doDelta) LabDeltaAdapter(activity.applicationContext, membership, expected, checkNotNull(offer)) else null
+                if (listen) lan.listen(local, identity, membership, expected, token, offer, { scopeResult = it }, delta, { deltaResult = it }) { number ->
                     val waiting = "Waiting up to 45 seconds. Address: ${local.address.hostAddress}  Port: $number"
                     update(waiting)
                     if (advertise) {
@@ -112,13 +118,17 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                         }.getOrNull()
                         if (advertisement == null) update("$waiting · Use manual address")
                     }
-                } else lan.connect(local, checkNotNull(destination), checkNotNull(destinationPort), identity, membership, expected, token, offer) { scopeResult = it }
+                } else lan.connect(local, checkNotNull(destination), checkNotNull(destinationPort), identity, membership, expected, token, offer, { scopeResult = it }, delta, { deltaResult = it })
                 val result = scopeResult
-                update(if (result == null) "Verified trusted peer · TLS 1.3 · ping successful."
+                val delivered = deltaResult
+                update(if (delivered != null) "Synthetic delta received · " +
+                    (if (delivered.reusedEpoch) "epoch reused" else "new epoch") + " · " +
+                    (if (delivered.duplicate) "duplicate suppressed" else "queued, not Core-acknowledged")
+                    else if (result == null) "Verified trusted peer · TLS 1.3 · ping successful."
                     else if (!result.sameProvider) "Synthetic scope test · different provider · blocked."
                     else "Synthetic scope test · same provider · ${result.commonItems} common items.", true)
             } catch (_: Exception) {
-                update("Probe failed or expired. Check pairing, local network and address.", true)
+                update("Probe failed or expired. Check pairing, local network, test mode and epoch state.", true)
             } finally { advertisement?.close(); token.close() }
         }
     }
@@ -146,12 +156,36 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                 Text(id.chunked(8).joinToString(" "))
             }
         }
-        val canStart = active == null && selected != null && peers.any { it == peer }
+        val canStart = !resetting && active == null && selected != null && peers.any { it == peer }
         Row {
             Checkbox(checked = scopeLab, onCheckedChange = { scopeLab = it }, enabled = canStart)
             Text("Synthetic provider overlap test (enable on both devices)")
         }
         if (scopeLab) {
+            Row {
+                Checkbox(checked = deltaLab, onCheckedChange = { deltaLab = it }, enabled = canStart)
+                Text("Exchange signed synthetic delta (enable on both devices)")
+            }
+            if (deltaLab) {
+                TextButton(enabled = canStart, onClick = { resetConfirm = true }) { Text("Reset selected peer's lab epoch") }
+                if (resetConfirm) AlertDialog(onDismissRequest = { resetConfirm = false },
+                    title = { Text("Reset synthetic scope?") },
+                    text = { Text("Reset on both devices before creating a new epoch. Pending synthetic records from this peer are discarded.") },
+                    confirmButton = { TextButton(onClick = {
+                        resetConfirm = false
+                        stopDiscovery()
+                        val resetPeer = checkNotNull(peer)
+                        resetting = true
+                        worker.execute {
+                            val message = runCatching {
+                                LabDeltaAdapter.reset(activity.applicationContext, membership, resetPeer)
+                                "Local lab epoch reset. Reset the other device before reconnecting."
+                            }.getOrDefault("Lab reset failed.")
+                            activity.runOnUiThread { status = message; resetting = false }
+                        }
+                    }) { Text("Reset") } },
+                    dismissButton = { TextButton(onClick = { resetConfirm = false }) { Text("Cancel") } })
+            }
             Row {
                 Checkbox(checked = differentProvider, onCheckedChange = { differentProvider = it }, enabled = canStart)
                 Text("Use different synthetic provider")

@@ -107,6 +107,13 @@ class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdent
         synchronized(lock) {
             ObservationCrypto.sign(Attestation(household, fingerprint, fact, provenance, now, expiresAt, retracted), keys.private)
         }
+    /** Fixed synthetic lab caller; scoped signing never exports the root private key. */
+    internal fun signLabDelta(scope: ProviderItemScope, fact: MetadataFact, now: Long, expiresAt: Long): SignedScopedObservation =
+        synchronized(lock) {
+            require(fact.lookup.namespace == "mesh-lab")
+            ScopedObservationCrypto.sign(ScopedAttestation(scope,
+                Attestation(household, fingerprint, fact, Provenance.LOCAL_ANALYSIS, now, expiresAt)), keys.private)
+        }
     /** New consumers get only current members. No network or Core integration in this increment. */
     fun newIndex(): ObservationIndex = synchronized(lock) {
         ObservationIndex(household).apply { trust(keys.public); records().values.forEach { trust(it) } }

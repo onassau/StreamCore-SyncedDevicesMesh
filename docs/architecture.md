@@ -70,6 +70,10 @@ See [delta journal](delta-journal.md). Inbound scoped queue uses app-private SQL
 
 [Session scope test](scope-negotiation.md) compares one synthetic provider first, then a bounded synthetic item set, over the pinned mutually authenticated TLS connection. Ephemeral HKDF/HMAC tags are not persistent scopes, not anonymous to a trusted peer and not proof of local access. Real catalog data remains disabled pending the Core eligibility gateway, reviewed durable scope keys, and integration and physical integrity tests.
 
+## v0.3.3-alpha: durable pair epoch and signed delta lab
+
+[Encrypted delta exchange](lab-delta-exchange.md) uses the SCS2 test mode, independently random contributions over pinned TLS, pair/domain-bound HKDF epoch, Keystore AES-GCM persistence and exact signed synthetic observation transfer with bounded journal receipts. Matching provider and common fixture are mandatory on each session. One-sided reset, different stored epochs or invalid scopes fail closed. No household-wide gossip key or Core ACK; actual entitlement, production scope protocol review, local catalog revalidation and physical tests remain required.
+
 ## Cross-platform contract
 
 [Platform-neutral architecture](platform-architecture.md) is mandatory for all future protocol increments: Android is first, iOS/iPadOS, webOS, Tizen and Windows are future adapters. Root identity and transport credentials are distinct. No Android types in peer wire messages.
