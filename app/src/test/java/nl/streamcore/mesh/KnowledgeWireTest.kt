@@ -30,6 +30,8 @@ class KnowledgeWireTest {
         val lease = UUID.randomUUID().toString()
         val operation = MeshIpcContract.Operation.RESERVE
         MeshIpcContract.Request(1, id, operation, MeshIpcContract.Payload.Reserve(lookup, 100))
+        MeshIpcContract.Request(1, id, MeshIpcContract.Operation.COMPLETE, MeshIpcContract.Payload.Complete(lookup, lease, "17", Provenance.HUMAN_CONFIRMATION))
+        assertTrue(runCatching { MeshIpcContract.Request(1, id, MeshIpcContract.Operation.COMPLETE, MeshIpcContract.Payload.Complete(lookup, lease, "", Provenance.HUMAN_CONFIRMATION)) }.isFailure)
         assertTrue(runCatching { MeshIpcContract.Request(2, id, operation, MeshIpcContract.Payload.Reserve(lookup, 100)) }.isFailure)
         assertTrue(runCatching { MeshIpcContract.Request(1, id, operation, MeshIpcContract.Payload.Reserve(lookup, 60001)) }.isFailure)
         assertTrue(runCatching { MeshIpcContract.Request(1, id, operation, MeshIpcContract.Payload.Release(lease)) }.isFailure)

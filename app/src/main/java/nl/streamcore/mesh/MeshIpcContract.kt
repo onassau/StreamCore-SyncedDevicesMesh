@@ -30,13 +30,15 @@ object MeshIpcContract {
                 Operation.STATUS -> payload == Payload.Empty
                 Operation.LOOKUP -> payload is Payload.Lookup
                 Operation.RESERVE -> payload is Payload.Reserve && payload.leaseMillis in 1..MAX_LEASE_MS
-                Operation.COMPLETE -> payload is Payload.Complete && canonicalUuid(payload.leaseId) &&
-                    runCatching { MetadataFact(payload.key, payload.externalId) }.isSuccess
+                Operation.COMPLETE -> payload is Payload.Complete && validComplete(payload)
                 Operation.RELEASE -> payload is Payload.Release && canonicalUuid(payload.leaseId)
                 Operation.CANCEL -> payload is Payload.Cancel && canonicalUuid(payload.targetId) && payload.targetId != id
             })
         }
     }
+    private fun validComplete(body: Payload.Complete): Boolean = canonicalUuid(body.leaseId) &&
+        runCatching { MetadataFact(body.key, body.externalId) }.isSuccess
+
     fun canonicalUuid(value: String): Boolean = value.length == 36 &&
         runCatching { UUID.fromString(value).toString() == value }.getOrDefault(false)
 }
