@@ -41,6 +41,7 @@ class DeviceMembershipTest {
             restored.revoke(b.fingerprint)
             val after = DeviceMembership(context, aKey, aName)
             assertTrue(after.peers().isEmpty())
+            assertEquals(listOf(b.fingerprint), after.revokedPeers())
             assertFalse(after.newIndex().ingest(observation, now))
             assertTrue(runCatching { after.accept(b.invitation(now), b.fingerprint, false, now) }.isFailure)
         } finally {
