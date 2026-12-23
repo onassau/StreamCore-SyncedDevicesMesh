@@ -11,7 +11,7 @@
 
 Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the overlapping part of the same IPTV provider catalog without each device doing the same work. Only a matching configured provider domain and catalogs' locally authorized common items are eligible for future synchronization. Core works independently with no add-ons, some or all. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
 
-## What you can try — v0.4.0-alpha development
+## What you can try — v0.4.1-alpha development
 
 - **Welcome and setup:** Companion-style five-step onboarding, persisted progress, system/light/dark appearance and expandable dashboard. Review onboarding whenever you like.
 - **Pair devices:** show a short-lived signed invitation QR, scan with the optional in-app camera (or copy/paste the invitation), review the complete fingerprint in person, explicitly join the household and trust the sender. Exchange invitations both ways.
@@ -20,6 +20,7 @@ Optional Android add-on for the [StreamCore IPTV Media Library](https://github.c
 - **Manage trust:** revoke a device locally; its queued encrypted payloads are discarded, and the revoked key cannot silently rejoin.
 - **Encrypted LAN test:** pair both devices, explicitly select the other peer and local Wi-Fi/Ethernet interface, start a temporary listener and enter its numeric IPv4 address and port on the other device. Mutual TLS 1.3 validates both root-signed delegated Keystore transport keys (exchange renewed invitations first) before a fixed ping/pong. No catalog data or external services involved.
 - **Find nearby endpoints:** optional one-shot DNS-SD/mDNS discovery on the local network. Select an unverified endpoint instead of typing its address; the existing mutual TLS verification is still mandatory. Advertising is opt-in and temporary, with a random service name and no app identity or provider fields.
+- **Bluetooth LE discovery:** optional 20-second scan and explicit temporary listener advertisement with only private IPv4/port. BLE does not transfer catalog data; verified TLS remains mandatory; mDNS and manual entry remain available.
 - **Synthetic scope test:** compare one synthetic provider and bounded synthetic item sets over the pinned TLS connection. Same provider is necessary, then only common items count. No actual provider domains or catalog data are used; enable the test on both devices.
 - **Synthetic signed delta exchange:** after provider and item overlap, establish or reuse an encrypted-at-rest pair epoch and reconcile eight signed fictional observations in each direction over TLS. Equal bounded Merkle roots skip the entire page; otherwise only missing event IDs are requested. Durable per-peer journal receipts resume interrupted transfers without re-sending accepted records. Real catalog data remains disabled.
 - **Synthetic task reservation:** after verified overlap, epoch and delta reconciliation, two opted-in peers independently agree on an available task owner and a short-lived advisory claim. It is released at session exit. No real API call or distributed execution yet.
@@ -41,10 +42,11 @@ Optional Android add-on for the [StreamCore IPTV Media Library](https://github.c
 | 0.3.3-alpha | Synthetic durable pair epoch and encrypted signed delta exchange (development) |
 | 0.3.4-alpha | Bounded Merkle page reconciliation and durable per-peer receipt checkpoints (development) |
 | 0.4.0-alpha | Companion-style onboarding/dashboard and bilateral synthetic task reservation |
-| 0.4.1-alpha | Capability- and resource-aware candidate selection |
-| 0.4.2-alpha | Expiry, disconnect and task takeover |
-| 0.4.3-alpha | API-quota-aware scheduling |
-| 0.5.x | Core/Metadata Companion pilot, only after real-catalog integrity validation |
+| 0.4.1-alpha | Bluetooth LE discovery alongside mDNS/manual |
+| 0.4.2-alpha | Authenticated Core IPC and scoped catalog-integrity pilot |
+| 0.4.3-alpha | Incremental actual knowledge exchange after integrity gate |
+| 0.4.4-alpha | Automatic synchronization and recovery |
+| 0.5.x | Capability selection, task takeover and quota-aware scheduling |
 | 0.6.x | Optional user-controlled off-LAN connectivity and store-and-forward |
 | 0.7.x | Collective evidence, conflict review and trust-policy improvements |
 | 1.0.0 | Production readiness |

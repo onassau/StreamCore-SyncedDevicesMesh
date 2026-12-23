@@ -1,6 +1,8 @@
 package nl.streamcore.mesh
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,9 +22,14 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
     var port by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
     var active by remember { mutableStateOf<ProbeCancellation?>(null) }
-    var discovery by remember { mutableStateOf<LanDiscovery?>(null) }
+    var discovery by remember { mutableStateOf<java.io.Closeable?>(null) }
     var hints by remember { mutableStateOf(emptyList<DiscoveryHint>()) }
     var announce by remember { mutableStateOf(false) }
+    var announceBle by remember { mutableStateOf(false) }
+    val blePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        status = if (it.values.all { granted -> granted }) "Bluetooth permission granted. Select BLE discovery or start listener again."
+            else "Bluetooth permission denied. mDNS and manual entry remain available."
+    }
     var scopeLab by remember { mutableStateOf(false) }
     var deltaLab by remember { mutableStateOf(false) }
     var taskLab by remember { mutableStateOf(false) }
@@ -88,6 +95,11 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
             return
         }
         val advertise = listen && announce
+        val advertiseBle = listen && announceBle
+        if (advertiseBle && !BlePermissions.granted(activity, true)) {
+            blePermission.launch(BlePermissions.required(true))
+            return
+        }
         val doDelta = scopeLab && deltaLab
         val doTask = doDelta && taskLab
         val available = taskAvailable
@@ -106,6 +118,7 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                 }
             }
             var advertisement: LanAdvertisement? = null
+            var bleAdvertisement: BleAdvertisement? = null
             var scopeResult: ScopeProbeResult? = null
             var deltaResult: LabDeltaResult? = null
             try {
@@ -114,6 +127,14 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                 if (listen) lan.listen(local, identity, membership, expected, token, offer, { scopeResult = it }, delta, { deltaResult = it }) { number ->
                     val waiting = "Waiting up to 45 seconds. Address: ${local.address.hostAddress}  Port: $number"
                     update(waiting)
+                    if (advertiseBle) {
+                        bleAdvertisement = runCatching {
+                            BleAdvertisement(activity.applicationContext, local.address, number) { advertised ->
+                                update(waiting + if (advertised) " · BLE discoverable" else " · BLE unavailable; use mDNS/manual")
+                            }
+                        }.getOrNull()
+                        if (bleAdvertisement == null) update("$waiting · BLE unavailable; use mDNS/manual")
+                    }
                     if (advertise) {
                         advertisement = runCatching {
                             LanAdvertisement(activity.applicationContext, number) { advertised ->
@@ -140,7 +161,7 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                     else "Synthetic scope test · same provider · ${result.commonItems} common items.", true)
             } catch (_: Exception) {
                 update("Probe failed or expired. Check pairing, local network, test mode and epoch state.", true)
-            } finally { advertisement?.close(); token.close() }
+            } finally { advertisement?.close(); bleAdvertisement?.close(); token.close() }
         }
     }
 
@@ -218,6 +239,10 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
             Checkbox(checked = announce, onCheckedChange = { announce = it }, enabled = canStart)
             Text("Advertise temporary endpoint on local network")
         }
+        Row {
+            Checkbox(checked = announceBle, onCheckedChange = { announceBle = it }, enabled = canStart)
+            Text("Advertise temporary endpoint over Bluetooth LE")
+        }
         Button(enabled = canStart, onClick = { start(true) }) { Text("Start one-shot listener") }
         OutlinedButton(enabled = canStart && discovery == null, onClick = {
             val iface = selected ?: return@OutlinedButton
@@ -235,6 +260,26 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
             if (scan == null) status = "Discovery unavailable. Manual address entry still works."
             else scan.start()
         }) { Text("Find nearby endpoints") }
+        OutlinedButton(enabled = canStart && discovery == null, onClick = {
+            val iface = selected ?: return@OutlinedButton
+            if (!BlePermissions.granted(activity, false)) {
+                blePermission.launch(BlePermissions.required(false))
+                return@OutlinedButton
+            }
+            stopDiscovery()
+            if (!lan.current(iface)) {
+                status = "Select the current local network again."
+                return@OutlinedButton
+            }
+            status = "Finding BLE endpoints for up to 20 seconds…"
+            val scan = runCatching {
+                BleDiscovery(activity.applicationContext, { lan.current(iface) && iface.allows(it) },
+                    { hints = it }, { message -> status = message; discovery = null })
+            }.getOrNull()
+            discovery = scan
+            if (scan == null) status = "BLE unavailable. Use mDNS or manual entry."
+            else scan.start()
+        }) { Text("Find nearby endpoints (BLE)") }
         if (discovery != null) TextButton(onClick = { stopDiscovery(); status = "Discovery stopped." }) {
             Text("Stop discovery")
         }

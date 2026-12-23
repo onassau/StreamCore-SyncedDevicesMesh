@@ -24,3 +24,7 @@ DNS-SD/mDNS supplies untrusted location hints, not identity or authorization. Th
 Unit tests reject invalid names/types/ports, public, loopback, broadcast and off-subnet hints. Two physical devices must verify successful discovery, manual fallback, wrong-peer rejection, stop/background cancellation, no announcement without opt-in, expiry, and Wi-Fi client isolation. Inspect LAN announcements for absence of app identity/provider fields. Physical tests are not yet completed.
 
 Reference: [Android NsdManager](https://developer.android.com/reference/android/net/nsd/NsdManager).
+
+## Bluetooth LE — v0.4.1-alpha
+
+Select BLE discovery instead of mDNS, or explicitly enable BLE advertisement before starting the one-shot listener. Optional runtime permissions: Nearby Devices on Android 12+, foreground fine location on Android 10–11 for BLE scanning (OS requirement; no location collection). Unsupported hardware/denied permission leaves mDNS/manual intact. Advertisement is non-connectable, maximum 45 seconds, six bytes of service data (IPv4 in network byte order, unsigned port big-endian); service UUID 7955f7c2-2833-4ee7-81e2-90fb44c15d31 identifies the protocol, not the device. It reveals a temporary private endpoint to nearby radios; no peer identity, provider or catalog, device name, MAC collection or automatic connect. Scan maximum 20 seconds / 16 hints; all hints must pass the selected LAN subnet checks and pinned mutual TLS. No BLE data transport or background listening. Physical two-device BLE tests pending.

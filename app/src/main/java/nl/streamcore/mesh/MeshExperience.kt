@@ -162,7 +162,7 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     MeshAction(t("Onboarding opnieuw bekijken","Review onboarding")) { go(0) }
                                 }
                                 MeshSection(t("Over & diagnostiek","About & diagnostics"), Icons.Default.Info) {
-                                    Text("Synced Devices Mesh · 0.4.0-alpha", style = MaterialTheme.typography.labelMedium)
+                                    Text("Synced Devices Mesh · 0.4.1-alpha", style = MaterialTheme.typography.labelMedium)
                                     Text(t("Core-koppeling en automatische synchronisatie zijn nog niet beschikbaar.","Core integration and automatic synchronization are not available yet."))
                                     Text("IPTV, the way it should be. Powerful. No ads. No nonsense.")
                                 }
