@@ -90,7 +90,12 @@ class MeshActivity : ComponentActivity() {
                                     }) { Text("Revoke") } },
                                     dismissButton = { TextButton(onClick = { revoking = null }) { Text("Cancel") } })
                             }
-                            Text("No account required. No network permission. Synchronization is not yet available.")
+                            var showKnowledge by remember { mutableStateOf(false) }
+                            OutlinedButton(onClick = { showKnowledge = !showKnowledge }) {
+                                Text(if (showKnowledge) "Hide knowledge exchange" else "Open knowledge exchange")
+                            }
+                            if (showKnowledge) KnowledgePanel(membership)
+                            Text("No account required. No network permission. Automatic synchronization is not yet available.")
                         }
                     }
                 }

@@ -1,19 +1,37 @@
+<img src="app/src/main/res/drawable-nodpi/mesh_logo.webp" alt="StreamCore Synced Devices Mesh" width="144">
+
 # StreamCore — Synced Devices Mesh
 
 **Reuse gathered metadata across your devices. Orchestrate API calls across devices. Speed up your collection.**
 
-Optional Android add-on for the StreamCore IPTV Media Library. No ads, tracking, mandatory accounts or centralized service. Core remains authoritative and works without the add-on.
+[![Android CI (main)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml)
+![Development version](docs/badges/version.svg)
+![Android 10+](docs/badges/android.svg)
+![Local-first](docs/badges/privacy.svg)
 
-## v0.1.0-alpha.1 — identity and local pairing preview
+Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the same catalog without each device doing the same work. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
 
-- Signed, content-addressed metadata observations with provenance, freshness and household trust.
-- Deterministic local deduplication and conflict detection; explicit local decisions always take precedence.
-- Bounded task leases and local-first task selection.
-- Android 10+; independent application ID `nl.streamcore.mesh`.
-- Persistent Android Keystore identity and app-private trusted-device registry; short-lived signed pairing invitations with explicit full fingerprint comparison, household selection and local revocation.
-- To pair, copy an invitation on device A, paste and review it on B, compare the entire fingerprint in person, explicitly join the household and trust A. Then exchange B's new invitation back to A. This is manual trust establishment, not network connectivity.
-- **Not yet connected to Core or other devices.** No LAN listener, peer discovery, QR scanning, network permission, background execution or public release yet.
+## What you can try — v0.2.0-alpha development
 
-[Architecture and delivery roadmap](docs/architecture.md) · [Maintainer guide](AGENTS.md)
+- **Pair devices:** copy a short-lived signed invitation, review the complete fingerprint in person, explicitly join the household and trust the sender. Exchange invitations both ways.
+- **Remember knowledge:** record a manually confirmed metadata ID, search fresh local observations, see conflicts instead of silently merging incompatible identities.
+- **Move knowledge manually:** export bounded pages of signed records to a local file, transfer to a trusted paired device, and import. Unknown/revoked signers, tampered, expired and wrong-household observations are rejected. Files are **not encrypted**; choose local storage and share privately.
+- No network permission, no automatic transfer, no Core catalog changes, no official signed APK yet. Test builds and results live in [Actions](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions).
+
+![Local evidence flow](docs/diagrams/knowledge-exchange.svg)
+
+## What's next
+
+| Increment | Planned goal |
+| --- | --- |
+| 0.2.x | Durable knowledge, physical acceptance, QR pairing and transport-ready reconciliation |
+| 0.3.x | Authenticated encrypted LAN transport, discovery and incremental delta synchronization |
+| 0.4.x | Distributed task reservation, expiry and quota-aware scheduling |
+| 0.5.x | Core/Metadata Companion pilot, only after real-catalog integrity validation |
+| 0.6.x | Optional user-controlled off-LAN connectivity and store-and-forward |
+| 0.7.x | Collective evidence, conflict review and trust-policy improvements |
+| 1.0.0 | Production readiness |
+
+[Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Maintainer guide](AGENTS.md)
 
 **IPTV, the way it should be. Powerful. No ads. No nonsense.**

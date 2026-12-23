@@ -1,0 +1,48 @@
+# StreamCore Mesh host IPC v1 — proposed contract
+
+**Status:** DTO and request validation in Mesh v0.2.0-alpha; transport, binding, host authorization, response validation, integration and physical acceptance are not implemented. Do not treat this as an exposed API. Separate from [metadata IPC v2](https://github.com/onassau/StreamCore/blob/develop/docs/headless-ipc.md).
+
+![IPC boundary](diagrams/mesh-ipc.svg)
+
+## Responsibilities
+
+Core owns opt-in, source eligibility, identity resolution, local cache, manual decisions, quota and execution. Mesh owns signed scoped evidence, trust, exchange, lease hints. Metadata Companion continues to execute authorized external metadata lookups using its own credentials via existing Core↔Metadata IPC v2. Mesh never invokes the metadata add-on directly. Never transmit account identifiers, credentials, stream URLs, provider IDs, watch history, profiles, playlist dumps, artwork URLs or arbitrary commands. No background processing or content access merely because a peer requests it. No network role for Core itself. The real-source catalog-integrity gate must be verified before received knowledge can change a catalog.
+
+## Discovery and authorization (future implementation)
+
+- Discover capability `nl.streamcore.action.MESH_SERVICE`; explicit selection by user and pin current installed APK signer set plus component/UID (same model as metadata v2). Setup activity `nl.streamcore.action.MESH_SETUP`, explicit package, Android-provided calling package and confirmation of full signer fingerprint; no package identity from extras.
+- Each Messenger request validates sending UID matches exactly the paired host package and current signer set; each response validates service UID, component, current signer and correlation. A signer change, revoked host or unsupported version fails closed. Separate host pairing from mesh peer pairing. Independent signed APKs are supported. No exported Core service; bound service only, never implicit intent during normal work.
+- One active request per bound session, five-minute monotonic session, client death/unbind cancels operations and releases owned leases; no background completion without consent. Timeouts: status/lookup 5 s; reserve/complete/release 5 s. No network call from IPC handler; local-only fallback on unavailable/timeout. Version negotiation occurs with STATUS; unsupported version returns incompatible.
+
+## Request envelope
+
+Android Messenger primitive Bundle: `what` operation, `version=1`, `id` canonical UUID. No Parcelables from caller, binder handles other than reply Messenger, or unbounded data. Whitelist exact fields, reject wrong types and unknown fields. From lookup: namespace 1–64 ASCII identifier, MOVIE/SERIES, title 1–256 no control/URL/@, year 1888–2100 (unknown years ineligible for v1), locale ISO-style 2–3 lowercase code optionally region. No catalog-wide lookup, batch quota, or untrusted normalized title override. Key encodes namespace/kind/title/year/locale as versioned length-prefixed UTF-8 SHA-256, identical to Mesh LookupKey. Core derives its own normalized title/confirmed aliases, never just provider ID.
+
+| what | Operation | Additional request fields | Response payload |
+| --- | --- | --- | --- |
+| 1 | STATUS | none | capabilities, supportedVersion, ready; no household fingerprint or peer list |
+| 2 | LOOKUP | namespace, kind, title, year, locale | 0–16 bounded signed observation records + conflict/truncation flags; no authoritative matching decision |
+| 3 | RESERVE | lookup fields, leaseMillis 1–60000 | status wait or ok, leaseId UUID, expiresInMillis; advisory, local-only until distributed coordination exists |
+| 4 | COMPLETE | lookup fields, leaseId, externalId (1–64 identifier), provenance enum | accepted/rejected; Mesh signs its local observation after verifying owning session, exact task and unexpired lease; do not copy credentials |
+| 5 | RELEASE | leaseId UUID | ack; only owner session can release exact lease |
+| 6 | CANCEL | targetId UUID | ack; only owner session request; no cancellation of another host |
+
+Reply what=100, version=1, id, operation, status. Allowed enum: OK, UNPAIRED, INCOMPATIBLE, INVALID, BUSY, MISS, CONFLICT, WAIT, EXPIRED, REJECTED, CANCELLED, FAILED. Max 48 KiB total response including at most 16 individually encoded records, each ≤2048 bytes. Reject wrong/duplicate correlation, oversized, malformed or unexpected replies. Any incompatible result disables only Mesh, never basic IPTV. Positive metadata candidate still requires validation by Core against available source, local constraints and matching policy. Local rejection always wins.
+
+## Task lifecycle
+
+1. Reuse trusted fresh Core cache first.
+2. LOOKUP fresh mesh observations (known type/year/locale), validate in Core.
+3. If no eligible result, RESERVE task if authorized and quota allows.
+4. Execute locally via ordinary Core/Metadata Companion path; playback outranks background work.
+5. COMPLETE on successful bounded result; RELEASE/CANCEL on failure, timeout, lost connection or local policy change.
+6. Reconcile signed records asynchronously after authenticated transport is available.
+
+Lease optimization is not a distributed lock: partitions may duplicate calls, no exactly-once claim. Account quota is authoritative locally; unknown shared provider concurrency fails closed. No lease before consent; no forced work. Expiration uses local monotonic clocks, not remote wall clock. Changing holder/fencing invalidates old completion.
+
+## Acceptance
+
+- Shared golden fixtures for lookup ID, DTO/version/operation bounds and record bytes across Core and Mesh; compare independent APKs in API 29+ instrumentation.
+- Positive and negative cross-APK host pairing, forged UID, changed signer, revoke, unknown version, bad types/lengths, wrong correlation, process death, stale lease and no-addon regression.
+- Synthetic catalog only before real-source integrity evidence; physical two-device opt-in and no credential/history export.
+- Current code in `MeshIpcContract.kt` declares operation IDs and validates typed request payloads. Wire mapper, reply encoding, Android authorization and service are a follow-up; this document specifies them so Core does not depend on Mesh-specific implementation.
