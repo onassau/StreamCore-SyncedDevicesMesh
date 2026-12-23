@@ -121,9 +121,10 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                 } else lan.connect(local, checkNotNull(destination), checkNotNull(destinationPort), identity, membership, expected, token, offer, { scopeResult = it }, delta, { deltaResult = it })
                 val result = scopeResult
                 val delivered = deltaResult
-                update(if (delivered != null) "Synthetic delta received · " +
+                update(if (delivered != null) "Synthetic sync · " +
                     (if (delivered.reusedEpoch) "epoch reused" else "new epoch") + " · " +
-                    (if (delivered.duplicate) "duplicate suppressed" else "queued, not Core-acknowledged")
+                    "Sent ${delivered.sent} · received ${delivered.received} · skipped ${delivered.skipped}" +
+                    (if (delivered.equalRoot) " · equal Merkle root" else " · journal receipt only")
                     else if (result == null) "Verified trusted peer · TLS 1.3 · ping successful."
                     else if (!result.sameProvider) "Synthetic scope test · different provider · blocked."
                     else "Synthetic scope test · same provider · ${result.commonItems} common items.", true)
@@ -164,7 +165,7 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
         if (scopeLab) {
             Row {
                 Checkbox(checked = deltaLab, onCheckedChange = { deltaLab = it }, enabled = canStart)
-                Text("Exchange signed synthetic delta (enable on both devices)")
+                Text("Reconcile signed synthetic deltas (enable on both devices)")
             }
             if (deltaLab) {
                 TextButton(enabled = canStart, onClick = { resetConfirm = true }) { Text("Reset selected peer's lab epoch") }

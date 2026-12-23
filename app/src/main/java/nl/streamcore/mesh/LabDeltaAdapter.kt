@@ -55,22 +55,26 @@ internal class LabDeltaAdapter(private val context: Context, private val members
         }
         val slot = epochs.slot(peer, binding, ::authorized)
         // The only permitted lookup and result are fixed fictional lab data.
-        val lookup = LookupKey("mesh-lab", MediaType.MOVIE, "Synthetic fixture common", 2020, "en")
+        val facts = listOf("en", "nl", "de", "fr", "es", "it", "pt", "sv").map { locale ->
+            MetadataFact(LookupKey("mesh-lab", MediaType.MOVIE, "Synthetic fixture common", 2020, locale), "fixture-001")
+        }
         val journal = DeltaJournal(context, membership, cipher = DeltaPayloadCipher.device("streamcore.mesh.lab.delta.v1"), databaseName = databaseName)
         try {
             return LabDeltaProtocol.exchange(input, output, listener, binding, slot, ::authorized,
                 { scope ->
                     val now = clock()
                     val day = now - now % 86_400_000L
-                    membership.signLabDelta(scope, MetadataFact(lookup, "fixture-001"), day, day + 7 * 86_400_000L)
+                    facts.map { membership.signLabDelta(scope, it, day, day + 7 * 86_400_000L) }
                 },
+                { scope -> journal.receiptPage(scope, peer, clock()) { authorized(); true } },
+                { scope, id -> journal.hasReceipt(scope, peer, id, clock()) { authorized(); true } },
                 { scope, incoming ->
                     authorized()
                     require(incoming.attestation.claim.signer == peer &&
-                        incoming.attestation.claim.fact == MetadataFact(lookup, "fixture-001") &&
+                        incoming.attestation.claim.fact in facts &&
                         incoming.attestation.claim.provenance == Provenance.LOCAL_ANALYSIS &&
                         !incoming.attestation.claim.retracted)
-                    journal.enqueue(incoming, ScopedLookup(scope, lookup), clock()) {
+                    journal.enqueue(incoming, ScopedLookup(scope, incoming.attestation.claim.fact.lookup), clock()) {
                         authorized(); true
                     }
                 })
