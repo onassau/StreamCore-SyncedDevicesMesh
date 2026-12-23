@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700" role="img" aria-labelledby="t d">
+<title id="t">Persistent delta journal</title><desc id="d">Core owns the catalog. Mesh accepts scope-verified pending deltas, stores encrypted payloads temporarily, delivers to Core and removes payload after commit acknowledgment. Expired and revoked payloads are discarded.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#789c86"/></marker></defs>
+<rect width="900" height="700" rx="22" fill="#111b18"/><g font-family="system-ui,sans-serif" fill="#f1f7f3">
+<text x="30" y="40" font-size="18" font-weight="700" fill="#a6d8b5">STREAMCORE / SYNCED DEVICES MESH</text>
+<text x="30" y="80" font-size="31" font-weight="700">Persistent Delta Journal</text><text x="30" y="109" font-size="19" fill="#b9cbbf">No duplicate catalog · bounded delivery state</text>
+<g fill="#1e3028" stroke="#527063"><rect x="45" y="133" width="810" height="85" rx="14"/><rect x="45" y="251" width="810" height="96" rx="14"/><rect x="45" y="380" width="810" height="92" rx="14"/><rect x="45" y="506" width="810" height="112" rx="14"/></g>
+<g fill="#a6d8b5" font-weight="700" font-size="22"><text x="65" y="164">1. Verify signed scoped delta</text><text x="65" y="282">2. Temporary encrypted queue</text><text x="65" y="411">3. Core evaluates and commits</text><text x="65" y="537">4. Exact ACK → remove payload</text></g>
+<g fill="#b9cbbf" font-size="17"><text x="65" y="190">Trusted peer · provider/item intersection · eligible local task</text><text x="65" y="308">Keystore AES-GCM · bounded slots · expiry / revocation</text><text x="65" y="331">No posters, provider catalog, or credentials</text><text x="65" y="437">Core remains the sole authoritative catalog and metadata store</text><text x="65" y="464">Future host adapter · no live IPC yet</text><text x="65" y="563">Retain opaque replay receipt until signed expiry</text><text x="65" y="590">Expiry/discard is not a successful acknowledgment</text></g>
+<g stroke="#789c86" stroke-width="2.5" fill="none" marker-end="url(#a)"><path d="M450 218V251"/><path d="M450 347V380"/><path d="M450 472V506"/></g>
+<text x="45" y="655" font-size="17" fill="#b9cbbf">Core adapter and encrypted peer transport remain planned.</text></g></svg>
