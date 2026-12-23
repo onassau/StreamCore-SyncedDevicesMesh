@@ -16,18 +16,19 @@ class PeerProbeDeviceTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val suffix = UUID.randomUUID().toString()
         val aliases = listOf("probe-a-$suffix", "probe-b-$suffix", "probe-c-$suffix")
+        val transport = aliases.map { "$it-transport" }
         val worker = Executors.newSingleThreadExecutor()
         try {
-            val a = DeviceMembership(context, DeviceIdentity.open(aliases[0]), aliases[0])
-            val b = DeviceMembership(context, DeviceIdentity.open(aliases[1]), aliases[1])
-            val c = DeviceMembership(context, DeviceIdentity.open(aliases[2]), aliases[2])
+            val a = DeviceMembership(context, DeviceIdentity.open(aliases[0]), aliases[0], DeviceIdentity.openTransport(transport[0]))
+            val b = DeviceMembership(context, DeviceIdentity.open(aliases[1]), aliases[1], DeviceIdentity.openTransport(transport[1]))
+            val c = DeviceMembership(context, DeviceIdentity.open(aliases[2]), aliases[2], DeviceIdentity.openTransport(transport[2]))
             val now = System.currentTimeMillis()
             b.accept(a.invitation(now), a.fingerprint, true, now)
             a.accept(b.invitation(now), b.fingerprint, false, now)
             c.accept(a.invitation(now), a.fingerprint, true, now)
-            val aTls = MeshTlsIdentity.load(aliases[0])
-            val bTls = MeshTlsIdentity.load(aliases[1])
-            val cTls = MeshTlsIdentity.load(aliases[2])
+            val aTls = MeshTlsIdentity.load(transport[0])
+            val bTls = MeshTlsIdentity.load(transport[1])
+            val cTls = MeshTlsIdentity.load(transport[2])
             val loopback = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
             // Loopback only in the isolated TLS test. The production LocalLan rejects loopback.
             fun probe(client: DeviceMembership, identity: MeshTlsIdentity, success: Boolean) {
@@ -38,12 +39,12 @@ class PeerProbeDeviceTest {
                             runCatching {
                                 PeerProbe.listen(aTls, a, b.fingerprint, loopback, serverCancel,
                                     { it == loopback }, { ready.complete(it) })
-                            }.isSuccess
+                            }.also { if (success) it.getOrThrow() }.isSuccess
                         }
                         val port = ready.get(5, TimeUnit.SECONDS)
                         val result = runCatching {
                             PeerProbe.connect(identity, client, a.fingerprint, loopback, port, clientCancel) { Socket() }
-                        }.isSuccess
+                        }.also { if (success) it.getOrThrow() }.isSuccess
                         assertEquals(success, result)
                         assertEquals(success, server.get(10, TimeUnit.SECONDS))
                     }
@@ -57,7 +58,7 @@ class PeerProbeDeviceTest {
         } finally {
             worker.shutdownNow()
             aliases.forEach { context.deleteSharedPreferences(it) }
-            KeyStore.getInstance("AndroidKeyStore").apply { load(null); aliases.forEach { deleteEntry(it) } }
+            KeyStore.getInstance("AndroidKeyStore").apply { load(null); (aliases + transport).forEach { deleteEntry(it) } }
         }
     }
 }

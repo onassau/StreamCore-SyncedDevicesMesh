@@ -60,7 +60,11 @@ See [delta journal](delta-journal.md). Inbound scoped queue uses app-private SQL
 
 ## v0.3.0-alpha: mutually authenticated LAN probe
 
-[LAN transport design](lan-transport.md) implements explicit one-shot TLS 1.3 with the exact selected paired Keystore key on both sides. Numeric RFC1918 IPv4 on the selected Wi-Fi/Ethernet subnet only, no DNS, public discovery, background listener, WAN relay or metadata transfer. Fixed bounded ping/pong only. Socket deadline and lifecycle cancellation. Private scope negotiation, application protocol, authenticated discovery, cursors and real Core data remain future work.
+[LAN transport design](lan-transport.md) implements explicit one-shot TLS 1.3 with the exact transport keys delegated by the selected paired identities on both sides. Numeric RFC1918 IPv4 on the selected Wi-Fi/Ethernet subnet only, no DNS, public discovery, background listener, WAN relay or metadata transfer. Fixed bounded ping/pong only. Socket deadline and lifecycle cancellation. Private scope negotiation, application protocol, authenticated discovery, cursors and real Core data remain future work.
+
+## Cross-platform contract
+
+[Platform-neutral architecture](platform-architecture.md) is mandatory for all future protocol increments: Android is first, iOS/iPadOS, webOS, Tizen and Windows are future adapters. Root identity and transport credentials are distinct. No Android types in peer wire messages.
 
 ## Distributed knowledge direction
 

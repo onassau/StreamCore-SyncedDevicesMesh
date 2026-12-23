@@ -51,6 +51,10 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
     fun start(listen: Boolean) {
         val local = selected ?: return
         val expected = peer?.takeIf { it in peers } ?: return
+        if (membership.trustedTransportKey(expected) == null) {
+            status = "Exchange and review new signed invitations on both devices to enable transport."
+            return
+        }
         val destination = LanAddresses.parse(remote)
         val destinationPort = port.toIntOrNull()
         if (!listen && (destination == null || destinationPort == null || destinationPort !in 1..65535 || !local.allows(destination))) {

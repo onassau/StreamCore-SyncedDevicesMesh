@@ -17,7 +17,7 @@ Optional Android add-on for the [StreamCore IPTV Media Library](https://github.c
 - **Synthetic lab only — remember knowledge:** record a manually confirmed metadata ID, search fresh local observations, see conflicts instead of silently merging incompatible identities.
 - **Synthetic lab only — move knowledge manually:** export bounded pages of signed records to a local file, transfer to a trusted paired device, and import. Unknown/revoked signers, tampered, expired and wrong-household observations are rejected. Files are **not encrypted or provider-scoped**; use synthetic lab observations only, local storage and trusted private transfer. Never use real IPTV catalog data in this preview.
 - **Manage trust:** revoke a device locally; its queued encrypted payloads are discarded, and the revoked key cannot silently rejoin.
-- **Encrypted LAN test:** pair both devices, explicitly select the other peer and local Wi-Fi/Ethernet interface, start a temporary listener and enter its numeric IPv4 address and port on the other device. Mutual TLS 1.3 validates both paired Keystore keys before a fixed ping/pong. No catalog data or external services involved.
+- **Encrypted LAN test:** pair both devices, explicitly select the other peer and local Wi-Fi/Ethernet interface, start a temporary listener and enter its numeric IPv4 address and port on the other device. Mutual TLS 1.3 validates both root-signed delegated Keystore transport keys (exchange renewed invitations first) before a fixed ping/pong. No catalog data or external services involved.
 - No automatic transfer, no Core catalog changes, no official signed APK yet. Test builds and results live in [Actions](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions).
 
 ![Local evidence flow](docs/diagrams/knowledge-exchange.svg)
@@ -38,6 +38,6 @@ Optional Android add-on for the [StreamCore IPTV Media Library](https://github.c
 | 0.7.x | Collective evidence, conflict review and trust-policy improvements |
 | 1.0.0 | Production readiness |
 
-[Encrypted LAN](docs/lan-transport.md) · [QR pairing](docs/qr-pairing.md) · [Delta journal](docs/delta-journal.md) · [Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Maintainer guide](AGENTS.md)
+[Cross-platform architecture](docs/platform-architecture.md) · [Encrypted LAN](docs/lan-transport.md) · [QR pairing](docs/qr-pairing.md) · [Delta journal](docs/delta-journal.md) · [Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Maintainer guide](AGENTS.md)
 
 **IPTV, the way it should be. Powerful. No ads. No nonsense.**

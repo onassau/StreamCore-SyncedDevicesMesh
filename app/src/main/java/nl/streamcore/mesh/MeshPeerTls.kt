@@ -16,8 +16,8 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.*
 
-/** Use the exact same Keystore signing identity that the user paired, never a new
- * anonymous or CA-trusted TLS identity. The private key remains non-exportable. */
+/** Use a separate Keystore transport key bound to the stable signing identity by
+ * a reviewed, signed pairing invitation; never a CA-trusted anonymous identity. The private key remains non-exportable. */
 internal class MeshTlsIdentity private constructor(
     private val key: PrivateKey, private val certificate: X509Certificate
 ) {
@@ -44,17 +44,17 @@ internal class MeshTlsIdentity private constructor(
 
     /** New context on every one-shot probe; no shared session cache or default CA fallback. */
     fun context(membership: DeviceMembership, expectedPeer: String): SSLContext {
-        require(fingerprint == membership.fingerprint && expectedPeer != fingerprint)
-        require(membership.trustedKey(expectedPeer) != null)
+        require(membership.localTransportKey?.encoded?.contentEquals(certificate.publicKey.encoded) == true && expectedPeer != membership.fingerprint)
+        require(membership.trustedTransportKey(expectedPeer) != null)
         val trust = object : X509TrustManager {
             override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
             private fun verify(chain: Array<out X509Certificate>?) {
                 if (chain == null || chain.size != 1) throw CertificateException("Peer identity rejected")
                 val presented = chain[0]
                 presented.checkValidity()
-                val expected = membership.trustedKey(expectedPeer) ?: throw CertificateException("Peer revoked")
+                val expected = membership.trustedTransportKey(expectedPeer) ?: throw CertificateException("Peer revoked")
                 if (!presented.publicKey.encoded.contentEquals(expected.encoded) ||
-                    runCatching { ObservationCrypto.peerId(presented.publicKey) }.getOrNull() != expectedPeer)
+                    runCatching { ObservationCrypto.peerId(presented.publicKey) }.getOrNull() != ObservationCrypto.peerId(expected))
                     throw CertificateException("Peer identity rejected")
             }
             override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = verify(chain)
@@ -64,7 +64,7 @@ internal class MeshTlsIdentity private constructor(
     }
 
     companion object {
-        fun load(alias: String = "streamcore.mesh.identity.v1"): MeshTlsIdentity {
+        fun load(alias: String = "streamcore.mesh.transport.v1"): MeshTlsIdentity {
             val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
             val entry = store.getEntry(alias, null) as? KeyStore.PrivateKeyEntry ?: error("No paired identity")
             return MeshTlsIdentity(entry.privateKey, entry.certificate as X509Certificate)
@@ -110,9 +110,12 @@ internal object PeerProbe {
         socket.soTimeout = IO_TIMEOUT
         socket.startHandshake()
         require(socket.session.protocol == "TLSv1.3")
+        requireCurrentPeer(socket, membership, expected)
+    }
+
+    private fun requireCurrentPeer(socket: SSLSocket, membership: DeviceMembership, expected: String) {
         val key = socket.session.peerCertificates.single().publicKey
-        require(ObservationCrypto.peerId(key) == expected &&
-            membership.trustedKey(expected)?.encoded?.contentEquals(key.encoded) == true)
+        require(membership.trustedTransportKey(expected)?.encoded?.contentEquals(key.encoded) == true)
     }
 
     fun listen(identity: MeshTlsIdentity, membership: DeviceMembership, expectedPeer: String, bind: InetAddress,
@@ -132,7 +135,7 @@ internal object PeerProbe {
                 client.needClientAuth = true
                 authenticate(client, membership, expectedPeer)
                 require(DataInputStream(client.inputStream).readInt() == PING)
-                require(membership.trustedKey(expectedPeer) != null)
+                requireCurrentPeer(client, membership, expectedPeer)
                 DataOutputStream(client.outputStream).apply { writeInt(PONG); flush() }
             }
         }
@@ -149,10 +152,10 @@ internal object PeerProbe {
             socket.use {
                 socket.useClientMode = true
                 authenticate(socket, membership, expectedPeer)
-                require(membership.trustedKey(expectedPeer) != null)
+                requireCurrentPeer(socket, membership, expectedPeer)
                 DataOutputStream(socket.outputStream).apply { writeInt(PING); flush() }
                 require(DataInputStream(socket.inputStream).readInt() == PONG)
-                require(membership.trustedKey(expectedPeer) != null)
+                requireCurrentPeer(socket, membership, expectedPeer)
             }
         }
     }

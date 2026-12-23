@@ -26,7 +26,7 @@ class MeshActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val membership = runCatching { DeviceMembership(this) }.getOrNull()
+        val membership = runCatching { DeviceMembership(this, transportKeys = runCatching { DeviceIdentity.openTransport() }.getOrNull()) }.getOrNull()
         membership?.let { discardRevokedDeltas(it, it.revokedPeers()) }
         setContent {
             MaterialTheme {
@@ -80,6 +80,7 @@ class MeshActivity : ComponentActivity() {
                             }, enabled = code.isNotBlank()) { Text("Review invitation") }
                             reviewed?.let { invitation ->
                                 SelectionContainer { Text(invitation.fingerprint.chunked(8).joinToString(" ")) }
+                                Text(if (invitation.transportKey == null) "Legacy invitation · local trust only" else "Signed transport key included")
                                 Row { Checkbox(checked = verified, onCheckedChange = { verified = it }); Text("Full fingerprint matches the other device") }
                                 val different = invitation.household != membership.household
                                 if (different) {
