@@ -36,7 +36,7 @@ Android Keystore generates a non-exportable P-256 signing key without requiring 
 
 - Identity and membership: QR invitation with out-of-band key verification, distributed revocation and key rotation; no implicit household membership. Pairing authorization and storage must precede network listener.
 - Transport-neutral adapter: LAN mDNS (only opaque pairing capability), encrypted authenticated sessions, Wi-Fi/BLE/NFC as optional discovery/pairing assists; Tailscale/Headscale/WireGuard optional user-controlled reachability, no required cloud. Evaluate Iroh/QUIC transport against Android footprint, F-Droid buildability, permissions and relay metadata leakage before adopting. No public WAN exposure by default.
-- Durable Room/SQLite append-only signed observation log, bounded CBOR schema, optional compressed packs after decompression bounds, Merkle reconciliation/delta sync, origin-specific invalidation, deterministic CRDT-style merge and conflict review. Store-and-forward optional peer/mailbox with opt-in scope; encrypted end to end; no inference that remote database is authoritative. Self-hosted node is optional coordination only, never a media server.
+- Bounded encrypted pending delta journal and per-peer cursor negotiation, optional compressed packs after decompression bounds, Merkle reconciliation/delta sync, origin-specific invalidation, deterministic CRDT-style merge and conflict review. Store-and-forward optional peer/mailbox with opt-in scope; encrypted end to end; no inference that remote database is authoritative. Self-hosted node is optional coordination only, never a media server.
 - Core integration: generic signer-authorized IPC, local source visibility and matching, individual user decisions override imported evidence, provider/account quotas and WorkManager scheduling. Core 0.6.9 target; actual real-provider identity integrity must be verified before applying remote evidence.
 - Physical two-device acceptance: overlapping catalog, local rejection, conflicting years/identities, replay, revoked peer, reconnect/partition, duplicate lease, bounded data, no credentials, no-addon regression. Measure reused observations, avoided lookups, elapsed time and errors without telemetry.
 
@@ -49,6 +49,10 @@ SQLite schema v1 stores the newest signed record per household, origin fingerpri
 ## v0.2.1-alpha: provider-scoped protocol primitives
 
 ProviderItemScope validates two opaque 64-character lowercase hex tokens; ScopedLookup includes both in the scoped task identity. ScopedAttestation commits to both scope tokens and the metadata fact in an independently domain-separated signature. The verifier checks the expected local scope, lookup, household, trusted key, timestamps and signature. It does not establish entitlement or truth. Scoped records cannot be put into the unscoped pack API. The proposed IPC DTO now requires scope for all non-STATUS operations. No actual token negotiation, encrypted transport, scoped persistence, exported Android service, or real Core catalog use; the lab journal remains separate. Unit regression fixtures cover cross-provider/item isolation, modified signed scope and expiry.
+
+## v0.2.2-alpha: Persistent Delta Journal & Synchronization State
+
+See [delta journal](delta-journal.md). Inbound scoped queue uses app-private SQLite, Keystore AES-GCM encrypted temporary payloads and bounded replay receipts. ACK follows a durable Core commit; no duplicate catalog/cache. No per-peer cursor, outbound adapter, scheduled cleanup, actual Core binding or network yet. Unscoped lab storage remains synthetic-only.
 
 ## IPC boundary
 

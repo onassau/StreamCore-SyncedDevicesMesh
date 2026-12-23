@@ -11,29 +11,30 @@
 
 Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the overlapping part of the same IPTV provider catalog without each device doing the same work. Only a matching configured provider domain and catalogs' locally authorized common items are eligible for future synchronization. Core works independently with no add-ons, some or all. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
 
-## What you can try — v0.2.1-alpha development
+## What you can try — v0.2.2-alpha development
 
 - **Pair devices:** copy a short-lived signed invitation, review the complete fingerprint in person, explicitly join the household and trust the sender. Exchange invitations both ways.
-- **Remember knowledge:** record a manually confirmed metadata ID, search fresh local observations, see conflicts instead of silently merging incompatible identities.
-- **Move knowledge manually:** export bounded pages of signed records to a local file, transfer to a trusted paired device, and import. Unknown/revoked signers, tampered, expired and wrong-household observations are rejected. Files are **not encrypted or provider-scoped**; use synthetic lab observations only, local storage and trusted private transfer. Never use real IPTV catalog data in this preview.
+- **Synthetic lab only — remember knowledge:** record a manually confirmed metadata ID, search fresh local observations, see conflicts instead of silently merging incompatible identities.
+- **Synthetic lab only — move knowledge manually:** export bounded pages of signed records to a local file, transfer to a trusted paired device, and import. Unknown/revoked signers, tampered, expired and wrong-household observations are rejected. Files are **not encrypted or provider-scoped**; use synthetic lab observations only, local storage and trusted private transfer. Never use real IPTV catalog data in this preview.
 - No network permission, no automatic transfer, no Core catalog changes, no official signed APK yet. Test builds and results live in [Actions](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions).
 
 ![Local evidence flow](docs/diagrams/knowledge-exchange.svg)
 
-**Protocol development:** provider/item-scoped request DTOs, task identifiers and signed observations now bind both opaque scope tokens. No actual provider negotiation, scoped journal or IPC service yet. The manual lab exchange remains isolated and unscoped.
+**Protocol development:** provider/item-scoped request DTOs, task identifiers and signed observations now bind both opaque scope tokens. The scoped delta journal stores encrypted pending observations temporarily; exact acknowledgments remove payloads while retaining bounded replay receipts. No second catalog, no actual provider negotiation, Core adapter or IPC service yet. The manual lab exchange remains isolated and unscoped.
 
 ## What's next
 
 | Increment | Planned goal |
 | --- | --- |
-| 0.2.x | Durable knowledge, scope-aware protocol design, physical acceptance, QR pairing |
-| 0.3.x | Authenticated encrypted LAN transport, private provider/item intersection and incremental delta synchronization |
+| 0.2.2-alpha | Persistent Delta Journal & Synchronization State (development primitives) |
+| 0.2.3-alpha | QR pairing, trust management and physical acceptance |
+| 0.3.x | Authenticated encrypted LAN transport, private provider/item intersection and incremental delta synchronization and per-peer cursors |
 | 0.4.x | Distributed task reservation, expiry and quota-aware scheduling |
 | 0.5.x | Core/Metadata Companion pilot, only after real-catalog integrity validation |
 | 0.6.x | Optional user-controlled off-LAN connectivity and store-and-forward |
 | 0.7.x | Collective evidence, conflict review and trust-policy improvements |
 | 1.0.0 | Production readiness |
 
-[Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Maintainer guide](AGENTS.md)
+[Delta journal](docs/delta-journal.md) · [Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Maintainer guide](AGENTS.md)
 
 **IPTV, the way it should be. Powerful. No ads. No nonsense.**
