@@ -66,3 +66,7 @@ The [pair epoch and signed delta lab](lab-delta-exchange.md) is not host IPC. It
 ## v0.3.4 reconciliation boundary
 
 SCS3 Merkle page equality and individual journal receipts optimize network transfer; neither implies committed Core data or local availability. A future host adapter must maintain independently authorized, revision-aware change cursors and atomic Core ACK. No protocol from the synthetic network lab is directly exposed through IPC.
+
+## v0.4.0 reservation lab boundary
+
+The SCS4 [reservation lab](task-reservation.md) exercises a pair-scoped advisory claim only. Its task ID, UUID and votes are synthetic, not host IPC reservations. The proposed RESERVE/COMPLETE/RELEASE/CANCEL host contract remains unchanged; actual host capability authorization, shared production scope, monotonic expiry, fencing, durable result verification, quota and local execution must be implemented independently. No arbitrary peer instruction or external API invocation.

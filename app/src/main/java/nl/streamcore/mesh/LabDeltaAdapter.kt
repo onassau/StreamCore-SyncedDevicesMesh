@@ -40,7 +40,9 @@ internal class LabEpochStore(context: Context, private val cipher: DeltaPayloadC
 internal class LabDeltaAdapter(private val context: Context, private val membership: DeviceMembership,
     private val peer: String, private val offer: ScopeLabOffer,
     private val epochs: LabEpochStore = LabEpochStore(context),
-    private val databaseName: String = "mesh_lab_deltas_v1", private val clock: () -> Long = System::currentTimeMillis) {
+    private val databaseName: String = "mesh_lab_deltas_v1", private val clock: () -> Long = System::currentTimeMillis,
+    val taskMode: Boolean = false, private val taskAvailable: Boolean = true,
+    private val coordinator: TaskCoordinator = labCoordinator) {
 
     fun exchange(input: InputStream, output: OutputStream, listener: Boolean,
         result: ScopeProbeResult, requirePeer: () -> Unit): LabDeltaResult? {
@@ -77,11 +79,16 @@ internal class LabDeltaAdapter(private val context: Context, private val members
                     journal.enqueue(incoming, ScopedLookup(scope, incoming.attestation.claim.fact.lookup), clock()) {
                         authorized(); true
                     }
-                })
+                }, if (taskMode) { scope, dataIn, dataOut ->
+                    val task = ScopedLookup(scope, LookupKey("mesh-lab-task", MediaType.MOVIE, "Synthetic fixture common", 2020, "en"))
+                    TaskReservationLab.exchange(dataIn, dataOut, listener, task, membership.fingerprint, peer,
+                        taskAvailable, coordinator, android.os.SystemClock::elapsedRealtime, ::authorized)
+                } else null)
         } finally { journal.close() }
     }
 
     companion object {
+        private val labCoordinator = TaskCoordinator()
         fun reset(context: Context, membership: DeviceMembership, peer: String) {
             LabEpochStore(context).resetPeer(peer)
             if (context.getDatabasePath("mesh_lab_deltas_v1").exists()) {

@@ -144,7 +144,7 @@ internal object PeerProbe {
                         require(addressAllowed(client.inetAddress))
                         requireCurrentPeer(client, membership, expectedPeer)
                     }
-                    val result = ScopeProbe.exchange(client.inputStream, client.outputStream, true, scopeOffer, delta != null, ::authorized)
+                    val result = ScopeProbe.exchange(client.inputStream, client.outputStream, true, scopeOffer, delta != null, delta?.taskMode == true, ::authorized)
                     onScope(result)
                     if (delta != null) onDelta(delta.exchange(client.inputStream, client.outputStream, true, result, ::authorized))
                     return
@@ -175,7 +175,7 @@ internal object PeerProbe {
                         cancel.requireActive()
                         requireCurrentPeer(socket, membership, expectedPeer)
                     }
-                    val result = ScopeProbe.exchange(socket.inputStream, socket.outputStream, false, scopeOffer, delta != null, ::authorized)
+                    val result = ScopeProbe.exchange(socket.inputStream, socket.outputStream, false, scopeOffer, delta != null, delta?.taskMode == true, ::authorized)
                     onScope(result)
                     if (delta != null) onDelta(delta.exchange(socket.inputStream, socket.outputStream, false, result, ::authorized))
                     return

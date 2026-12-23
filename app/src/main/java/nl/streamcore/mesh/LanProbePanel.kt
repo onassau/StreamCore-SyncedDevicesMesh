@@ -25,6 +25,8 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
     var announce by remember { mutableStateOf(false) }
     var scopeLab by remember { mutableStateOf(false) }
     var deltaLab by remember { mutableStateOf(false) }
+    var taskLab by remember { mutableStateOf(false) }
+    var taskAvailable by remember { mutableStateOf(true) }
     var resetting by remember { mutableStateOf(false) }
     var resetConfirm by remember { mutableStateOf(false) }
     var differentProvider by remember { mutableStateOf(false) }
@@ -87,6 +89,8 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
         }
         val advertise = listen && announce
         val doDelta = scopeLab && deltaLab
+        val doTask = doDelta && taskLab
+        val available = taskAvailable
         val offer = if (scopeLab) ScopeLabOffer.fixture(listen, differentProvider, noOverlap) else null
         stop()
         val token = ProbeCancellation()
@@ -106,7 +110,7 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
             var deltaResult: LabDeltaResult? = null
             try {
                 val identity = MeshTlsIdentity.load()
-                val delta = if (doDelta) LabDeltaAdapter(activity.applicationContext, membership, expected, checkNotNull(offer)) else null
+                val delta = if (doDelta) LabDeltaAdapter(activity.applicationContext, membership, expected, checkNotNull(offer), taskMode = doTask, taskAvailable = available) else null
                 if (listen) lan.listen(local, identity, membership, expected, token, offer, { scopeResult = it }, delta, { deltaResult = it }) { number ->
                     val waiting = "Waiting up to 45 seconds. Address: ${local.address.hostAddress}  Port: $number"
                     update(waiting)
@@ -124,7 +128,13 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                 update(if (delivered != null) "Synthetic sync · " +
                     (if (delivered.reusedEpoch) "epoch reused" else "new epoch") + " · " +
                     "Sent ${delivered.sent} · received ${delivered.received} · skipped ${delivered.skipped}" +
-                    (if (delivered.equalRoot) " · equal Merkle root" else " · journal receipt only")
+                    (if (delivered.equalRoot) " · equal Merkle root" else " · journal receipt only") +
+                    (when (delivered.task) {
+                        LabTaskOutcome.LOCAL -> " · synthetic task reserved locally (released)"
+                        LabTaskOutcome.PEER -> " · synthetic task reserved by peer (released)"
+                        LabTaskOutcome.DEFERRED -> " · synthetic task deferred"
+                        null -> ""
+                    })
                     else if (result == null) "Verified trusted peer · TLS 1.3 · ping successful."
                     else if (!result.sameProvider) "Synthetic scope test · different provider · blocked."
                     else "Synthetic scope test · same provider · ${result.commonItems} common items.", true)
@@ -168,6 +178,14 @@ internal fun LanProbePanel(activity: ComponentActivity, membership: DeviceMember
                 Text("Reconcile signed synthetic deltas (enable on both devices)")
             }
             if (deltaLab) {
+                Row {
+                    Checkbox(checked = taskLab, onCheckedChange = { taskLab = it }, enabled = canStart)
+                    Text("Test task reservation (enable on both devices)")
+                }
+                if (taskLab) Row {
+                    Checkbox(checked = taskAvailable, onCheckedChange = { taskAvailable = it }, enabled = canStart)
+                    Text("Available for synthetic task")
+                }
                 TextButton(enabled = canStart, onClick = { resetConfirm = true }) { Text("Reset selected peer's lab epoch") }
                 if (resetConfirm) AlertDialog(onDismissRequest = { resetConfirm = false },
                     title = { Text("Reset synthetic scope?") },
