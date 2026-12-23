@@ -58,6 +58,10 @@ See [delta journal](delta-journal.md). Inbound scoped queue uses app-private SQL
 
 [Pairing design](qr-pairing.md): signed invitation QR display and optional on-device camera scanning with no image storage or external scanner. Review of the entire fingerprint and explicit trust remain mandatory, including bilateral exchange. A local revoked identity cannot rejoin; pending scoped payloads from revoked identities are discarded on revocation and cleanup retries on launch. Physical device camera tests and network authentication remain outstanding.
 
+## v0.3.0-alpha: mutually authenticated LAN probe
+
+[LAN transport design](lan-transport.md) implements explicit one-shot TLS 1.3 with the exact selected paired Keystore key on both sides. Numeric RFC1918 IPv4 on the selected Wi-Fi/Ethernet subnet only, no DNS, public discovery, background listener, WAN relay or metadata transfer. Fixed bounded ping/pong only. Socket deadline and lifecycle cancellation. Private scope negotiation, application protocol, authenticated discovery, cursors and real Core data remain future work.
+
 ## Distributed knowledge direction
 
 Mesh is not a blockchain: no global consensus, immutable permanent history, token economics or full replication. Future authenticated transport uses scoped content-addressed signed observations, selective gossip between explicitly trusted peers, Merkle reconciliation where justified, and deterministic conflict handling/CRDT semantics only for compatible data types. Core holds authoritative local catalog/metadata and manual decisions. Bounded delta delivery, retractions, replay receipts, provenance and trust assessment allow correction and expiration. No public ledger, no automatic transitive trust, and no implication that several peer signatures establish independent evidence.

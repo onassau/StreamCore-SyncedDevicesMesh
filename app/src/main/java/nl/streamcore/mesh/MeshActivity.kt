@@ -114,12 +114,17 @@ class MeshActivity : ComponentActivity() {
                                     }) { Text("Revoke") } },
                                     dismissButton = { TextButton(onClick = { revoking = null }) { Text("Cancel") } })
                             }
+                            var showLan by remember { mutableStateOf(false) }
+                            OutlinedButton(onClick = { showLan = !showLan }) {
+                                Text(if (showLan) "Hide LAN test" else "Open encrypted LAN test")
+                            }
+                            if (showLan) LanProbePanel(this@MeshActivity, membership, peers)
                             var showKnowledge by remember { mutableStateOf(false) }
                             OutlinedButton(onClick = { showKnowledge = !showKnowledge }) {
                                 Text(if (showKnowledge) "Hide knowledge exchange" else "Open knowledge exchange")
                             }
                             if (showKnowledge) KnowledgePanel(membership)
-                            Text("No account required. Camera is optional. No network permission. Automatic synchronization is not yet available.")
+                            Text("No account required. Camera is optional. LAN tests are manual. Automatic synchronization is not yet available.")
                         }
                     }
                 }
