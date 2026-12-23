@@ -30,6 +30,18 @@ Android Keystore generates a non-exportable P-256 signing key without requiring 
 - Core integration: generic signer-authorized IPC, local source visibility and matching, individual user decisions override imported evidence, provider/account quotas and WorkManager scheduling. Core 0.6.9 target; actual real-provider identity integrity must be verified before applying remote evidence.
 - Physical two-device acceptance: overlapping catalog, local rejection, conflicting years/identities, replay, revoked peer, reconnect/partition, duplicate lease, bounded data, no credentials, no-addon regression. Measure reused observations, avoided lookups, elapsed time and errors without telemetry.
 
-### Future roadmap
+## v0.2.0-alpha: durable knowledge and manual transport
 
-v0.1.x pairing and metadata pilot; v0.2.x catalog delta knowledge; v0.3.x optional profile/watch state with explicit scope; v0.4.x distributed metadata API scheduling; v0.5.x deep inspection orchestration; v1.0.0 stable. Core v1.2.x expands advanced stream intelligence, v1.3.x family controls remain independent.
+![Knowledge exchange](diagrams/knowledge-exchange.svg)
+
+SQLite schema v1 stores the newest signed record per household, origin fingerprint and content ID. Indexed lookup and stable keyset pagination avoid loading the complete catalog. Expired records are pruned on accepted writes; capacity is 100,000 records globally; no silent eviction of fresh evidence. A conflict returns at most two distinct candidates as a signal, not a complete provenance display. Every read verifies current local trust, household, signature and TTL; revocation blocks late imports and exports. The state is app-private, device protected by normal Android isolation; observation DB is not separately encrypted at rest. No network permissions. Pack version 1 holds at most 128 independently signed records, bounded to 270,000 bytes; strict decoding rejects trailing data, invalid lengths and unknown versions before import. Import records are independently committed; duplicates are idempotent and conflicts remain distinct. Manual exports are plaintext and user-controlled, not secure automatic sync. Keyset paging is a non-atomic snapshot, so rerun export after changes. Merkle inventory, encrypted session transport, QR scanning, and physical two-device validation are future work. No real IPTV catalog ingestion/application yet.
+
+## IPC boundary
+
+![Core and Mesh IPC](diagrams/mesh-ipc.svg)
+
+See [Mesh IPC v1](mesh-ipc-v1.md). Proposed host protocol intentionally independent of metadata v2, matching policy remains Core's responsibility. Kotlin operation and payload validation is implemented; no exported service or Core caller yet. Only after Core integrity and pairing tests pass may an actual catalog consume remote evidence.
+
+## Roadmap
+
+See [README](../README.md) for staged versions. No official signed publication.

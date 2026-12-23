@@ -1,0 +1,42 @@
+package nl.streamcore.mesh
+
+import java.util.UUID
+
+/** Proposed generic host IPC v1. DTOs and validation only: no exported endpoint in v0.2.0. */
+object MeshIpcContract {
+    const val VERSION = 1
+    const val DISCOVERY_ACTION = "nl.streamcore.action.MESH_SERVICE"
+    const val SETUP_ACTION = "nl.streamcore.action.MESH_SETUP"
+    const val RESPONSE = 100
+    const val MAX_REPLY_RECORDS = 16
+    const val MAX_RESPONSE_BYTES = 48 * 1024
+    const val MAX_LEASE_MS = 60_000L
+
+    enum class Operation(val what: Int) { STATUS(1), LOOKUP(2), RESERVE(3), COMPLETE(4), RELEASE(5), CANCEL(6) }
+    enum class Status { OK, UNPAIRED, INCOMPATIBLE, INVALID, BUSY, MISS, CONFLICT, WAIT, EXPIRED, REJECTED, CANCELLED, FAILED }
+    sealed interface Payload {
+        data object Empty : Payload
+        data class Lookup(val key: LookupKey) : Payload
+        data class Reserve(val key: LookupKey, val leaseMillis: Long) : Payload
+        data class Complete(val key: LookupKey, val leaseId: String, val externalId: String,
+            val provenance: Provenance) : Payload
+        data class Release(val leaseId: String) : Payload
+        data class Cancel(val targetId: String) : Payload
+    }
+    data class Request(val version: Int, val id: String, val operation: Operation, val payload: Payload) {
+        init {
+            require(version == VERSION && canonicalUuid(id))
+            require(when (operation) {
+                Operation.STATUS -> payload == Payload.Empty
+                Operation.LOOKUP -> payload is Payload.Lookup
+                Operation.RESERVE -> payload is Payload.Reserve && payload.leaseMillis in 1..MAX_LEASE_MS
+                Operation.COMPLETE -> payload is Payload.Complete && canonicalUuid(payload.leaseId) &&
+                    runCatching { MetadataFact(payload.key, payload.externalId) }.isSuccess
+                Operation.RELEASE -> payload is Payload.Release && canonicalUuid(payload.leaseId)
+                Operation.CANCEL -> payload is Payload.Cancel && canonicalUuid(payload.targetId) && payload.targetId != id
+            })
+        }
+    }
+    fun canonicalUuid(value: String): Boolean = value.length == 36 &&
+        runCatching { UUID.fromString(value).toString() == value }.getOrDefault(false)
+}

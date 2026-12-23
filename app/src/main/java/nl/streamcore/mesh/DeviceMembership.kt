@@ -80,6 +80,13 @@ class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdent
             Base64.getEncoder().encodeToString(it.encoded)
         }.toSet()).putStringSet("revoked", blocked + id).commit())
     }
+    fun trustedKey(signer: String): PublicKey? = synchronized(lock) {
+        if (signer == fingerprint) keys.public else records()[signer]
+    }
+    fun sign(fact: MetadataFact, provenance: Provenance, now: Long, expiresAt: Long, retracted: Boolean = false): SignedObservation =
+        synchronized(lock) {
+            ObservationCrypto.sign(Attestation(household, fingerprint, fact, provenance, now, expiresAt, retracted), keys.private)
+        }
     /** New consumers get only current members. No network or Core integration in this increment. */
     fun newIndex(): ObservationIndex = synchronized(lock) {
         ObservationIndex(household).apply { trust(keys.public); records().values.forEach { trust(it) } }
