@@ -2,6 +2,15 @@
 
 The Metadata Companion is the design reference. Mesh v0.4.0-alpha reuses its native Material 3 palette, header geometry (42 dp brand logo), 20 dp safe-area margins, five progress segments, 18 dp information cards, 16 dp expandable dashboard sections, fixed bottom navigation and 48 dp interactive controls. System, light and dark modes persist in app-private preferences; onboarding progress survives recreation/relaunch. No dependency on the Companion APK, shared preferences or service. Existing Mesh logo is retained.
 
+<table><tr>
+<td align="center"><img src="images/welcome.webp" alt="Welcome step about sharing knowledge" width="200"><br><sub>What it does</sub></td>
+<td align="center"><img src="images/pairing.webp" alt="Pairing with fingerprint and QR code" width="200"><br><sub>Pair your devices</sub></td>
+<td align="center"><img src="images/sharing.webp" alt="Step that explains what is shared" width="200"><br><sub>What is shared</sub></td>
+<td align="center"><img src="images/dashboard.webp" alt="Dashboard with trusted devices" width="200"><br><sub>Dashboard</sub></td>
+</tr></table>
+
+Real app screens at v0.5.0-alpha with fictional devices.
+
 ## Five steps
 
 1. Shared knowledge, delta synchronization and future task coordination.
