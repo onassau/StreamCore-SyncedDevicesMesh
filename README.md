@@ -11,6 +11,18 @@
 
 Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the overlapping part of the same IPTV provider catalog without each device doing the same work. Only a matching configured provider domain and catalogs' locally authorized common items are eligible for future synchronization. Core works independently with no add-ons, some or all. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
 
+[**Try the development version v0.5.0-alpha (build 17)**](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess)
+
+## Versions
+
+| App | Signed release | Development version | Test build |
+| --- | --- | --- | --- |
+| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.6.7 (build 86)](https://github.com/onassau/StreamCore/releases/tag/v0.6.7) | **v0.6.17 (build 97)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.1.7-alpha (build 11)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) | **v0.1.8-alpha (build 12)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | none yet | **v0.5.0-alpha (build 17)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+
+A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. Every test build has its own temporary signature, so Android will not install it over the release or over another test build. Removing the installed app also deletes its local data.
+
 ![Two devices with StreamCore and Mesh exchange confirmed movies over your own Wi-Fi](docs/diagrams/overview.svg)
 
 <table><tr>
@@ -36,7 +48,7 @@ Real app screens with fictional devices, in English. The app also has Dutch and 
 
 ![Bundle delivery](docs/diagrams/bundle-sync.svg)
 
-Setup: pair both devices, then open Settings → Add-ons → Synchronisatie tussen apparaten in StreamCore (before v0.6.17: Kennissynchronisatie), choose this add-on and allow access. Requires StreamCore v0.6.14 or newer. Tested with two emulators; [Wi-Fi between physical devices still has to be confirmed](docs/bundle-sync.md#what-is-proven). Bluetooth only helps to find a device. Test builds are in [Actions](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions); there is no official signed APK yet.
+Setup: pair both devices, then open Settings → Add-ons → Synchronisatie tussen apparaten in StreamCore (before v0.6.17: Kennissynchronisatie), choose this add-on and allow access. Requires StreamCore v0.6.14 or newer. Tested with two emulators; [Wi-Fi between physical devices still has to be confirmed](docs/bundle-sync.md#what-is-proven). Bluetooth only helps to find a device.
 
 Diagnostics with fictional data (connection, scope, delta and task tests) remain available under "Connection test".
 
