@@ -123,7 +123,7 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                 MeshPanel { Text(t("Alleen bevestigde filmherkenning wordt gedeeld. Je catalogus, profielen en kijkgeschiedenis blijven op dit apparaat.","Only confirmed movie recognition is shared. Your catalog, profiles and watch history stay on this device.")) }
                             }
                             3 -> {
-                                MeshHeading(t("Verbinding met StreamCore","Connect to StreamCore"),t("StreamCore blijft volledig zelfstandig werken. Bevestig daar één keer de toegang bij Instellingen, Kennissynchronisatie.","StreamCore remains fully standalone. Confirm access there once under Settings, Knowledge sync."))
+                                MeshHeading(t("Verbinding met StreamCore","Connect to StreamCore"),t("StreamCore blijft volledig zelfstandig werken. Bevestig daar één keer de toegang bij Instellingen, Add-ons, Synchronisatie tussen apparaten.","StreamCore remains fully standalone. Confirm access there once under Settings (Instellingen), Add-ons, Synchronisatie tussen apparaten."))
                                 MeshReadiness(peers.size, t)
                                 MeshAction(t("Open StreamCore","Open StreamCore"), onClick = ::openCore)
                             }
