@@ -9,12 +9,12 @@ The Metadata Companion is the design reference. Mesh v0.4.0-alpha reuses its nat
 <td align="center"><img src="images/dashboard.webp" alt="Dashboard with trusted devices" width="200"><br><sub>Dashboard</sub></td>
 </tr></table>
 
-Real app screens at v0.5.0-alpha with fictional devices.
+Real app screens at v0.5.0-alpha with fictional devices. The pairing screen changed in v0.6.0-alpha; see [pairing](qr-pairing.md).
 
 ## Five steps
 
 1. Shared knowledge, delta synchronization and future task coordination.
-2. Pair trusted devices using the existing signed QR or paste/review workflow. Full fingerprint and household confirmation remain required; skip never grants trust.
+2. Pair trusted devices by touch or by scanning one code. Skip never grants trust.
 3. Explain exact provider and local item overlap, Core ownership and encrypted transfer.
 4. Open StreamCore if installed; show actual readiness. No claim that host IPC is already available.
 5. Review readiness and continue to the dashboard.

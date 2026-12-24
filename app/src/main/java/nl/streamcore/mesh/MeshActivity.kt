@@ -9,9 +9,15 @@ class MeshActivity : ComponentActivity() {
     private var tap: TapController? = null
     /** The device that was paired last by touch; the screen shows it once. */
     internal val tapped = androidx.compose.runtime.mutableStateOf<String?>(null)
-    internal fun tapSupport() = tap?.support() ?: TapSupport.NONE
-    override fun onResume() { super.onResume(); tap?.resume() }
-    override fun onPause() { tap?.pause(); super.onPause() }
+    private var resumed = false
+    /** Also starts touch pairing when NFC was switched on while this screen was already open. */
+    internal fun tapSupport(): TapSupport { if (resumed) tap?.resume(); return tap?.support() ?: TapSupport.NONE }
+    override fun onResume() { super.onResume(); resumed = true; tap?.resume() }
+    override fun onPause() { resumed = false; tap?.pause(); super.onPause() }
+    /** This device is reachable while the app is on screen, also without background availability. */
+    override fun onStart() { super.onStart(); runCatching { MeshSyncEngine.get(this).acquire(OWNER) } }
+    override fun onStop() { runCatching { MeshSyncEngine.get(this).release(OWNER) }; super.onStop() }
+    private companion object { const val OWNER = "screen" }
     /** From now on both devices should find each other without any further step. */
     internal fun afterPairing() { MeshPresenceService.enableByDefault(this); MeshPresenceService.apply(this); runCatching { MeshSyncEngine.get(this).nudge() } }
     private fun vibrate() = runCatching {

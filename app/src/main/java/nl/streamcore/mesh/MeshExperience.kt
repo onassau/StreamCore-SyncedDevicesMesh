@@ -305,12 +305,14 @@ private fun problemText(problem: SyncProblem, t: MeshCopy) = when (problem) {
         var label by remember(peer) { mutableStateOf(membership.label(peer)) }
         OutlinedTextField(value = label, onValueChange = { label = it.take(40); runCatching { membership.rename(peer, label) } },
             label = { Text(t("Naam op dit apparaat","Name on this device")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        val last by produceState(0L, peer) { while (true) { value = runCatching { MeshSyncEngine.get(activity).lastContact(peer) }.getOrDefault(0L); kotlinx.coroutines.delay(3_000) } }
+        var last by remember(peer) { mutableStateOf(0L) }
+        LaunchedEffect(peer) { while (true) { last = runCatching { MeshSyncEngine.get(activity).lastContact(peer) }.getOrDefault(0L); kotlinx.coroutines.delay(3_000) } }
         Text(if (last == 0L) t("Nog geen contact gehad","No contact yet") else t("Laatste contact: ","Last contact: ") +
             java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(last)), style = MaterialTheme.typography.bodySmall)
         TextButton(onClick = { revoking = peer }) { Text(t("Trek vertrouwen in","Revoke device")) }
     }
-    val problem by produceState<SyncProblem?>(null) { while (true) { value = runCatching { MeshSyncEngine.get(activity).problem }.getOrNull(); kotlinx.coroutines.delay(3_000) } }
+    var problem by remember { mutableStateOf<SyncProblem?>(null) }
+    LaunchedEffect(Unit) { while (true) { problem = runCatching { MeshSyncEngine.get(activity).problem }.getOrNull(); kotlinx.coroutines.delay(3_000) } }
     if (peers.isNotEmpty()) problem?.let { Text(problemText(it, t), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("sync-problem")) }
     revoking?.let { peer ->
         AlertDialog(onDismissRequest = { revoking = null }, title = { Text(t("Vertrouwen intrekken?","Revoke device?")) },
