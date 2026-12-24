@@ -17,9 +17,10 @@ internal object PairingQr {
     const val SIZE = 512
     const val MAX_PIXELS = 2_000_000
 
-    fun encode(invitation: String, now: Long): BitMatrix {
-        PairingCodec.decode(invitation, now)
-        return QRCodeWriter().encode(PREFIX + invitation, BarcodeFormat.QR_CODE, SIZE, SIZE,
+    fun encode(invitation: String, now: Long): BitMatrix = encode(PairingOffer(invitation), now)
+    fun encode(offer: PairingOffer, now: Long): BitMatrix {
+        PairingCodec.decode(offer.invitation, now)
+        return QRCodeWriter().encode(PairingLink.text(offer), BarcodeFormat.QR_CODE, SIZE, SIZE,
             mapOf(EncodeHintType.MARGIN to 4, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M))
     }
 
@@ -30,7 +31,8 @@ internal object PairingQr {
         return value
     }
 
-    fun scan(luma: ByteArray, width: Int, height: Int, now: Long): String? {
+    fun scan(luma: ByteArray, width: Int, height: Int, now: Long): String? = scanOffer(luma, width, height, now)?.invitation
+    fun scanOffer(luma: ByteArray, width: Int, height: Int, now: Long): PairingOffer? {
         if (width <= 0 || height <= 0 || width.toLong() * height > MAX_PIXELS ||
             luma.size.toLong() != width.toLong() * height) return null
         return runCatching {
@@ -41,7 +43,7 @@ internal object PairingQr {
             val decoded = runCatching { QRCodeReader().decode(bitmap) }.getOrNull()
                 ?: runCatching { QRCodeReader().decode(bitmap, mapOf(DecodeHintType.TRY_HARDER to true)) }.getOrNull()
                 ?: QRCodeReader().decode(bitmap, mapOf(DecodeHintType.PURE_BARCODE to true))
-            invitation(decoded.text, now)
+            PairingLink.parse(decoded.text, now)
         }.getOrNull()
     }
 }

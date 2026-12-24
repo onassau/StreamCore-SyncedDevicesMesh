@@ -33,6 +33,11 @@ internal object LanAddresses {
         return (target and mask) == network && target != network && target != (network or (mask xor 0xffffffffL))
     }
 }
+internal fun LanAddresses.broadcast(address: Inet4Address, prefix: Int): InetAddress {
+    val bytes = address.address; val host = 32 - prefix
+    for (bit in 0 until host) { val i = 3 - bit / 8; bytes[i] = (bytes[i].toInt() or (1 shl (bit % 8))).toByte() }
+    return InetAddress.getByAddress(bytes)
+}
 internal data class LanInterface(val network: Network, val address: Inet4Address, val prefix: Int) {
     fun allows(remote: InetAddress) = LanAddresses.sameSubnet(address, prefix, remote)
 }

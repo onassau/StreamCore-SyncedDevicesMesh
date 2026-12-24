@@ -27,7 +27,7 @@ class MeshHostSetupActivity : ComponentActivity() {
                     Column(Modifier.systemBarsPadding().padding(20.dp).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(if (nl) "StreamCore verbinden" else "Connect StreamCore", style = MaterialTheme.typography.headlineSmall)
-                        Text(if (nl) "Sta deze app toe om bevestigde filmherkenning te delen met je gekoppelde apparaten en te ontvangen. Alleen voor films die beide apparaten al via dezelfde aanbieder hebben. Nooit wachtwoorden, stream-URL\u2019s, profielen of kijkgeschiedenis." else "Allow this app to share confirmed movie recognition with your paired devices and to receive it. Only for movies both devices already have from the same provider. Never passwords, stream URLs, profiles or watch history.")
+                        Text(if (nl) "Sta deze app toe om filmherkenning, beschrijvingen en afbeeldingen te delen met je gekoppelde apparaten en te ontvangen. Alleen voor films die beide apparaten al via dezelfde aanbieder hebben. Nooit wachtwoorden, stream-URL\u2019s, profielen of kijkgeschiedenis." else "Allow this app to share movie recognition, descriptions and artwork with your paired devices and to receive it. Only for movies both devices already have from the same provider. Never passwords, stream URLs, profiles or watch history.")
                         Text(caller.packageName)
                         SelectionContainer { Text(caller.fingerprint.chunked(8).joinToString(" ")) }
                         var confirm by remember { mutableStateOf(false) }

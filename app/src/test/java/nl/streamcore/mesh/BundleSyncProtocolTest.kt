@@ -17,15 +17,18 @@ class BundleSyncProtocolTest {
 
     /** Minimal Core: a set of provider/title pairs it can access and the identities it holds. */
     private open inner class Core(val catalog: Set<Pair<String, String>>, val known: Map<Pair<String, String>, Boolean> = emptyMap(),
-        val down: Boolean = false, val counts: ApplyCounts? = null) : BundleHost {
+        val down: Boolean = false, val counts: ApplyCounts? = null, val description: BundleContent = BundleContent(true)) : BundleHost {
+        var content: BundleContent? = null
+        override fun content(ref: String) = description
         val received = mutableListOf<BundleEntry>()
         var exports = 0
         fun scope(key: ByteArray, item: Pair<String, String>) = ProviderItemScope(tag(key, item.first), tag(key, item.first + "|" + item.second))
         override fun export(ref: String, key: ByteArray): List<BundleEntry> { exports++; return known.map { (item, direct) -> BundleEntry(scope(key, item), MediaType.MOVIE, 2014, direct, "fixture", "id-1") } }
         override fun providers(key: ByteArray, tokens: Set<String>) = catalog.map { tag(key, it.first) }.toSet().intersect(tokens)
         override fun overlap(key: ByteArray, items: List<ProviderItemScope>) = catalog.map { scope(key, it) }.toSet().intersect(items.toSet()).map { it.itemToken }.toSet()
-        override fun apply(key: ByteArray, entries: List<BundleEntry>): ApplyCounts {
+        override fun apply(key: ByteArray, entries: List<BundleEntry>, content: BundleContent): ApplyCounts {
             if (down) throw HostUnavailable()
+            this.content = content
             received += entries
             return counts ?: ApplyCounts(entries.size, 0, 0, 0, 0)
         }
@@ -105,7 +108,7 @@ class BundleSyncProtocolTest {
     @Test fun changedTrafficCannotApplyAnything() {
         val b = Core(setOf(film)); var frames = 0
         val (_, error) = exchange(Core(setOf(film), mapOf(film to true)), b, corrupt = { bytes ->
-            if (++frames > 3 && bytes.size > 200) bytes.copyOf().also { it[it.size - 1] = (it[it.size - 1].toInt() xor 1).toByte() } else bytes })
+            if (++frames > 3 && bytes.size > 200) bytes.copyOf().also { it[it.size - 20] = (it[it.size - 20].toInt() xor 1).toByte() } else bytes })
         assertNotNull(error); assertTrue(b.received.isEmpty())
     }
     @Test fun revocationDuringTheSessionStopsDelivery() {
@@ -118,6 +121,23 @@ class BundleSyncProtocolTest {
         val (states, error) = exchange(a, b, refsB = listOf("r2"))
         assertNull(error); assertEquals(1, a.received.size); assertEquals(1, b.received.size)
         assertEquals(SyncState.APPLIED, states["r2"]!!.last())
+    }
+    @Test fun descriptionTravelsOnlyWithAcceptedRecords() {
+        val bytes = ByteArray(BundleSyncProtocol.MAX_CONTENT) { it.toByte() }
+        val a = Core(setOf(film), mapOf(film to false), description = BundleContent(true, bytes)); val b = Core(setOf(film))
+        assertNull(exchange(a, b).second); assertTrue(b.content!!.push); assertArrayEquals(bytes, b.content!!.bytes)
+        val elsewhere = Core(setOf("provider-b" to film.second)); exchange(a, elsewhere); assertNull(elsewhere.content)
+        val batch = Core(setOf(film)); exchange(Core(setOf(film), mapOf(film to false), description = BundleContent(false)), batch)
+        assertFalse(batch.content!!.push); assertNull(batch.content!!.bytes)
+        assertTrue(runCatching { BundleContent(true, ByteArray(BundleSyncProtocol.MAX_CONTENT + 1)) }.isFailure)
+        assertTrue(runCatching { BundleContent(false, ByteArray(1)) }.isFailure)
+    }
+    @Test fun anotherSessionVersionIsNamedInsteadOfWaitingForever() {
+        for (client in listOf(true, false)) {
+            val hello = ByteArrayOutputStream().also { DataOutputStream(it).apply { writeInt(0x53434231); writeByte(1); write(ByteArray(32)) } }.toByteArray()
+            val error = runCatching { BundleSyncProtocol.run(hello.inputStream(), ByteArrayOutputStream(), client, id(keys[0]), id(keys[1]), Core(emptySet()), trust(keys[0], keys[1]), listOf("r")) { _, _ -> } }.exceptionOrNull()
+            assertTrue("$error", error is IncompatiblePeer)
+        }
     }
     @Test fun tokensDifferPerBundleAndSession() {
         val seen = mutableSetOf<String>()
@@ -133,6 +153,6 @@ class BundleSyncProtocolTest {
         for (bad in listOf(e.encode() + ":x", e.encode().replace("CONFIRMED", "MANUAL"), e.encode().replace("id-1", "http//x"), "")) assertTrue(runCatching { BundleEntry.decode(bad) }.isFailure)
     }
     @Test fun backoffIsBounded() {
-        assertEquals(15_000L, OutboundQueue.backoff(0)); assertEquals(3_600_000L, OutboundQueue.backoff(8)); assertEquals(3_600_000L, OutboundQueue.backoff(99))
+        assertEquals(15_000L, OutboundQueue.backoff(0)); assertEquals(120_000L, OutboundQueue.backoff(8)); assertEquals(120_000L, OutboundQueue.backoff(99))
     }
 }

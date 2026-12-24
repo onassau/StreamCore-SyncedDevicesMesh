@@ -53,7 +53,8 @@ internal class CoreHostClient(context: Context, private val grant: MeshHostGrant
     @Synchronized fun release() { link?.let { runCatching { app.unbindService(it.connection) } }; link = null }
     override fun close() { release(); replies.quitSafely() }
 
-    private fun call(op: Int, fields: Bundle): Bundle {
+    private class Unsupported : Exception()
+    private fun call(op: Int, fields: Bundle, unsupported: Boolean = false): Bundle {
         check(Looper.myLooper() != Looper.getMainLooper())
         val id = UUID.randomUUID().toString()
         val answer = CompletableFuture<Bundle>()
@@ -62,9 +63,11 @@ internal class CoreHostClient(context: Context, private val grant: MeshHostGrant
             waiting[id] = answer
             target.send(Message.obtain(null, op).apply { replyTo = inbox; data = fields.apply { putString("id", id); putInt("version", VERSION) } })
             val data = answer.get(28, TimeUnit.SECONDS)
+            if (unsupported && data.getInt("operation") == op && data.getString("status") == "REJECTED") throw Unsupported()
             if (data.getInt("operation") != op || data.getInt("version") != VERSION || data.getString("status") != "OK") throw HostUnavailable()
             return data
         } catch (e: InterruptedException) { Thread.currentThread().interrupt(); throw HostUnavailable() }
+        catch (e: Unsupported) { throw e }
         catch (_: Exception) { throw HostUnavailable() }
         finally { waiting.remove(id) }
     }
@@ -77,9 +80,19 @@ internal class CoreHostClient(context: Context, private val grant: MeshHostGrant
     override fun overlap(key: ByteArray, items: List<ProviderItemScope>) = call(OVERLAP, keyed(key).apply {
         putStringArrayList("items", ArrayList(items.map { it.providerToken + ":" + it.itemToken })) }).let { b ->
         parse { requireNotNull(b.getStringArrayList("items")).toSet().also { found -> require(items.map { it.itemToken }.containsAll(found)) } } }
-    override fun apply(key: ByteArray, entries: List<BundleEntry>) = call(APPLY, keyed(key).apply {
-        putStringArrayList("entries", ArrayList(entries.map { it.encode() })) }).let { b ->
-        parse { ApplyCounts(b.getInt("applied", -1), b.getInt("same", -1), b.getInt("conflict", -1), b.getInt("rejected", -1), b.getInt("unavailable", -1)) } }
+    /** A StreamCore from before 0.6.19 does not know this; the identity alone is still delivered. */
+    override fun content(ref: String): BundleContent = try {
+        val b = call(CONTENT, Bundle().apply { putString("ref", ref) }, unsupported = true)
+        BundleContent(b.getBoolean("push"), b.getByteArray("content"))
+    } catch (_: Unsupported) { BundleContent(true) } catch (_: IllegalArgumentException) { throw HostUnavailable() }
+    override fun apply(key: ByteArray, entries: List<BundleEntry>, content: BundleContent): ApplyCounts {
+        fun fields() = keyed(key).apply { putStringArrayList("entries", ArrayList(entries.map { it.encode() })) }
+        return counts(try {
+            call(APPLY_CONTENT, fields().apply { putBoolean("push", content.push); content.bytes?.let { putByteArray("content", it) } }, unsupported = true)
+        } catch (_: Unsupported) { call(APPLY, fields()) })
+    }
+    private fun counts(b: Bundle): ApplyCounts =
+        parse { ApplyCounts(b.getInt("applied", -1), b.getInt("same", -1), b.getInt("conflict", -1), b.getInt("rejected", -1), b.getInt("unavailable", -1)) }
     fun progress(ref: String, devices: List<String>) { call(PROGRESS, Bundle().apply { putString("ref", ref); putStringArrayList("devices", ArrayList(devices)) }) }
 
     companion object {
@@ -91,5 +104,7 @@ internal class CoreHostClient(context: Context, private val grant: MeshHostGrant
         const val OVERLAP = 123
         const val APPLY = 124
         const val PROGRESS = 125
+        const val CONTENT = 126
+        const val APPLY_CONTENT = 127
     }
 }

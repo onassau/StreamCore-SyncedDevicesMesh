@@ -39,28 +39,38 @@ internal enum class SyncState { IDLE, PLANNED, WAITING, ACTIVE, SENT, APPLIED, S
 }
 /** Core is not reachable or refused; nothing was applied and the same bundle may be retried. */
 internal class HostUnavailable : IOException("Host unavailable")
+/** The other device runs a different session version; retrying does not help until it is updated. */
+internal class IncompatiblePeer : IOException("Incompatible peer")
+/** Whether the user pushed this bundle, and the description that Core sends with it. Opaque here. */
+internal class BundleContent(val push: Boolean, val bytes: ByteArray? = null) {
+    init { require(bytes == null || push && bytes.size in 1..BundleSyncProtocol.MAX_CONTENT) }
+    override fun toString() = "BundleContent(redacted)"
+}
 
 /** Core stays the only owner of catalog, scope, evidence and application. */
 internal interface BundleHost {
     fun export(ref: String, key: ByteArray): List<BundleEntry>
     fun providers(key: ByteArray, tokens: Set<String>): Set<String>
     fun overlap(key: ByteArray, items: List<ProviderItemScope>): Set<String>
-    fun apply(key: ByteArray, entries: List<BundleEntry>): ApplyCounts
+    fun content(ref: String): BundleContent
+    fun apply(key: ByteArray, entries: List<BundleEntry>, content: BundleContent): ApplyCounts
 }
 internal class SessionTrust(val authorize: () -> Unit, val sign: (BundleEntry) -> SignedScopedObservation,
     val verify: (SignedScopedObservation, ScopedLookup) -> Boolean)
 
-/** SCB1: both paired devices deliver their queued bundles over one mutually pinned TLS session.
+/** SCB2: both paired devices deliver their queued bundles over one mutually pinned TLS session.
  * Disclosure is stepwise: provider tokens, then item tokens inside common providers, then signed
  * identities for items the receiving Core can access itself. Every bundle uses a fresh key from
- * both nonces, so records from another session, bundle, direction or device pair never verify. */
+ * both nonces, so records from another session, bundle, direction or device pair never verify. The
+ * description is authenticated by the pinned session and only follows a non-empty set of records. */
 internal object BundleSyncProtocol {
     const val MAX_ITEMS = 64
     const val MAX_PROVIDERS = 16
     const val MAX_BUNDLES = 8
     const val LOCALE = "und"
+    const val MAX_CONTENT = 400 * 1024
     private const val MAGIC = 0x53434231
-    private const val VERSION = 1
+    private const val VERSION = 2
     private const val OK = 0
     private const val UNAVAILABLE = 1
     private val random = SecureRandom()
@@ -72,7 +82,11 @@ internal object BundleSyncProtocol {
         val nonce = ByteArray(32).also(random::nextBytes)
         fun hello() { output.writeInt(MAGIC); output.writeByte(VERSION); output.write(nonce); output.flush() }
         fun peerHello(): ByteArray {
-            require(input.readInt() == MAGIC && input.readUnsignedByte() == VERSION) { "Incompatible peer" }
+            require(input.readInt() == MAGIC) { "Unknown protocol" }
+            if (input.readUnsignedByte() != VERSION) {
+                if (!client) hello() // lets a newer peer see why this ends
+                throw IncompatiblePeer()
+            }
             return ByteArray(32).also { input.readFully(it) }
         }
         val remote = if (client) { hello(); peerHello() } else peerHello().also { hello() }
@@ -132,11 +146,15 @@ internal object BundleSyncProtocol {
         // Current catalog, scope and confirmation again, immediately before disclosing an identity.
         val current = try { host.export(ref, key).toSet() } catch (e: HostUnavailable) { output.writeByte(0); output.flush(); throw e }
         val records = overlap.filter { it in current }
+        val content = if (records.isEmpty()) null else try { host.content(ref) } catch (e: HostUnavailable) { output.writeByte(0); output.flush(); throw e }
         trust.authorize()
         output.writeByte(records.size)
         records.forEach { entry ->
             val bytes = ScopedDeltaWire.encode(trust.sign(entry))
             output.writeShort(bytes.size); output.write(bytes)
+        }
+        if (content != null) {
+            output.writeByte(if (content.push) 1 else 0); output.writeInt(content.bytes?.size ?: 0); content.bytes?.let(output::write)
         }
         output.flush()
         if (records.isEmpty()) return SyncState.NO_MATCH
@@ -171,6 +189,9 @@ internal object BundleSyncProtocol {
             ByteArray(size).also { bytes -> input.readFully(bytes) }
         }
         if (records.isEmpty()) return
+        val push = input.count(1) == 1
+        val size = input.readInt(); require(size in 0..MAX_CONTENT && (push || size == 0))
+        val content = BundleContent(push, if (size == 0) null else ByteArray(size).also { input.readFully(it) })
         trust.authorize()
         val entries = records.map { bytes ->
             val observation = ScopedDeltaWire.decode(bytes)
@@ -182,7 +203,7 @@ internal object BundleSyncProtocol {
             BundleEntry(scope, lookup.type, lookup.year, claim.provenance == Provenance.HUMAN_CONFIRMATION, lookup.namespace, claim.fact.externalId)
         }
         require(entries.map { it.scope.itemToken }.distinct().size == entries.size) { "Duplicate item" }
-        val counts = try { host.apply(key, entries) } catch (_: HostUnavailable) { output.writeByte(UNAVAILABLE); output.flush(); return }
+        val counts = try { host.apply(key, entries, content) } catch (_: HostUnavailable) { output.writeByte(UNAVAILABLE); output.flush(); return }
         output.writeByte(OK)
         listOf(counts.applied, counts.same, counts.conflict, counts.rejected, counts.unavailable).forEach { output.writeByte(it) }
         output.flush()

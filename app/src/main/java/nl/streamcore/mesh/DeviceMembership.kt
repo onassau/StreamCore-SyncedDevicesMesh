@@ -86,6 +86,24 @@ class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdent
         if (joining) editor.putString("household", invitation.household)
         check(editor.commit())
     }
+    /** Two devices held together, or a code scanned from the other screen: being there is the user's
+     * decision, so nothing has to be compared by hand. It also restores a device that was revoked here.
+     * Without other devices both sides arrive at the same household; otherwise each keeps its own. */
+    fun acceptInPerson(value: String, now: Long): String = synchronized(lock) {
+        val invitation = PairingCodec.decode(value, now)
+        val id = invitation.fingerprint
+        val transport = requireNotNull(invitation.transportKey) { "Update the other device" }
+        require(id != fingerprint)
+        val members = records()
+        require(id in members || members.size < 63)
+        val updated = members + (id to invitation.publicKey)
+        val editor = storage.edit().putStringSet("members", updated.values.map { Base64.getEncoder().encodeToString(it.encoded) }.toSet())
+            .putStringSet("revoked", revoked() - id)
+            .putString("transport.$id", Base64.getEncoder().encodeToString(transport.encoded)).putLong("transportTime.$id", invitation.issuedAt)
+        if ((members - id).isEmpty()) editor.putString("household", minOf(household, invitation.household))
+        check(editor.commit())
+        id
+    }
     fun revoke(id: String) = synchronized(lock) {
         val members = records()
         require(id in members)

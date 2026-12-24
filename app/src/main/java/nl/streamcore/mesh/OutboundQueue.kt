@@ -60,6 +60,6 @@ internal class OutboundQueue(context: Context, name: String? = "mesh_outbound_v1
         const val MAX_REFS = 256
         private const val RETAIN = 30L * 24 * 60 * 60 * 1000
         private const val MAX_BACKOFF_STEP = 8
-        fun backoff(attempt: Int) = (15_000L shl attempt.coerceIn(0, MAX_BACKOFF_STEP)).coerceAtMost(3_600_000L)
+        fun backoff(attempt: Int) = (15_000L shl attempt.coerceIn(0, MAX_BACKOFF_STEP)).coerceAtMost(120_000L)
     }
 }
