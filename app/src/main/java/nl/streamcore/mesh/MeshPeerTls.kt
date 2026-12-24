@@ -63,6 +63,23 @@ internal class MeshTlsIdentity private constructor(
         return SSLContext.getInstance("TLS").apply { init(arrayOf(manager), arrayOf(trust), null) }
     }
 
+    /** Same pinning against the complete current paired set, for sessions where the device behind an
+     * unauthenticated endpoint hint is only known after the handshake. Nobody else can complete it. */
+    fun pairedContext(membership: DeviceMembership): SSLContext {
+        require(membership.localTransportKey?.encoded?.contentEquals(certificate.publicKey.encoded) == true)
+        val trust = object : X509TrustManager {
+            override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+            private fun verify(chain: Array<out X509Certificate>?) {
+                if (chain == null || chain.size != 1) throw CertificateException("Peer identity rejected")
+                chain[0].checkValidity()
+                if (runCatching { membership.peerForTransport(chain[0].publicKey) }.getOrNull() == null) throw CertificateException("Peer identity rejected")
+            }
+            override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = verify(chain)
+            override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = verify(chain)
+        }
+        return SSLContext.getInstance("TLS").apply { init(arrayOf(manager), arrayOf(trust), null) }
+    }
+
     companion object {
         fun load(alias: String = "streamcore.mesh.transport.v1"): MeshTlsIdentity {
             val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

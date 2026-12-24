@@ -1,5 +1,7 @@
 # Core host IPC pilot — v0.4.2-alpha
 
+> Historical pilot. STATUS and operation 90 are unchanged for older StreamCore versions. Real knowledge uses [bundle synchronization](bundle-sync.md).
+
 ![IPC pilot](diagrams/host-ipc-pilot.svg)
 
 Core discovers the generic service action and pins the current component and signer set. Explicit setup uses Android callingPackage from startActivityForResult; Mesh independently displays and persists the current host signer set only after confirmation, and allows revocation. Messenger requests verify the current unique UID/package/signer, before reading a strict two-field envelope (version, UUID). Core verifies response UID, signer, component, version and correlation. No network role for Binder.

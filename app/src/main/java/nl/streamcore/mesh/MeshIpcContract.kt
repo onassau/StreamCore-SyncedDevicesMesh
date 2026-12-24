@@ -8,6 +8,13 @@ object MeshIpcContract {
     const val DISCOVERY_ACTION = "nl.streamcore.action.MESH_SERVICE"
     const val SETUP_ACTION = "nl.streamcore.action.MESH_SETUP"
     const val RESPONSE = 100
+    // Generic bundle knowledge v1. STATUS keeps its exact original response for older Core versions.
+    const val CAPABILITIES = 110
+    const val SYNC = 111
+    const val SYNC_STATUS = 112
+    const val DEVICES = 113
+    const val PRESENCE = 114
+    val BUNDLE_OPERATIONS = CAPABILITIES..PRESENCE
     const val MAX_REPLY_RECORDS = 16
     const val MAX_RESPONSE_BYTES = 48 * 1024
     const val MAX_LEASE_MS = 60_000L

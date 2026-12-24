@@ -1,0 +1,131 @@
+package nl.streamcore.mesh
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.security.KeyStore
+import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
+import javax.net.ssl.SSLServerSocket
+import javax.net.ssl.SSLSocket
+import kotlin.concurrent.thread
+
+/** Two complete engines with separate Keystore identities, trust, queues and mutual TLS. */
+@RunWith(AndroidJUnit4::class)
+class MeshSyncEngineDeviceTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val run = UUID.randomUUID().toString().take(8)
+    private class Core(var ready: Boolean = true) : BundleHost {
+        val received = CopyOnWriteArrayList<BundleEntry>(); @Volatile var reachable = true
+        private fun up() { if (!reachable) throw HostUnavailable() }
+        private fun scope(key: ByteArray) = ProviderItemScope(LabDeltaProtocol.hex(ScopeProbe.hmac(key, "p".toByteArray())), LabDeltaProtocol.hex(ScopeProbe.hmac(key, "i".toByteArray())))
+        override fun export(ref: String, key: ByteArray): List<BundleEntry> { up(); return if (ready) listOf(BundleEntry(scope(key), MediaType.MOVIE, 2014, true, "fixture", "id-1")) else emptyList() }
+        override fun providers(key: ByteArray, tokens: Set<String>): Set<String> { up(); return setOf(scope(key).providerToken).intersect(tokens) }
+        override fun overlap(key: ByteArray, items: List<ProviderItemScope>): Set<String> { up(); return items.filter { it == scope(key) }.map { it.itemToken }.toSet() }
+        override fun apply(key: ByteArray, entries: List<BundleEntry>): ApplyCounts {
+            up(); val new = received.isEmpty(); if (new) received += entries
+            return if (new) ApplyCounts(1, 0, 0, 0, 0) else ApplyCounts(0, 1, 0, 0, 0)
+        }
+    }
+    private class Loopback(private val own: () -> Int, private val other: () -> Int, private val bound: (Int) -> Unit) : SyncTransport {
+        private var sink: SyncSink? = null; private var server: SSLServerSocket? = null
+        private val local = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
+        override fun start(sink: SyncSink) {
+            this.sink = sink
+            val s = sink.server().apply { bind(InetSocketAddress(local, 0), 4) }; server = s; bound(s.localPort)
+            thread(isDaemon = true) { while (!s.isClosed) { val c = try { s.accept() as SSLSocket } catch (_: Exception) { break }; sink.accepted(c) { true } } }
+        }
+        override fun discover() { val p = other(); if (p > 0) sink?.reachable("loop:$p", local, p, { true }) { Socket() } }
+        override fun stop() { sink = null; server?.close(); bound(0) }
+    }
+    private inner class Node(val name: String) {
+        val alias = "sync-$run-$name"
+        val membership = DeviceMembership(context, DeviceIdentity.open("$alias-id"), alias, DeviceIdentity.openTransport("$alias-tls"))
+        val core = Core(); @Volatile var port = 0; lateinit var peer: Node
+        val updates = CopyOnWriteArrayList<String>()
+        fun engine() = MeshSyncEngine(context, membership, { MeshTlsIdentity.load("$alias-tls") }, OutboundQueue(context, "$alias.db"), core,
+            { _, rows -> updates += rows }, {}, { listOf(Loopback({ port }, { peer.port }) { port = it }) }, {})
+        fun state(e: MeshSyncEngine, ref: String) = e.status(ref).singleOrNull()?.split('|')?.get(1)
+    }
+    private lateinit var a: Node; private lateinit var b: Node
+    private val engines = mutableListOf<MeshSyncEngine>()
+    private fun MeshSyncEngine.on() = apply { engines += this; acquire("test") }
+    private fun until(seconds: Int = 40, condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + seconds * 1000L
+        while (System.currentTimeMillis() < end) { if (condition()) return; Thread.sleep(100) }
+        fail("Condition not reached")
+    }
+    private fun pair() {
+        val now = System.currentTimeMillis()
+        b.membership.accept(a.membership.invitation(now), a.membership.fingerprint, true, now)
+        a.membership.accept(b.membership.invitation(now), b.membership.fingerprint, false, now)
+    }
+    @Before fun setup() { a = Node("a"); b = Node("b"); a.peer = b; b.peer = a }
+    @After fun cleanup() {
+        engines.forEach { runCatching { it.release("test") } }
+        for (n in listOf(a, b)) { context.deleteSharedPreferences(n.alias); context.deleteDatabase(n.alias + ".db")
+            KeyStore.getInstance("AndroidKeyStore").apply { load(null); deleteEntry(n.alias + "-id"); deleteEntry(n.alias + "-tls") } }
+    }
+
+    @Test fun oneRequestIsDeliveredConfirmedAndIdempotent() {
+        pair(); val ea = a.engine().on(); b.engine().on(); until { a.port > 0 && b.port > 0 }
+        a.membership.rename(b.membership.fingerprint, "Tablet|\nKelly")
+        val ref = UUID.randomUUID().toString()
+        assertEquals("PLANNED", ea.request(ref, emptySet())!!.single().split('|')[1])
+        until { a.state(ea, ref) == "APPLIED" }
+        assertEquals(1, b.core.received.size); assertEquals("TabletKelly", ea.status(ref).single().split('|')[3])
+        until { a.updates.any { it.contains("|APPLIED|") } }
+        ea.request(ref, emptySet()); until { a.state(ea, ref) == "SAME" }
+        assertEquals(1, b.core.received.size)
+    }
+    @Test fun offlineDeviceReceivesAfterReconnectAndEngineRestart() {
+        pair(); var ea = a.engine().on(); val ref = UUID.randomUUID().toString()
+        ea.request(ref, emptySet()); Thread.sleep(1500)
+        assertTrue(a.state(ea, ref) in setOf("PLANNED", "WAITING"))
+        ea.release("test"); ea = a.engine(); assertTrue(ea.pending()); ea.on()
+        b.engine().on(); until(70) { a.state(ea, ref) == "APPLIED" }
+    }
+    @Test fun unavailableReceivingCoreIsNeverSuccessAndResumesLater() {
+        pair(); b.core.reachable = false; val ea = a.engine().on(); b.engine().on(); until { a.port > 0 && b.port > 0 }
+        val ref = UUID.randomUUID().toString(); ea.request(ref, emptySet()); until { a.state(ea, ref) == "WAITING" }
+        assertTrue(b.core.received.isEmpty()); assertTrue(a.updates.none { it.contains("|APPLIED|") })
+        b.core.reachable = true; until(70) { a.state(ea, ref) == "APPLIED" }
+    }
+    @Test fun revokedDeviceGetsAndSendsNothing() {
+        pair(); val ea = a.engine().on(); b.engine().on(); until { a.port > 0 && b.port > 0 }
+        b.membership.revoke(a.membership.fingerprint)
+        val ref = UUID.randomUUID().toString(); ea.request(ref, emptySet()); Thread.sleep(5000)
+        assertNotEquals("APPLIED", a.state(ea, ref)); assertTrue(b.core.received.isEmpty())
+        val peer = b.membership.fingerprint; a.membership.revoke(peer); ea.revoked(peer)
+        assertFalse(ea.pending()); assertNull(ea.request(UUID.randomUUID().toString(), emptySet()))
+    }
+    @Test fun unpairedDeviceCannotOpenASession() {
+        val ea = a.engine().on(); b.engine().on()
+        assertNull(ea.request(UUID.randomUUID().toString(), emptySet())); assertTrue(ea.devices().isEmpty())
+        val now = System.currentTimeMillis()
+        a.membership.accept(b.membership.invitation(now), b.membership.fingerprint, true, now) // one-sided trust only
+        val ref = UUID.randomUUID().toString(); ea.request(ref, emptySet()); Thread.sleep(4000)
+        assertNotEquals("APPLIED", a.state(ea, ref)); assertTrue(b.core.received.isEmpty())
+    }
+    @Test fun queueStoresNoKnowledgeAndSurvivesReopen() {
+        val name = "queue-$run.db"; val ref = UUID.randomUUID().toString()
+        try {
+            OutboundQueue(context, name).use { q -> q.plan(ref, listOf("p1", "p2"), 1000); q.state(ref, "p1", SyncState.ACTIVE, 1001); q.state(ref, "p2", SyncState.APPLIED, 1001) }
+            OutboundQueue(context, name).use { q ->
+                assertEquals(1, q.recover(now = 1002)); assertEquals(SyncState.WAITING, q.rows(ref).single { it.peer == "p1" }.state)
+                assertEquals(1, q.pending().size); assertTrue(q.due("p1", 1003).isNotEmpty())
+                q.state(ref, "p1", SyncState.ACTIVE, 1003); q.state(ref, "p1", SyncState.WAITING, 1004)
+                assertTrue(q.due("p1", 1005).isEmpty()); assertTrue(q.due("p1", 1004 + 15_000).isNotEmpty())
+                val columns = q.readableDatabase.rawQuery("SELECT * FROM outbound", null).use { it.columnNames.toSet() }
+                assertEquals(setOf("ref", "peer", "state", "attempts", "next_at", "updated_at"), columns)
+            }
+        } finally { context.deleteDatabase(name) }
+    }
+}

@@ -20,22 +20,23 @@ class MeshHostSetupActivity : ComponentActivity() {
         val grant = MeshHostGrant(this)
         val caller = callingPackage?.let(grant::inspect)
         if (caller == null) { setResult(Activity.RESULT_CANCELED); finish(); return }
+        val nl = java.util.Locale.getDefault().language == "nl"
         setContent {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.systemBarsPadding().padding(20.dp).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Connect local host", style = MaterialTheme.typography.headlineSmall)
-                        Text("Allow this installed app to request Mesh status and synthetic test delivery only. No real catalog data is enabled.")
+                        Text(if (nl) "StreamCore verbinden" else "Connect StreamCore", style = MaterialTheme.typography.headlineSmall)
+                        Text(if (nl) "Sta deze app toe om bevestigde filmherkenning te delen met je gekoppelde apparaten en te ontvangen. Alleen voor films die beide apparaten al via dezelfde aanbieder hebben. Nooit wachtwoorden, stream-URL\u2019s, profielen of kijkgeschiedenis." else "Allow this app to share confirmed movie recognition with your paired devices and to receive it. Only for movies both devices already have from the same provider. Never passwords, stream URLs, profiles or watch history.")
                         Text(caller.packageName)
                         SelectionContainer { Text(caller.fingerprint.chunked(8).joinToString(" ")) }
                         var confirm by remember { mutableStateOf(false) }
-                        Row { Checkbox(checked = confirm, onCheckedChange = { confirm = it }); Text("I reviewed the current APK signer fingerprint.") }
+                        Row { Checkbox(checked = confirm, onCheckedChange = { confirm = it }); Text(if (nl) "Dit is mijn StreamCore-app en ik sta dit toe." else "This is my StreamCore app and I allow this.") }
                         Button(enabled = confirm, onClick = {
                             setResult(if (grant.grant(caller)) Activity.RESULT_OK else Activity.RESULT_CANCELED)
                             finish()
-                        }) { Text("Trust this host") }
-                        TextButton(onClick = { setResult(Activity.RESULT_CANCELED); finish() }) { Text("Cancel") }
+                        }) { Text(if (nl) "Toestaan" else "Allow") }
+                        TextButton(onClick = { setResult(Activity.RESULT_CANCELED); finish() }) { Text(if (nl) "Annuleren" else "Cancel") }
                     }
                 }
             }

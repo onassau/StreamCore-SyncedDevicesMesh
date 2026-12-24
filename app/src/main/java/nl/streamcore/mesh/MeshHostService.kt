@@ -5,7 +5,7 @@ import android.content.Intent
 import android.os.*
 
 /** Versioned, explicitly paired local Binder endpoint. Synthetic delivery is a separate
- * operation, never a production lookup. No network or provider data in this service. */
+ * operation. Bundle operations exchange opaque references and states only. */
 class MeshHostService : Service() {
     private lateinit var worker: HandlerThread
     private lateinit var handler: Handler
@@ -23,8 +23,8 @@ class MeshHostService : Service() {
     }
     override fun onBind(intent: Intent?): IBinder? =
         if (intent?.action == MeshIpcContract.DISCOVERY_ACTION) messenger.binder else null
-    override fun onUnbind(intent: Intent?): Boolean { RealHostBridge.clear(); return super.onUnbind(intent) }
-    override fun onDestroy() { RealHostBridge.clear(); handler.removeCallbacksAndMessages(null); worker.quitSafely(); super.onDestroy() }
+    override fun onUnbind(intent: Intent?): Boolean { RealHostBridge.clear(); leave(); return super.onUnbind(intent) }
+    override fun onDestroy() { RealHostBridge.clear(); leave(); handler.removeCallbacksAndMessages(null); worker.quitSafely(); super.onDestroy() }
 
     @Suppress("DEPRECATION")
     private fun receive(msg: Message) {
@@ -36,6 +36,7 @@ class MeshHostService : Service() {
         val reply = msg.replyTo ?: return
         // Drop untrusted requests before unparcelling any payload.
         if (!grant.authorized(uid)) return
+        if (msg.what in MeshIpcContract.BUNDLE_OPERATIONS) { bundle(uid, msg, reply); return }
         val request = runCatching {
             val data = msg.data
             require(data.keySet() == setOf("version", "id"))
@@ -74,6 +75,39 @@ class MeshHostService : Service() {
         if (!grant.authorized(uid)) return
         runCatching { reply.send(Message.obtain(null, MeshIpcContract.RESPONSE).apply { data = body }) }
     }
+
+    private var held = false
+    @Synchronized private fun hold(engine: MeshSyncEngine) { if (!held) { held = true; engine.acquire(OWNER) } }
+    @Synchronized private fun leave() { if (held) { held = false; MeshSyncEngine.get(this).release(OWNER) } }
+
+    private fun bundle(uid: Int, msg: Message, reply: Messenger) {
+        val op = msg.what; val data = runCatching { Bundle(msg.data).apply { keySet() } }.getOrNull() ?: return
+        val id = runCatching { data.getString("id") }.getOrNull()?.takeIf(MeshIpcContract::canonicalUuid) ?: return
+        val body = Bundle().apply { putString("id", id); putInt("version", MeshIpcContract.VERSION); putInt("operation", op) }
+        fun fields(vararg extra: String) = require(data.keySet() == setOf("id", "version") + extra)
+        fun ref() = requireNotNull(data.getString("ref")).also { require(MeshIpcContract.canonicalUuid(it)) }
+        val status = runCatching {
+            if (data.getInt("version") != MeshIpcContract.VERSION) return@runCatching "INCOMPATIBLE"
+            if (op == MeshIpcContract.CAPABILITIES) { fields(); body.putString("capabilities", "bundle-sync"); return@runCatching "OK" }
+            if (!grant.bundleAllowed()) return@runCatching "CONSENT_REQUIRED"
+            val engine = MeshSyncEngine.get(this)
+            when (op) {
+                MeshIpcContract.PRESENCE -> { fields(); hold(engine); "OK" }
+                MeshIpcContract.DEVICES -> { fields(); body.putStringArrayList("devices", ArrayList(engine.devices())); "OK" }
+                MeshIpcContract.SYNC_STATUS -> { fields("ref"); body.putStringArrayList("devices", ArrayList(engine.status(ref()))); "OK" }
+                else -> {
+                    fields("ref", "targets")
+                    val targets = requireNotNull(data.getStringArrayList("targets"))
+                    require(targets.size <= 64 && targets.all { Regex("[0-9a-f]{16}").matches(it) })
+                    val rows = engine.request(ref(), targets.toSet())
+                    if (rows == null) "NO_DEVICE" else { hold(engine); body.putStringArrayList("devices", ArrayList(rows)); "OK" }
+                }
+            }
+        }.getOrElse { if (it is IllegalArgumentException) "INVALID" else "FAILED" }
+        body.putString("status", status)
+        if (grant.authorized(uid)) runCatching { reply.send(Message.obtain(null, MeshIpcContract.RESPONSE).apply { this.data = body }) }
+    }
+    private companion object { const val OWNER = "host" }
 
     private fun syntheticRecords(): List<String> {
         if (!getDatabasePath("mesh_lab_deltas_v1").exists()) return emptyList()
