@@ -1,5 +1,9 @@
 package nl.streamcore.mesh
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.os.Build
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -101,7 +105,7 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     MeshLine(t("Samen taken uitvoeren","Coordinate tasks"),t("Taakreservering in ontwikkeling","Task reservation in development"))
                                 }
                                 MeshPanel { Text(t("Lokaal en privé","Local and private"),fontWeight=FontWeight.SemiBold)
-                                    Text(t("Geen centraal account, advertenties of tracking. Echte catalogussynchronisatie is nog niet beschikbaar.","No central account, ads or tracking. Real catalog synchronization is not yet available.")) }
+                                    Text(t("Geen centraal account, advertenties of tracking. Je start synchronisatie vanuit een film in StreamCore.","No central account, ads or tracking. Start synchronization from a movie in StreamCore.")) }
                             }
                             1 -> {
                                 MeshHeading(t("Vertrouwde apparaten","Trusted devices"),t("Koppel apparaten binnen je huishouden. Vergelijk de volledige vingerafdruk op beide apparaten.","Pair household devices. Compare the complete fingerprint on both devices."))
@@ -116,10 +120,10 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     HorizontalDivider()
                                     MeshLine(t("Versleutelde verbinding","Encrypted connection"),t("Ondertekende observaties, geen wachtwoorden of stream-URL’s","Signed observations, no passwords or stream URLs"))
                                 }
-                                MeshPanel { Text(t("Deze versie gebruikt uitsluitend fictieve testgegevens.","This version uses synthetic test data only.")) }
+                                MeshPanel { Text(t("Alleen bevestigde filmherkenning wordt gedeeld. Je catalogus, profielen en kijkgeschiedenis blijven op dit apparaat.","Only confirmed movie recognition is shared. Your catalog, profiles and watch history stay on this device.")) }
                             }
                             3 -> {
-                                MeshHeading(t("Verbinding met StreamCore","Connect to StreamCore"),t("Core blijft volledig zelfstandig werken. De koppeling voor echte catalogusdata wordt in een volgend increment beschikbaar.","Core remains fully standalone. Connection for real catalog data is a future increment."))
+                                MeshHeading(t("Verbinding met StreamCore","Connect to StreamCore"),t("StreamCore blijft volledig zelfstandig werken. Bevestig daar één keer de toegang bij Instellingen, Kennissynchronisatie.","StreamCore remains fully standalone. Confirm access there once under Settings, Knowledge sync."))
                                 MeshReadiness(peers.size, t)
                                 MeshAction(t("Open StreamCore","Open StreamCore"), onClick = ::openCore)
                             }
@@ -134,7 +138,7 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Text(if (peers.isEmpty()) t("Niet gekoppeld","Not paired") else t("Vertrouwde apparaten: ","Trusted devices: ") + peers.size,
                                             style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                        Text(t("Ontwikkelversie · alleen fictieve tests","Development preview · synthetic tests only"), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                        Text(t("Synchroniseer vanuit een film in StreamCore","Synchronize from a movie in StreamCore"), color = MaterialTheme.colorScheme.onPrimaryContainer)
                                         Button(onClick = ::openCore) { Text(t("Open StreamCore","Open StreamCore")) }
                                     }
                                 }
@@ -143,7 +147,21 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     MeshSection(t("Apparaten & koppelen","Devices & pairing"), initiallyOpen = peers.isEmpty()) {
                                         MeshPairing(activity, membership, peers, { peers = it }, discard, t)
                                     }
-                                    MeshSection(t("Verbinding & synchronisatie","Connection & synchronization")) {
+                                    MeshPanel {
+                                        var background by remember { mutableStateOf(MeshPresenceService.enabled(activity)) }
+                                        val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+                                        Row(Modifier.fillMaxWidth().clickable(role = Role.Switch) {
+                                            background = !background; MeshPresenceService.set(activity, background)
+                                            if (background && Build.VERSION.SDK_INT >= 33) permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                                        }, verticalAlignment = Alignment.CenterVertically) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(t("Altijd beschikbaar","Always available"), style = MaterialTheme.typography.titleSmall)
+                                                Text(t("Ontvang ook kennis als StreamCore gesloten is. Toont een vaste melding.","Also receive knowledge while StreamCore is closed. Shows a permanent notification."), style = MaterialTheme.typography.bodySmall)
+                                            }
+                                            Switch(checked = background, onCheckedChange = null)
+                                        }
+                                    }
+                                    MeshSection(t("Verbindingstest (diagnose)","Connection test (diagnostics)")) {
                                         LanProbePanel(activity, membership, peers)
                                     }
                                     MeshSection(t("Kennisuitwisseling (test)","Knowledge exchange (lab)"), Icons.Default.Info) {
@@ -166,8 +184,8 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     MeshAction(t("Onboarding opnieuw bekijken","Review onboarding")) { go(0) }
                                 }
                                 MeshSection(t("Over & diagnostiek","About & diagnostics"), Icons.Default.Info) {
-                                    Text("Synced Devices Mesh · 0.4.3-alpha", style = MaterialTheme.typography.labelMedium)
-                                    Text(t("Core-IPC is beschikbaar voor status en synthetische overdracht; de pilot ondersteunt nu één actief gekozen item.","Core IPC supports status and synthetic delivery; the pilot supports one actively selected item."))
+                                    Text("Synced Devices Mesh · 0.5.0-alpha", style = MaterialTheme.typography.labelMedium)
+                                    Text(t("Bevestigde kennis van filmbundels synchroniseert via het lokale netwerk.","Confirmed movie bundle knowledge synchronizes over the local network."))
                                     Text("IPTV, the way it should be. Powerful. No ads. No nonsense.")
                                 }
                             }
@@ -217,9 +235,9 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
     MeshPanel {
         MeshLine(t("Apparaten","Devices"), if (count > 0) t("Lokaal vertrouwd: ","Locally trusted: ") + count else t("Koppelen optioneel","Pairing optional"), count > 0)
         HorizontalDivider()
-        MeshLine(t("Lokale synchronisatie","Local synchronization"),t("Versleutelde testverbinding · alleen fictieve gegevens","Encrypted test connection · synthetic data only"))
+        MeshLine(t("Lokale synchronisatie","Local synchronization"),t("Versleuteld via het lokale netwerk","Encrypted over the local network"))
         HorizontalDivider()
-        MeshLine(t("Core-integratie","Core integration"),t("In voorbereiding","In development"))
+        MeshLine(t("Core-integratie","Core integration"),if (MeshHostGrant(LocalContext.current).bundleAllowed()) t("Toegestaan","Allowed") else t("Eenmalig bevestigen in StreamCore","Confirm once in StreamCore"))
     }
 }
 @Composable private fun MeshSection(label: String, icon: ImageVector = Icons.Default.Settings, initiallyOpen: Boolean = false,
@@ -301,7 +319,10 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
     if (revokedCount > 0) Text(t("Ingetrokken identiteiten: ","Revoked identities: ") + revokedCount)
     if (peers.isEmpty()) Text(t("Geen apparaten gekoppeld","No devices paired"))
     peers.forEach { peer ->
-        SelectionContainer { Text(peer.chunked(8).joinToString(" ")) }
+        var label by remember(peer) { mutableStateOf(membership.label(peer)) }
+        OutlinedTextField(value = label, onValueChange = { label = it.take(40); runCatching { membership.rename(peer, label) } },
+            label = { Text(t("Naam op dit apparaat","Name on this device")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        SelectionContainer { Text(peer.chunked(8).joinToString(" "), style = MaterialTheme.typography.bodySmall) }
         TextButton(onClick = { revoking = peer }) { Text(t("Trek vertrouwen in","Revoke device")) }
     }
     revoking?.let { peer ->

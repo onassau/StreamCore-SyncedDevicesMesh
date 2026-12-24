@@ -11,6 +11,7 @@ class MeshActivity : ComponentActivity() {
             val journal = DeltaJournal(this, membership)
             try { peers.forEach { journal.discardSigner(it) } } finally { journal.close() }
         }
+        if (peers.isNotEmpty()) MeshSyncEngine.get(this).let { engine -> peers.forEach(engine::revoked) }
         if (peers.isNotEmpty()) peers.forEach { LabDeltaAdapter.reset(this, membership, it) }
         true
     }.getOrDefault(false)
@@ -26,6 +27,7 @@ class MeshActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val membership = runCatching { DeviceMembership(this, transportKeys = runCatching { DeviceIdentity.openTransport() }.getOrNull()) }.getOrNull()
         membership?.let { discardRevokedDeltas(it, it.revokedPeers()) }
+        MeshPresenceService.apply(this)
         setContent {
             MeshExperience(this, membership, Locale.getDefault().language == "nl") { peers ->
                 membership != null && discardRevokedDeltas(membership, peers)

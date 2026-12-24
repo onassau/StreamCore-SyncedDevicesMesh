@@ -93,12 +93,22 @@ class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdent
         require(blocked.size < 1024)
         check(storage.edit().putStringSet("members", (members - id).values.map {
             Base64.getEncoder().encodeToString(it.encoded)
-        }.toSet()).putStringSet("revoked", blocked + id).remove("transport.$id").remove("transportTime.$id").commit())
+        }.toSet()).putStringSet("revoked", blocked + id).remove("transport.$id").remove("transportTime.$id").remove("label.$id").commit())
     }
     fun trustedTransportKey(peer: String): PublicKey? = synchronized(lock) {
         if (peer == fingerprint || peer !in records()) return@synchronized null
         val value = storage.getString("transport.$peer", null) ?: return@synchronized null
         runCatching { KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(value))) }.getOrNull()
+    }
+    fun peerForTransport(key: PublicKey): String? = synchronized(lock) {
+        records().keys.singleOrNull { trustedTransportKey(it)?.encoded?.contentEquals(key.encoded) == true }
+    }
+    /** Local display name only; never sent to another device. */
+    fun label(peer: String): String = storage.getString("label.$peer", null) ?: ("Device " + peer.take(4).uppercase())
+    fun rename(peer: String, value: String) = synchronized(lock) {
+        require(peer in records())
+        val clean = value.filterNot { it.isISOControl() || it == '|' }.trim().take(40)
+        check(storage.edit().apply { if (clean.isBlank()) remove("label.$peer") else putString("label.$peer", clean) }.commit())
     }
     fun trustedKey(signer: String): PublicKey? = synchronized(lock) {
         if (signer == fingerprint) keys.public else records()[signer]
@@ -120,6 +130,11 @@ class DeviceMembership(context: Context, private val keys: KeyPair = DeviceIdent
         require(input.fact.lookup.title == input.scope.itemToken)
         ScopedObservationCrypto.sign(ScopedAttestation(input.scope,
             Attestation(household, fingerprint, input.fact, Provenance.HUMAN_CONFIRMATION, now, now + 600_000L)), keys.private)
+    }
+    /** Core has just revalidated this entry. Bundle relations are never signed as a confirmation. */
+    internal fun signBundle(entry: BundleEntry, now: Long): SignedScopedObservation = synchronized(lock) {
+        ScopedObservationCrypto.sign(ScopedAttestation(entry.scope, Attestation(household, fingerprint, entry.fact,
+            if (entry.confirmed) Provenance.HUMAN_CONFIRMATION else Provenance.LOCAL_ANALYSIS, now, now + 3_600_000L)), keys.private)
     }
     /** New consumers get only current members. No network or Core integration in this increment. */
     fun newIndex(): ObservationIndex = synchronized(lock) {

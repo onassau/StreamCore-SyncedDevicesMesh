@@ -34,6 +34,8 @@ internal data class DiscoveryHint(val name: String, val address: String, val por
  * No TXT fields, stable device name, fingerprint, household or catalog data. */
 internal class LanAdvertisement(context: Context, port: Int, private val status: (Boolean) -> Unit) : Closeable {
     private val manager = context.getSystemService(Context.NSD_SERVICE) as NsdManager
+    /** Random per listener; lets this device skip its own announcement. */
+    val name = DiscoveryPolicy.newName()
     private val closed = AtomicBoolean(false)
     private val unregistering = AtomicBoolean(false)
     private val unregisterRetried = AtomicBoolean(false)
@@ -56,7 +58,7 @@ internal class LanAdvertisement(context: Context, port: Int, private val status:
     init {
         require(port in 1..65535)
         val info = NsdServiceInfo().apply {
-            serviceName = DiscoveryPolicy.newName()
+            serviceName = name
             serviceType = DiscoveryPolicy.TYPE
             setPort(port)
         }
