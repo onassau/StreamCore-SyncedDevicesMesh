@@ -11,26 +11,23 @@
 
 Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the overlapping part of the same IPTV provider catalog without each device doing the same work. Only a matching configured provider domain and catalogs' locally authorized common items are eligible for future synchronization. Core works independently with no add-ons, some or all. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
 
-## What you can try — v0.4.3-alpha development
+## What it does — v0.5.0-alpha development
 
-- **Welcome and setup:** Companion-style five-step onboarding, persisted progress, system/light/dark appearance and expandable dashboard. Review onboarding whenever you like.
-- **Pair devices:** show a short-lived signed invitation QR, scan with the optional in-app camera (or copy/paste the invitation), review the complete fingerprint in person, explicitly join the household and trust the sender. Exchange invitations both ways.
-- **Synthetic lab only — remember knowledge:** record a manually confirmed metadata ID, search fresh local observations, see conflicts instead of silently merging incompatible identities.
-- **Synthetic lab only — move knowledge manually:** export bounded pages of signed records to a local file, transfer to a trusted paired device, and import. Unknown/revoked signers, tampered, expired and wrong-household observations are rejected. Files are **not encrypted or provider-scoped**; use synthetic lab observations only, local storage and trusted private transfer. Never use real IPTV catalog data in this preview.
-- **Manage trust:** revoke a device locally; its queued encrypted payloads are discarded, and the revoked key cannot silently rejoin.
-- **Encrypted LAN test:** pair both devices, explicitly select the other peer and local Wi-Fi/Ethernet interface, start a temporary listener and enter its numeric IPv4 address and port on the other device. Mutual TLS 1.3 validates both root-signed delegated Keystore transport keys (exchange renewed invitations first) before a fixed ping/pong. No catalog data or external services involved.
-- **Find nearby endpoints:** optional one-shot DNS-SD/mDNS discovery on the local network. Select an unverified endpoint instead of typing its address; the existing mutual TLS verification is still mandatory. Advertising is opt-in and temporary, with a random service name and no app identity or provider fields.
-- **Bluetooth LE discovery:** optional 20-second scan and explicit temporary listener advertisement with only private IPv4/port. BLE does not transfer catalog data; verified TLS remains mandatory; mDNS and manual entry remain available.
-- **Synthetic scope test:** compare one synthetic provider and bounded synthetic item sets over the pinned TLS connection. Same provider is necessary, then only common items count. No actual provider domains or catalog data are used; enable the test on both devices.
-- **Synthetic signed delta exchange:** after provider and item overlap, establish or reuse an encrypted-at-rest pair epoch and reconcile eight signed fictional observations in each direction over TLS. Equal bounded Merkle roots skip the entire page; otherwise only missing event IDs are requested. Durable per-peer journal receipts resume interrupted transfers without re-sending accepted records. Real catalog data remains disabled.
-- **Synthetic task reservation:** after verified overlap, epoch and delta reconciliation, two opted-in peers independently agree on an available task owner and a short-lived advisory claim. It is released at session exit. No real API call or distributed execution yet.
-- **Local Core IPC pilot:** explicit APK signer review, pinned caller and bounded status/synthetic delivery; real catalog changes disabled pending integrity gate.
-- **Actual scoped knowledge pilot:** start a live owner-authorized single-item session on both Core apps, choose real mode in Mesh, and connect locally. Only a matching exact configured provider domain and matching item token admit signed confirmed metadata-ID evidence. Core revalidates the live item and presents a local candidate; no automatic catalog changes.
-- No automatic transfer, no Core catalog changes, no official signed APK yet. Test builds and results live in [Actions](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions).
+**Confirm a movie once, use it on every device.** Choose "Synchroniseren met apparaten" in a movie bundle in StreamCore. Your paired devices receive the confirmed identity and apply it to the same movie in their own catalog.
 
-![Local evidence flow](docs/diagrams/knowledge-exchange.svg)
+- **One action, no extra app.** After the one-time setup you start synchronization from StreamCore and see the result per device there.
+- **Works when a device is away.** Requests wait on your device and are delivered when the other one returns.
+- **Your choices stay yours.** Confirmations and refusals on a device are never overwritten.
+- **Only what both devices already have.** Same provider and same movie, checked on both sides.
+- **Private by design.** Encrypted between your own devices on your local network. No titles, stream addresses, passwords, profiles or viewing history are sent.
+- **Always available, if you want.** An optional background mode receives knowledge while StreamCore is closed.
+- **Easy pairing.** Scan a QR code, compare the fingerprint, give the device a name. Revoke it at any time.
 
-**Protocol development:** provider/item-scoped request DTOs, task identifiers and signed observations now bind both opaque scope tokens. The scoped delta journal stores encrypted pending observations temporarily; exact acknowledgments remove payloads while retaining bounded replay receipts. No second catalog. The optional real pilot privately compares one locally authorized item and exchanges only a signed metadata-ID observation. The manual lab exchange remains isolated and unscoped.
+![Bundle delivery](docs/diagrams/bundle-sync.svg)
+
+Setup: pair both devices, then open Settings, Kennissynchronisatie in StreamCore, choose this add-on and allow access. Requires StreamCore v0.6.14 or newer. Tested with two emulators; [Wi-Fi between physical devices still has to be confirmed](docs/bundle-sync.md#what-is-proven). Bluetooth only helps to find a device. Test builds are in [Actions](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions); there is no official signed APK yet.
+
+Diagnostics with fictional data (connection, scope, delta and task tests) remain available under "Connection test".
 
 ## What's next
 
@@ -47,12 +44,13 @@ Optional Android add-on for the [StreamCore IPTV Media Library](https://github.c
 | 0.4.1-alpha | Bluetooth LE discovery alongside mDNS/manual |
 | 0.4.2-alpha | Authenticated Core IPC and scoped catalog-integrity pilot |
 | 0.4.3-alpha | Actual single-item scoped evidence exchange, live Core revalidation (development) |
-| 0.4.4-alpha | Automatic synchronization and recovery |
+| 0.5.0-alpha | Movie bundle synchronization from StreamCore, delivery queue and recovery (development; physical acceptance pending) |
+| 0.5.1-alpha | Automatic distribution of new confirmations without the button |
 | 0.5.x | Capability selection, task takeover and quota-aware scheduling |
 | 0.6.x | Optional user-controlled off-LAN connectivity and store-and-forward |
 | 0.7.x | Collective evidence, conflict review and trust-policy improvements |
 | 1.0.0 | Production readiness |
 
-[Task reservation](docs/task-reservation.md) · [Onboarding and design](docs/experience.md) · [Cross-platform architecture](docs/platform-architecture.md) · [Incremental reconciliation](docs/delta-reconciliation.md) · [Durable delta exchange](docs/lab-delta-exchange.md) · [Scope negotiation](docs/scope-negotiation.md) · [Local discovery](docs/lan-discovery.md) · [Encrypted LAN](docs/lan-transport.md) · [QR pairing](docs/qr-pairing.md) · [Delta journal](docs/delta-journal.md) · [Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Maintainer guide](AGENTS.md)
+[Bundle sync](docs/bundle-sync.md) · [Task reservation](docs/task-reservation.md) · [Onboarding and design](docs/experience.md) · [Cross-platform architecture](docs/platform-architecture.md) · [Incremental reconciliation](docs/delta-reconciliation.md) · [Durable delta exchange](docs/lab-delta-exchange.md) · [Scope negotiation](docs/scope-negotiation.md) · [Local discovery](docs/lan-discovery.md) · [Encrypted LAN](docs/lan-transport.md) · [QR pairing](docs/qr-pairing.md) · [Delta journal](docs/delta-journal.md) · [Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Maintainer guide](AGENTS.md)
 
 **IPTV, the way it should be. Powerful. No ads. No nonsense.**
