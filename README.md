@@ -11,6 +11,17 @@
 
 Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the overlapping part of the same IPTV provider catalog without each device doing the same work. Only a matching configured provider domain and catalogs' locally authorized common items are eligible for future synchronization. Core works independently with no add-ons, some or all. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
 
+![Two devices with StreamCore and Mesh exchange confirmed movies over your own Wi-Fi](docs/diagrams/overview.svg)
+
+<table><tr>
+<td align="center"><img src="docs/images/welcome.webp" alt="Welcome step about sharing knowledge" width="200"><br><sub>What it does</sub></td>
+<td align="center"><img src="docs/images/pairing.webp" alt="Pairing with fingerprint and QR code" width="200"><br><sub>Pair your devices</sub></td>
+<td align="center"><img src="docs/images/sharing.webp" alt="Step that explains what is shared" width="200"><br><sub>What is shared</sub></td>
+<td align="center"><img src="docs/images/dashboard.webp" alt="Dashboard with trusted devices" width="200"><br><sub>Dashboard</sub></td>
+</tr></table>
+
+Real app screens with fictional devices, in English. The app also has Dutch and a light theme.
+
 ## What it does — v0.5.0-alpha development
 
 **Confirm a movie once, use it on every device.** Choose "Synchroniseren met apparaten" in a movie bundle in StreamCore. Your paired devices receive the confirmed identity and apply it to the same movie in their own catalog.
@@ -25,7 +36,7 @@ Optional Android add-on for the [StreamCore IPTV Media Library](https://github.c
 
 ![Bundle delivery](docs/diagrams/bundle-sync.svg)
 
-Setup: pair both devices, then open Settings, Kennissynchronisatie in StreamCore, choose this add-on and allow access. Requires StreamCore v0.6.14 or newer. Tested with two emulators; [Wi-Fi between physical devices still has to be confirmed](docs/bundle-sync.md#what-is-proven). Bluetooth only helps to find a device. Test builds are in [Actions](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions); there is no official signed APK yet.
+Setup: pair both devices, then open Settings → Add-ons → Synchronisatie tussen apparaten in StreamCore (before v0.6.17: Kennissynchronisatie), choose this add-on and allow access. Requires StreamCore v0.6.14 or newer. Tested with two emulators; [Wi-Fi between physical devices still has to be confirmed](docs/bundle-sync.md#what-is-proven). Bluetooth only helps to find a device. Test builds are in [Actions](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions); there is no official signed APK yet. Work continues on the [develop branch](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop).
 
 Diagnostics with fictional data (connection, scope, delta and task tests) remain available under "Connection test".
 
@@ -33,23 +44,30 @@ Diagnostics with fictional data (connection, scope, delta and task tests) remain
 
 | Increment | Planned goal |
 | --- | --- |
-| 0.2.2-alpha | Persistent Delta Journal & Synchronization State (development primitives) |
-| 0.2.3-alpha | QR pairing, local trust management (development; physical acceptance pending) |
-| 0.3.0-alpha | Encrypted LAN probe, mutually authenticated with pinned paired keys (physical acceptance pending) |
-| 0.3.1-alpha | Temporary local endpoint discovery + pinned TLS verification (physical acceptance pending) |
-| 0.3.2-alpha | Synthetic session-scoped provider/item intersection test (development) |
-| 0.3.3-alpha | Synthetic durable pair epoch and encrypted signed delta exchange (development) |
-| 0.3.4-alpha | Bounded Merkle page reconciliation and durable per-peer receipt checkpoints (development) |
-| 0.4.0-alpha | Companion-style onboarding/dashboard and bilateral synthetic task reservation |
-| 0.4.1-alpha | Bluetooth LE discovery alongside mDNS/manual |
-| 0.4.2-alpha | Authenticated Core IPC and scoped catalog-integrity pilot |
-| 0.4.3-alpha | Actual single-item scoped evidence exchange, live Core revalidation (development) |
-| 0.5.0-alpha | Movie bundle synchronization from StreamCore, delivery queue and recovery (development; physical acceptance pending) |
 | 0.5.1-alpha | Automatic distribution of new confirmations without the button |
 | 0.5.x | Capability selection, task takeover and quota-aware scheduling |
 | 0.6.x | Optional user-controlled off-LAN connectivity and store-and-forward |
 | 0.7.x | Collective evidence, conflict review and trust-policy improvements |
 | 1.0.0 | Production readiness |
+
+## Built so far
+
+In the code with green automated checks. Testing between physical devices is still open.
+
+| Increment | Result |
+| --- | --- |
+| 0.2.2-alpha | Persistent Delta Journal & Synchronization State |
+| 0.2.3-alpha | QR pairing, local trust management |
+| 0.3.0-alpha | Encrypted LAN probe, mutually authenticated with pinned paired keys |
+| 0.3.1-alpha | Temporary local endpoint discovery + pinned TLS verification |
+| 0.3.2-alpha | Synthetic session-scoped provider/item intersection test |
+| 0.3.3-alpha | Synthetic durable pair epoch and encrypted signed delta exchange |
+| 0.3.4-alpha | Bounded Merkle page reconciliation and durable per-peer receipt checkpoints |
+| 0.4.0-alpha | Companion-style onboarding/dashboard and bilateral synthetic task reservation |
+| 0.4.1-alpha | Bluetooth LE discovery alongside mDNS/manual |
+| 0.4.2-alpha | Authenticated Core IPC and scoped catalog-integrity pilot |
+| 0.4.3-alpha | Actual single-item scoped evidence exchange, live Core revalidation |
+| 0.5.0-alpha | Movie bundle synchronization from StreamCore, delivery queue and recovery |
 
 [Bundle sync](docs/bundle-sync.md) · [Task reservation](docs/task-reservation.md) · [Onboarding and design](docs/experience.md) · [Cross-platform architecture](docs/platform-architecture.md) · [Incremental reconciliation](docs/delta-reconciliation.md) · [Durable delta exchange](docs/lab-delta-exchange.md) · [Scope negotiation](docs/scope-negotiation.md) · [Local discovery](docs/lan-discovery.md) · [Encrypted LAN](docs/lan-transport.md) · [QR pairing](docs/qr-pairing.md) · [Delta journal](docs/delta-journal.md) · [Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Maintainer guide](AGENTS.md)
 
