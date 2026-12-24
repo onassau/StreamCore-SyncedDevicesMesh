@@ -91,7 +91,7 @@ internal class MeshTlsIdentity private constructor(
 
 /** All registered sockets close on cancellation, deadline, or lifecycle stop. */
 internal class ProbeCancellation(timeoutMillis: Long = 60_000L) : Closeable {
-    init { require(timeoutMillis in 1..60_000L) }
+    init { require(timeoutMillis in 1..180_000L) }
     private val scheduler = Executors.newSingleThreadScheduledExecutor()
     private val sockets = mutableListOf<Closeable>()
     private var stopped = false

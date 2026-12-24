@@ -29,7 +29,8 @@ class MeshSyncEngineDeviceTest {
         override fun export(ref: String, key: ByteArray): List<BundleEntry> { up(); return if (ready) listOf(BundleEntry(scope(key), MediaType.MOVIE, 2014, true, "fixture", "id-1")) else emptyList() }
         override fun providers(key: ByteArray, tokens: Set<String>): Set<String> { up(); return setOf(scope(key).providerToken).intersect(tokens) }
         override fun overlap(key: ByteArray, items: List<ProviderItemScope>): Set<String> { up(); return items.filter { it == scope(key) }.map { it.itemToken }.toSet() }
-        override fun apply(key: ByteArray, entries: List<BundleEntry>): ApplyCounts {
+        override fun content(ref: String) = BundleContent(true, "text".toByteArray())
+        override fun apply(key: ByteArray, entries: List<BundleEntry>, content: BundleContent): ApplyCounts {
             up(); val new = received.isEmpty(); if (new) received += entries
             return if (new) ApplyCounts(1, 0, 0, 0, 0) else ApplyCounts(0, 1, 0, 0, 0)
         }
@@ -51,7 +52,7 @@ class MeshSyncEngineDeviceTest {
         val core = Core(); @Volatile var port = 0; lateinit var peer: Node
         val updates = CopyOnWriteArrayList<String>()
         fun engine() = MeshSyncEngine(context, membership, { MeshTlsIdentity.load("$alias-tls") }, OutboundQueue(context, "$alias.db"), core,
-            { _, rows -> updates += rows }, {}, { listOf(Loopback({ port }, { peer.port }) { port = it }) }, {})
+            { _, rows -> updates += rows }, {}, { listOf(Loopback({ port }, { peer.port }) { port = it }) }, {}, "$alias-contacts")
         fun state(e: MeshSyncEngine, ref: String) = e.status(ref).singleOrNull()?.split('|')?.get(1)
     }
     private lateinit var a: Node; private lateinit var b: Node
@@ -70,7 +71,7 @@ class MeshSyncEngineDeviceTest {
     @Before fun setup() { a = Node("a"); b = Node("b"); a.peer = b; b.peer = a }
     @After fun cleanup() {
         engines.forEach { runCatching { it.release("test") } }
-        for (n in listOf(a, b)) { context.deleteSharedPreferences(n.alias); context.deleteDatabase(n.alias + ".db")
+        for (n in listOf(a, b)) { context.deleteSharedPreferences(n.alias); context.deleteSharedPreferences(n.alias + "-contacts"); context.deleteDatabase(n.alias + ".db")
             KeyStore.getInstance("AndroidKeyStore").apply { load(null); deleteEntry(n.alias + "-id"); deleteEntry(n.alias + "-tls") } }
     }
 
@@ -84,6 +85,26 @@ class MeshSyncEngineDeviceTest {
         until { a.updates.any { it.contains("|APPLIED|") } }
         ea.request(ref, emptySet()); until { a.state(ea, ref) == "SAME" }
         assertEquals(1, b.core.received.size)
+    }
+    /** Both codes were made before either was accepted, so the devices keep different household names. */
+    @Test fun crosswisePairedDevicesStillDeliver() {
+        val now = System.currentTimeMillis(); val fromA = a.membership.invitation(now); val fromB = b.membership.invitation(now)
+        a.membership.accept(fromB, b.membership.fingerprint, true, now); b.membership.accept(fromA, a.membership.fingerprint, true, now)
+        assertNotEquals(a.membership.household, b.membership.household)
+        val ea = a.engine().on(); b.engine().on(); until { a.port > 0 && b.port > 0 }
+        val ref = UUID.randomUUID().toString(); ea.request(ref, emptySet()); until { a.state(ea, ref) == "APPLIED" }
+        assertTrue(ea.lastContact(b.membership.fingerprint) > 0)
+    }
+    @Test fun touchPairingIsMutualRepeatableAndRestoresARevokedDevice() {
+        fun touch() {
+            val card = TapCard({ b.membership.invitation(System.currentTimeMillis()) }) { b.membership.acceptInPerson(it, System.currentTimeMillis()); true }
+            a.membership.acceptInPerson(TapProtocol.read(a.membership.invitation(System.currentTimeMillis()), card::process), System.currentTimeMillis())
+        }
+        touch(); touch(); assertEquals(a.membership.household, b.membership.household)
+        assertEquals(listOf(b.membership.fingerprint), a.membership.peers()); assertEquals(listOf(a.membership.fingerprint), b.membership.peers())
+        b.membership.revoke(a.membership.fingerprint); touch(); assertTrue(b.membership.revokedPeers().isEmpty())
+        val ea = a.engine().on(); b.engine().on(); until { a.port > 0 && b.port > 0 }
+        val ref = UUID.randomUUID().toString(); ea.request(ref, emptySet()); until { a.state(ea, ref) == "APPLIED" }
     }
     @Test fun offlineDeviceReceivesAfterReconnectAndEngineRestart() {
         pair(); var ea = a.engine().on(); val ref = UUID.randomUUID().toString()

@@ -75,6 +75,8 @@ class MeshPresenceService : Service() {
         private const val OWNER = "presence"
         private fun prefs(context: Context) = context.getSharedPreferences("mesh_presence_v1", Context.MODE_PRIVATE)
         fun enabled(context: Context) = prefs(context).getBoolean("enabled", false)
+        /** Paired devices should find each other without extra steps; an earlier choice is respected. */
+        fun enableByDefault(context: Context) { if (!prefs(context).contains("enabled")) set(context, true) }
         fun set(context: Context, value: Boolean) { if (prefs(context).edit().putBoolean("enabled", value).commit()) apply(context) }
         fun apply(context: Context) {
             val intent = Intent(context, MeshPresenceService::class.java)
