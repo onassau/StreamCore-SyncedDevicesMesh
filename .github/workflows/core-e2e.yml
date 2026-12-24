@@ -1,0 +1,15 @@
+name: Core and Mesh end-to-end
+# Runs the reusable two-device workflow of StreamCore with this Mesh commit and one exact Core
+# commit. Update both hashes together when the local contract changes.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['app/**', '.github/workflows/core-e2e.yml']
+permissions:
+  contents: read
+jobs:
+  e2e:
+    uses: onassau/streamcore/.github/workflows/knowledge-mesh-e2e.yml@cd71b47aad8f83abb3da36308cdf80b2ed0328f9
+    with:
+      core_ref: cd71b47aad8f83abb3da36308cdf80b2ed0328f9
+      mesh_ref: ${{ github.event.pull_request.head.sha || github.sha }}
