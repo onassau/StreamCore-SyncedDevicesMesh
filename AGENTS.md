@@ -9,3 +9,5 @@ Owner decision (23 December 2026): exact configured provider domain and locally 
 Owner-confirmed storage rule: Core is sole owner of the catalog, bundle revisions and metadata cache. Mesh persists only bounded pending encrypted deltas, delivery/replay state and trust/task coordination. Delete consumed payload after exact durable Core ACK and discard on retention/revocation. No second IPTV database or indefinitely replicated metadata. See [delta journal](docs/delta-journal.md). The existing lab store is synthetic-only; never use it for production data.
 
 Owner decision: Android-first, not Android-only. Follow [platform-neutral architecture](docs/platform-architecture.md); wire semantics and root identity are portable, Android Keystore, Binder, storage and discovery are adapters. No new platform claim until conformance.
+
+Artifact naming follows Core: APK `StreamCore-SyncedDevicesMesh-v<versionName>-b<versionCode>-debug.apk`, downloaded zip `StreamCore-SyncedDevicesMesh-v<versionName>-b<versionCode>-debug-apk.zip`. Derive the label from the built APK with `tools/apk-version.py --build-label`; never use an unversioned download name.
