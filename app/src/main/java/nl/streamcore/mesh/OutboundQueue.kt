@@ -49,7 +49,7 @@ internal class OutboundQueue(context: Context, name: String? = "mesh_outbound_v1
         val old = query("ref=? AND peer=?", arrayOf(ref, peer)).singleOrNull() ?: return false
         val failed = state == SyncState.WAITING && old.state in setOf(SyncState.ACTIVE, SyncState.SENT)
         val attempts = if (failed) (old.attempts + 1).coerceAtMost(MAX_BACKOFF_STEP) else old.attempts
-        put(writableDatabase, ref, peer, state, attempts, if (failed) now + backoff(attempts) else old.nextAt, now)
+        put(writableDatabase, ref, peer, state, attempts, if (failed) now + backoff(old.attempts) else old.nextAt, now)
         return old.state != state
     }
     /** A stopped process cannot have confirmed anything: resume, do not assume success. */
