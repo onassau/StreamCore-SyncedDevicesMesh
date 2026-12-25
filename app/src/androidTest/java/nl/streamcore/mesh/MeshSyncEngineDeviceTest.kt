@@ -53,6 +53,8 @@ class MeshSyncEngineDeviceTest {
         val updates = CopyOnWriteArrayList<String>(); val events = CopyOnWriteArrayList<LiveEvent>(); @Volatile var live = true
         fun engine() = MeshSyncEngine(context, membership, { MeshTlsIdentity.load("$alias-tls") }, OutboundQueue(context, "$alias.db"), core,
             { _, rows -> updates += rows }, {}, { listOf(Loopback({ port }, { peer.port }) { port = it }) }, {}, "$alias-contacts", liveAllowed = { live })
+        /** Synthetic run: event names only. */
+        fun trail() = events.filter { it.type != LiveEventType.DATA }.joinToString { it.type.name + (it.refusal?.let { r -> ":$r" } ?: "") }
         fun state(e: MeshSyncEngine, ref: String) = e.status(ref).singleOrNull()?.split('|')?.get(1)
     }
     private lateinit var a: Node; private lateinit var b: Node
@@ -61,7 +63,7 @@ class MeshSyncEngineDeviceTest {
     private fun until(seconds: Int = 40, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + seconds * 1000L
         while (System.currentTimeMillis() < end) { if (condition()) return; Thread.sleep(100) }
-        fail("Condition not reached")
+        fail("Condition not reached at line ${Throwable().stackTrace.first { it.methodName !in setOf("until", "until\$default") }.lineNumber}; a=${a.trail()}; b=${b.trail()}")
     }
     private fun pair() {
         val now = System.currentTimeMillis()
@@ -151,6 +153,7 @@ class MeshSyncEngineDeviceTest {
         eb.acquire("test"); until(20) { a.events.last().type == LiveEventType.CONNECTED && b.events.last().type == LiveEventType.CONNECTED }
         b.membership.revoke(pa); eb.revoked(pa); until { a.events.last().type == LiveEventType.DISCONNECTED }
         Thread.sleep(4000); assertFalse(ea.live.send(room, pb, byteArrayOf(1))); assertEquals(LiveEventType.DISCONNECTED, b.events.last().type)
+        assertTrue(a.trail(), a.events.none { it.type == LiveEventType.REFUSED })
     }
     @Test fun liveRoomNeedsConsentOnBothDevices() {
         pair(); b.live = false; val ea = a.engine().on(); val eb = b.engine().on(); until { a.port > 0 && b.port > 0 }

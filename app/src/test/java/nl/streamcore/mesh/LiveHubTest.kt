@@ -70,6 +70,12 @@ class LiveHubTest {
         until { host.types().count { it == LiveEventType.CONNECTED } == 2 && guest.types().count { it == LiveEventType.CONNECTED } == 2 }
         assertTrue(host.hub.send(room, "guest", "new".toByteArray())); until { guest.data() == listOf("new") }
     }
+    @Test fun aBrokenConnectionIsNotAnOldVersion() {
+        for (error in listOf(javax.net.ssl.SSLHandshakeException("alert"), java.net.SocketException("reset"))) {
+            val input = java.io.DataInputStream(object : java.io.InputStream() { override fun read(): Int = throw error })
+            assertSame(error, runCatching { LiveProtocol.open(input, java.io.DataOutputStream(java.io.ByteArrayOutputStream()), room) }.exceptionOrNull())
+        }
+    }
     @Test fun refusalsNameTheReasonAndPause() {
         host.attach(); host.hub.open(room, setOf("guest")); connect(old = true); until { host.events.size == 1 }
         assertEquals(LiveRefusal.UPDATE, host.events[0].refusal); assertNull(host.hub.wanted("guest")); assertTrue(host.hub.searching().isEmpty())

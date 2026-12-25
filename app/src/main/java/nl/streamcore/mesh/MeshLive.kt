@@ -2,6 +2,7 @@ package nl.streamcore.mesh
 
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.EOFException
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -31,10 +32,11 @@ internal object LiveProtocol {
     private const val NOT_ALLOWED = 1
     private const val AWAY = 2
 
-    /** Null when the other side does not know this protocol, which is how earlier versions answer. */
+    /** Null when accepted. Earlier versions end the connection properly without an answer. A TLS alert or a
+     * lost connection says nothing about the version: a device that no longer trusts this one also ends here. */
     fun open(input: DataInputStream, output: DataOutputStream, room: String): LiveRefusal? {
         output.writeInt(MAGIC); output.writeByte(VERSION); output.write(bytes(room)); output.flush()
-        val magic = try { input.readInt() } catch (_: IOException) { return LiveRefusal.UPDATE }
+        val magic = try { input.readInt() } catch (_: EOFException) { return LiveRefusal.UPDATE }
         require(magic == MAGIC)
         if (input.readUnsignedByte() != VERSION) return LiveRefusal.UPDATE
         return when (input.readUnsignedByte()) { OK -> null; NOT_ALLOWED -> LiveRefusal.CONSENT; AWAY -> LiveRefusal.AWAY; else -> throw IOException("Unknown answer") }
