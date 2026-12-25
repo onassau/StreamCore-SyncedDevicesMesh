@@ -174,6 +174,8 @@ internal class LiveHub(private val clock: () -> Long = { System.nanoTime() / 1_0
         run(Channel(id, peer, true, end), source, sink, check, live)
     }
     private fun run(channel: Channel, input: DataInputStream, output: DataOutputStream, check: () -> Unit, live: () -> Unit) {
+        // First: a channel that cannot be kept must never count as connected.
+        live()
         // The newest connection wins: the old one may be dead without either side knowing it yet.
         val old = synchronized(lock) { channels.filter { it.peer == channel.peer && it.inbound == channel.inbound } }
         old.forEach { it.close(); remove(it) }
@@ -182,7 +184,6 @@ internal class LiveHub(private val clock: () -> Long = { System.nanoTime() / 1_0
             (wanted && channels.size < MAX_CHANNELS).also { if (it) channels += channel }
         }
         if (!admitted) return
-        live()
         deliver(LiveEvent(LiveEventType.CONNECTED, channel.room, channel.peer, channel.inbound))
         if (channel.inbound && synchronized(lock) { listener == null && rung.add(channel.room) }) runCatching { invited(channel.peer) }
         val writer = thread(name = "mesh-live-send", isDaemon = true) {

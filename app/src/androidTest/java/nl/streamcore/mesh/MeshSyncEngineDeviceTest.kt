@@ -149,10 +149,10 @@ class MeshSyncEngineDeviceTest {
         assertTrue(eb.live.send(room, pa, byteArrayOf(7))); until { a.events.any { it.type == LiveEventType.DATA && it.data!![0] == 7.toByte() } }
         // An ordinary delivery works beside the live room.
         val ref = UUID.randomUUID().toString(); ea.request(ref, emptySet()); until { a.state(ea, ref) == "APPLIED" }
-        eb.release("test"); until { a.events.last().type == LiveEventType.DISCONNECTED }
-        eb.acquire("test"); until(20) { a.events.last().type == LiveEventType.CONNECTED && b.events.last().type == LiveEventType.CONNECTED }
-        b.membership.revoke(pa); eb.revoked(pa); until { a.events.last().type == LiveEventType.DISCONNECTED }
-        Thread.sleep(4000); assertFalse(ea.live.send(room, pb, byteArrayOf(1))); assertEquals(LiveEventType.DISCONNECTED, b.events.last().type)
+        eb.release("test"); until { a.events.lastOrNull()?.type == LiveEventType.DISCONNECTED }
+        eb.acquire("test"); until(20) { a.events.lastOrNull()?.type == LiveEventType.CONNECTED && b.events.lastOrNull()?.type == LiveEventType.CONNECTED }
+        b.membership.revoke(pa); eb.revoked(pa); until { a.events.lastOrNull()?.type == LiveEventType.DISCONNECTED }
+        Thread.sleep(4000); assertFalse(ea.live.send(room, pb, byteArrayOf(1))); assertEquals(LiveEventType.DISCONNECTED, b.events.lastOrNull()?.type)
         assertTrue(a.trail(), a.events.none { it.type == LiveEventType.REFUSED })
     }
     @Test fun liveRoomNeedsConsentOnBothDevices() {

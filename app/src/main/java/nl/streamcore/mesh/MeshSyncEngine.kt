@@ -151,7 +151,7 @@ internal class MeshSyncEngine internal constructor(private val context: Context,
             try { sessions.execute { runCatching(block) } } catch (_: RejectedExecutionException) { rejected() }
         }
 
-        private fun session(allowed: () -> Boolean, identified: (String) -> Unit, lasting: () -> Unit = {}, connect: (ProbeCancellation) -> SSLSocket) {
+        private fun session(allowed: () -> Boolean, identified: (String) -> Unit, settled: () -> Unit = {}, connect: (ProbeCancellation) -> SSLSocket) {
             val cancel = ProbeCancellation(180_000)
             open[cancel] = ""
             var owner: String? = null
@@ -169,7 +169,7 @@ internal class MeshSyncEngine internal constructor(private val context: Context,
                     cancel.requireActive(); check(!stopped && allowed())
                     check(membership.trustedTransportKey(id)?.encoded?.contentEquals(presented.encoded) == true)
                 }
-                fun lasting() { cancel.keep(); socket.tcpNoDelay = true; socket.soTimeout = LiveProtocol.TIMEOUT_MS; lasting() }
+                fun lasting() { cancel.keep(); socket.tcpNoDelay = true; socket.soTimeout = LiveProtocol.TIMEOUT_MS; settled() }
                 val client = socket.useClientMode
                 if (client && liveAllowed() && live.host(id, socket.inputStream, socket.outputStream, ::check, ::lasting, cancel::close)) return
                 val first = if (client) null else java.io.DataInputStream(socket.inputStream).readInt()

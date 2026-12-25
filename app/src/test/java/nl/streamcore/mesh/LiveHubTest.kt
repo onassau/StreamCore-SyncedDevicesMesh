@@ -58,15 +58,15 @@ class LiveHubTest {
     @Test fun aLostConnectionIsReportedAndSoughtAgain() {
         host.attach(); guest.attach(); host.hub.open(room, setOf("guest"))
         connect().also { until { guest.events.size == 1 && host.events.size == 1 } }.close()
-        until { host.types().last() == LiveEventType.DISCONNECTED && guest.types().last() == LiveEventType.DISCONNECTED }
+        until { host.types().lastOrNull() == LiveEventType.DISCONNECTED && guest.types().lastOrNull() == LiveEventType.DISCONNECTED }
         assertEquals(setOf("guest"), host.hub.searching()); assertTrue(host.hub.eager())
-        connect(); until { host.types().last() == LiveEventType.CONNECTED && guest.types().last() == LiveEventType.CONNECTED }
-        host.hub.send(room, "guest", "bye".toByteArray()); host.hub.close(room); until { guest.data() == listOf("bye") }; until { guest.types().last() == LiveEventType.DISCONNECTED }; assertTrue(host.hub.searching().isEmpty())
+        connect(); until { host.types().lastOrNull() == LiveEventType.CONNECTED && guest.types().lastOrNull() == LiveEventType.CONNECTED }
+        host.hub.send(room, "guest", "bye".toByteArray()); host.hub.close(room); until { guest.data() == listOf("bye") }; until { guest.types().lastOrNull() == LiveEventType.DISCONNECTED }; assertTrue(host.hub.searching().isEmpty())
     }
     @Test fun theNewestConnectionReplacesAnOldOne() {
         host.attach(); guest.attach(); host.hub.open(room, setOf("guest")); connect(); until { guest.events.size == 1 }
         // The guest never noticed that the first connection was lost.
-        host.hub.drop("guest"); until { host.types().last() == LiveEventType.DISCONNECTED }; connect()
+        host.hub.drop("guest"); until { host.types().lastOrNull() == LiveEventType.DISCONNECTED }; connect()
         until { host.types().count { it == LiveEventType.CONNECTED } == 2 && guest.types().count { it == LiveEventType.CONNECTED } == 2 }
         assertTrue(host.hub.send(room, "guest", "new".toByteArray())); until { guest.data() == listOf("new") }
     }
@@ -75,6 +75,12 @@ class LiveHubTest {
             val input = java.io.DataInputStream(object : java.io.InputStream() { override fun read(): Int = throw error })
             assertSame(error, runCatching { LiveProtocol.open(input, java.io.DataOutputStream(java.io.ByteArrayOutputStream()), room) }.exceptionOrNull())
         }
+    }
+    @Test fun aChannelThatCannotBeKeptLeavesNothingBehind() {
+        val hub = LiveHub(); val events = mutableListOf<LiveEvent>(); hub.attach { events += it }; hub.open(room, setOf("guest"))
+        val answer = java.io.ByteArrayOutputStream().also { java.io.DataOutputStream(it).apply { writeInt(LiveProtocol.MAGIC); writeByte(LiveProtocol.VERSION); writeByte(0) } }.toByteArray()
+        assertTrue(runCatching { hub.host("guest", answer.inputStream(), java.io.ByteArrayOutputStream(), {}, { throw IllegalStateException() }, {}) }.isFailure)
+        assertTrue(events.isEmpty()); assertEquals(setOf("guest"), hub.searching())
     }
     @Test fun refusalsNameTheReasonAndPause() {
         host.attach(); host.hub.open(room, setOf("guest")); connect(old = true); until { host.events.size == 1 }
@@ -92,7 +98,7 @@ class LiveHubTest {
     }
     @Test fun anUnansweredInvitationEndsWithoutRingingAgain() {
         host.attach(); host.hub.open(room, setOf("guest")); connect(); until { guest.calls.size == 1 }
-        clock.addAndGet(LiveHub.INVITE_MS + 1); guest.hub.searching(); until { host.types().last() == LiveEventType.DISCONNECTED }
+        clock.addAndGet(LiveHub.INVITE_MS + 1); guest.hub.searching(); until { host.types().lastOrNull() == LiveEventType.DISCONNECTED }
         connect(); until { host.events.any { it.refusal == LiveRefusal.AWAY } }; assertEquals(1, guest.calls.size)
         guest.attach(); clock.addAndGet(LiveHub.REFUSED_MS); connect(); until { guest.types() == listOf(LiveEventType.CONNECTED) }
     }
@@ -103,16 +109,16 @@ class LiveHubTest {
     @Test fun lostTrustEndsTheChannel() {
         host.attach(); guest.attach(); host.hub.open(room, setOf("guest")); connect(); until { guest.events.size == 1 && host.events.size == 1 }
         guest.trusted.set(false); host.hub.send(room, "guest", "secret".toByteArray())
-        until { guest.types().last() == LiveEventType.DISCONNECTED && host.types().last() == LiveEventType.DISCONNECTED }; assertTrue(guest.data().isEmpty())
+        until { guest.types().lastOrNull() == LiveEventType.DISCONNECTED && host.types().lastOrNull() == LiveEventType.DISCONNECTED }; assertTrue(guest.data().isEmpty())
     }
     @Test fun aSilentDeviceDoesNotKeepUnboundedData() {
         host.attach(); host.hub.open(room, setOf("guest")); connect(); until { host.events.size == 1 }
         for (i in 0..LiveHub.QUEUE + 5) { host.hub.send(room, "guest", ByteArray(8)); Thread.sleep(2) }
-        until { host.types().last() == LiveEventType.DISCONNECTED }; guest.attach(); assertTrue(guest.data().size <= LiveHub.QUEUE)
+        until { host.types().lastOrNull() == LiveEventType.DISCONNECTED }; guest.attach(); assertTrue(guest.data().size <= LiveHub.QUEUE)
     }
     @Test fun damagedFramesEndTheChannel() {
         host.attach(); guest.attach(); host.hub.open(room, setOf("guest")); val raw = connect(); until { guest.events.size == 1 && host.events.size == 1 }
         java.io.DataOutputStream(raw.getOutputStream()).apply { writeInt(LiveProtocol.MAX_FRAME + 1); flush() }
-        until { guest.types().last() == LiveEventType.DISCONNECTED }
+        until { guest.types().lastOrNull() == LiveEventType.DISCONNECTED }
     }
 }
