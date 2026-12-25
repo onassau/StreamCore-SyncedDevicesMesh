@@ -184,7 +184,7 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     MeshAction(t("Onboarding opnieuw bekijken","Review onboarding")) { go(0) }
                                 }
                                 MeshSection(t("Over & diagnostiek","About & diagnostics"), Icons.Default.Info) {
-                                    Text("Synced Devices Mesh · 0.6.0-alpha", style = MaterialTheme.typography.labelMedium)
+                                    Text("Synced Devices Mesh · 0.7.0-alpha", style = MaterialTheme.typography.labelMedium)
                                     Text(t("Metadata van films synchroniseert via het lokale netwerk.","Movie metadata synchronizes over the local network."))
                                     Text("IPTV, the way it should be. Powerful. No ads. No nonsense.")
                                 }

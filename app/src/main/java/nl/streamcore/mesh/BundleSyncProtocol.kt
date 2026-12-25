@@ -76,13 +76,14 @@ internal object BundleSyncProtocol {
     private val random = SecureRandom()
 
     fun run(inputStream: InputStream, outputStream: OutputStream, client: Boolean, localId: String, peerId: String,
-        host: BundleHost, trust: SessionTrust, refs: List<String>, state: (String, SyncState) -> Unit) {
+        host: BundleHost, trust: SessionTrust, refs: List<String>, first: Int? = null, state: (String, SyncState) -> Unit) {
         val input = DataInputStream(inputStream); val output = DataOutputStream(outputStream.buffered(4096))
         trust.authorize()
         val nonce = ByteArray(32).also(random::nextBytes)
         fun hello() { output.writeInt(MAGIC); output.writeByte(VERSION); output.write(nonce); output.flush() }
         fun peerHello(): ByteArray {
-            require(input.readInt() == MAGIC) { "Unknown protocol" }
+            // A server has already read the first number to choose the protocol.
+            require((first ?: input.readInt()) == MAGIC) { "Unknown protocol" }
             if (input.readUnsignedByte() != VERSION) {
                 if (!client) hello() // lets a newer peer see why this ends
                 throw IncompatiblePeer()
