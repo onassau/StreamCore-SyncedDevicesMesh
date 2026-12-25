@@ -64,7 +64,7 @@ class LiveHubTest {
         host.hub.send(room, "guest", "bye".toByteArray()); host.hub.close(room); until { guest.data() == listOf("bye") }; until { guest.types().lastOrNull() == LiveEventType.DISCONNECTED }; assertTrue(host.hub.searching().isEmpty())
     }
     @Test fun theNewestConnectionReplacesAnOldOne() {
-        host.attach(); guest.attach(); host.hub.open(room, setOf("guest")); connect(); until { guest.events.size == 1 }
+        host.attach(); guest.attach(); host.hub.open(room, setOf("guest")); connect(); until { host.events.size == 1 && guest.events.size == 1 }
         // The guest never noticed that the first connection was lost.
         host.hub.drop("guest"); until { host.types().lastOrNull() == LiveEventType.DISCONNECTED }; connect()
         until { host.types().count { it == LiveEventType.CONNECTED } == 2 && guest.types().count { it == LiveEventType.CONNECTED } == 2 }
