@@ -35,4 +35,4 @@ Without the third consent level operations 115–118 answer CONSENT_REQUIRED. Ca
 
 ## What is proven
 
-Order, limits, replacement, refusal, waiting invitations and lost trust: `LiveHubTest` over real sockets. Discovery, TLS, reconnect, revocation and consent with two complete engines: `MeshSyncEngineDeviceTest`. Both real apps: StreamCore workflow **Core and Mesh end-to-end**. Wi-Fi between physical devices and vendor battery restrictions: **not proven**.
+Order, limits, replacement, refusal, waiting invitations and lost trust: `LiveHubTest` over real sockets. Discovery, TLS, reconnect, revocation and consent with two complete engines: `MeshSyncEngineDeviceTest`. Both real apps: StreamCore workflow **Core and Mesh end-to-end** (two emulators, 25 December 2026). Wi-Fi between physical devices and vendor battery restrictions: **not proven**.
