@@ -1,0 +1,22 @@
+{
+  "name": "Mesh working branches",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "refs/heads/feature/*",
+        "refs/heads/fix/*",
+        "refs/heads/chore/*",
+        "refs/heads/experiment/*"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "type": "non_fast_forward"
+    }
+  ],
+  "bypass_actors": []
+}
