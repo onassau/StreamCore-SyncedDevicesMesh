@@ -25,64 +25,76 @@ import androidx.core.content.ContextCompat
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
+/** One scan pairs both devices: the scanner answers over the local network while this is open. */
 @Composable
-internal fun PairingQrDialog(invitation: String, onClose: () -> Unit) {
-    val bitmap = remember(invitation) {
+internal fun PairingQrDialog(activity: ComponentActivity, membership: DeviceMembership, t: MeshCopy, onPaired: (String) -> Unit, onClose: () -> Unit) {
+    val paired by rememberUpdatedState(onPaired)
+    val link = remember {
         runCatching {
-            val matrix = PairingQr.encode(invitation, System.currentTimeMillis())
+            PairingLink(activity, membership.invitation(System.currentTimeMillis())) { value ->
+                val id = membership.acceptInPerson(value, System.currentTimeMillis())
+                activity.runOnUiThread { paired(id) }
+            }
+        }.getOrNull()
+    }
+    DisposableEffect(link) { onDispose { link?.close() } }
+    val bitmap = remember(link) {
+        runCatching {
+            val matrix = PairingQr.encode(checkNotNull(link).offer, System.currentTimeMillis())
             val colors = IntArray(matrix.width * matrix.height) { i ->
                 if (matrix[i % matrix.width, i / matrix.width]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
             }
             Bitmap.createBitmap(colors, matrix.width, matrix.height, Bitmap.Config.ARGB_8888).asImageBitmap()
         }.getOrNull()
     }
-    AlertDialog(onDismissRequest = onClose, title = { Text("Pairing QR") },
+    AlertDialog(onDismissRequest = onClose, title = { Text(t("Koppelcode","Pairing code")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (bitmap == null) Text("Invitation unavailable. Generate a new one.")
-                else Image(bitmap, "Signed pairing invitation QR code", Modifier.fillMaxWidth().aspectRatio(1f))
-                Text("Valid for ten minutes from creation. Compare the full fingerprint in person.")
+                if (bitmap == null) Text(t("Code maken mislukt. Probeer het opnieuw.","Unable to create a code. Try again."))
+                else Image(bitmap, t("Koppelcode voor het andere apparaat","Pairing code for the other device"), Modifier.fillMaxWidth().aspectRatio(1f))
+                Text(if (link?.offer?.secret != null) t("Scan deze code één keer met het andere apparaat. Tien minuten geldig.","Scan this code once with the other device. Valid for ten minutes.")
+                    else t("Geen wifi gevonden. Scan daarna ook de code van het andere apparaat.","No Wi-Fi found. Afterwards also scan the code of the other device."))
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text("Close") } })
+        confirmButton = { TextButton(onClick = onClose) { Text(t("Sluiten","Close")) } })
 }
 
 /** Local camera only. Frames never leave memory, no recording, no gallery or external scanner. */
 @Composable
-internal fun PairingScanButton(activity: ComponentActivity, onInvitation: (String) -> Unit, onStatus: (String) -> Unit) {
+internal fun PairingScanButton(activity: ComponentActivity, t: MeshCopy, onOffer: (PairingOffer) -> Unit, onStatus: (String) -> Unit) {
     var scanning by remember { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
-        if (allowed) scanning = true else onStatus("Camera permission denied. Paste an invitation instead.")
+        if (allowed) scanning = true else onStatus(t("Geen toestemming voor de camera. Laat het andere apparaat scannen.","No camera permission. Let the other device scan."))
     }
     OutlinedButton(onClick = {
         val camera = activity.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
-        if (!camera) onStatus("No camera available. Paste an invitation instead.")
+        if (!camera) onStatus(t("Geen camera gevonden. Laat het andere apparaat scannen.","No camera found. Let the other device scan."))
         else if (ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
             scanning = true
         else permission.launch(Manifest.permission.CAMERA)
-    }) { Text("Scan pairing QR") }
+    }, modifier = Modifier.fillMaxWidth()) { Text(t("Scan koppelcode","Scan pairing code")) }
 
     if (scanning) {
-        AlertDialog(onDismissRequest = { scanning = false }, title = { Text("Scan pairing QR") },
+        AlertDialog(onDismissRequest = { scanning = false }, title = { Text(t("Scan koppelcode","Scan pairing code")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Scan the other device's invitation. No images are saved.")
+                    Text(t("Richt de camera op de code van het andere apparaat. Er worden geen beelden bewaard.","Point the camera at the code of the other device. No images are saved."))
                     LocalQrPreview(activity, onCode = { value ->
                         scanning = false
-                        onInvitation(value)
+                        onOffer(value)
                     }, onError = {
                         scanning = false
-                        onStatus("Camera unavailable. Paste an invitation instead.")
+                        onStatus(t("Camera niet beschikbaar. Laat het andere apparaat scannen.","Camera unavailable. Let the other device scan."))
                     })
                 }
             },
-            confirmButton = { TextButton(onClick = { scanning = false }) { Text("Cancel") } })
+            confirmButton = { TextButton(onClick = { scanning = false }) { Text(t("Annuleren","Cancel")) } })
     }
 }
 
 @Suppress("DEPRECATION")
 @Composable
-private fun LocalQrPreview(activity: ComponentActivity, onCode: (String) -> Unit, onError: () -> Unit) {
+private fun LocalQrPreview(activity: ComponentActivity, onCode: (PairingOffer) -> Unit, onError: () -> Unit) {
     val view = remember { PreviewView(activity).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }
     val codeCallback by rememberUpdatedState(onCode)
     val errorCallback by rememberUpdatedState(onError)
@@ -106,7 +118,7 @@ private fun LocalQrPreview(activity: ComponentActivity, onCode: (String) -> Unit
             try {
                 if (!closed.get() && !delivered.get()) {
                     val bytes = luma(image)
-                    val value = bytes?.let { PairingQr.scan(it, image.width, image.height, System.currentTimeMillis()) }
+                    val value = bytes?.let { PairingQr.scanOffer(it, image.width, image.height, System.currentTimeMillis()) }
                     if (value != null && delivered.compareAndSet(false, true)) main.execute {
                         if (!closed.get()) codeCallback(value)
                     }

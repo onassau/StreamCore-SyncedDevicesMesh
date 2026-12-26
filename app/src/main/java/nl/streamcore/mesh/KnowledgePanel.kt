@@ -41,8 +41,8 @@ fun KnowledgePanel(membership: DeviceMembership) {
                     }
                     cursor = page.nextCursor
                     "Exported ${page.records.size} signed records. " +
-                        if (page.nextCursor != null) "More pages available." else "End of current snapshot."
-                } catch (_: Exception) { "Export failed." } finally { busy = false }
+                        if (page.nextCursor != null) mt("Er zijn meer pagina's.", "More pages available.") else mt("Einde van deze momentopname.", "End of current snapshot.")
+                } catch (_: Exception) { mt("Exporteren mislukt.", "Export failed.") } finally { busy = false }
             }
         }
     }
@@ -56,33 +56,33 @@ fun KnowledgePanel(membership: DeviceMembership) {
                         store.importPack(bytes, System.currentTimeMillis())
                     }
                     "${result.accepted} imported · ${result.duplicates} already known · ${result.rejected} rejected"
-                } catch (_: Exception) { "Invalid pack or import failed." } finally { busy = false }
+                } catch (_: Exception) { mt("Ongeldig pakket of importeren mislukt.", "Invalid pack or import failed.") } finally { busy = false }
             }
         }
     }
     HorizontalDivider()
-    Text("Knowledge exchange", style = MaterialTheme.typography.titleLarge)
-    Text("Offline preview. Only signed metadata identities; no automatic catalog updates.")
-    OutlinedTextField(namespace, { namespace = it.take(64); candidates = emptyList() }, label = { Text("Metadata namespace") }, modifier = Modifier.fillMaxWidth())
+    Text(mt("Kennis uitwisselen", "Knowledge exchange"), style = MaterialTheme.typography.titleLarge)
+    Text(mt("Offline proefversie. Alleen ondertekende herkenning; de catalogus verandert niet vanzelf.", "Offline preview. Only signed metadata identities; no automatic catalog updates."))
+    OutlinedTextField(namespace, { namespace = it.take(64); candidates = emptyList() }, label = { Text(mt("Metadatabron", "Metadata namespace")) }, modifier = Modifier.fillMaxWidth())
     Row {
-        FilterChip(selected = type == MediaType.MOVIE, onClick = { type = MediaType.MOVIE; candidates = emptyList() }, label = { Text("Movie") })
+        FilterChip(selected = type == MediaType.MOVIE, onClick = { type = MediaType.MOVIE; candidates = emptyList() }, label = { Text(mt("Film", "Movie")) })
         FilterChip(selected = type == MediaType.SERIES, onClick = { type = MediaType.SERIES; candidates = emptyList() }, label = { Text("Series") })
     }
-    OutlinedTextField(title, { title = it.take(256); candidates = emptyList() }, label = { Text("Title") }, modifier = Modifier.fillMaxWidth())
-    OutlinedTextField(year, { year = it.take(4); candidates = emptyList() }, label = { Text("Year") }, modifier = Modifier.fillMaxWidth())
-    OutlinedTextField(locale, { locale = it.take(6); candidates = emptyList() }, label = { Text("Locale") }, modifier = Modifier.fillMaxWidth())
-    OutlinedTextField(externalId, { externalId = it.take(64) }, label = { Text("Metadata ID") }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(title, { title = it.take(256); candidates = emptyList() }, label = { Text(mt("Titel", "Title")) }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(year, { year = it.take(4); candidates = emptyList() }, label = { Text(mt("Jaar", "Year")) }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(locale, { locale = it.take(6); candidates = emptyList() }, label = { Text(mt("Taal", "Locale")) }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(externalId, { externalId = it.take(64) }, label = { Text(mt("Metadata-ID", "Metadata ID")) }, modifier = Modifier.fillMaxWidth())
     Button(enabled = lookup != null && !busy, onClick = {
         val key = lookup ?: return@Button
         busy = true
         scope.launch {
             status = try {
                 candidates = withContext(Dispatchers.IO) { store.candidates(key, System.currentTimeMillis()) }
-                when (candidates.size) { 0 -> "No fresh observations."; 1 -> "One candidate; verify locally."; else -> "Conflicting observations; review required." }
-            } catch (_: Exception) { "Lookup failed." } finally { busy = false }
+                when (candidates.size) { 0 -> mt("Geen recente waarnemingen.", "No fresh observations."); 1 -> mt("Eén kandidaat; controleer zelf.", "One candidate; verify locally."); else -> mt("Tegenstrijdige waarnemingen; controle nodig.", "Conflicting observations; review required.") }
+            } catch (_: Exception) { mt("Zoeken mislukt.", "Lookup failed.") } finally { busy = false }
         }
-    }) { Text("Search local knowledge") }
-    candidates.forEach { Text("Candidate: ${it.externalId}") }
+    }) { Text(mt("Zoeken in lokale kennis", "Search local knowledge")) }
+    candidates.forEach { Text(mt("Kandidaat: ${it.externalId}", "Candidate: ${it.externalId}")) }
     OutlinedButton(enabled = lookup != null && externalId.isNotBlank() && !busy, onClick = {
         val key = lookup ?: return@OutlinedButton
         val id = externalId.trim()
@@ -94,17 +94,17 @@ fun KnowledgePanel(membership: DeviceMembership) {
                     store.ingest(membership.sign(MetadataFact(key, id), Provenance.HUMAN_CONFIRMATION,
                         now, now + 30L * 24 * 60 * 60 * 1000), now)
                 }
-                "Local observation: ${result.name.lowercase()}"
-            } catch (_: Exception) { "Invalid observation or storage failure." } finally { busy = false }
+                mt("Lokale waarneming: ${result.name.lowercase()}", "Local observation: ${result.name.lowercase()}")
+            } catch (_: Exception) { mt("Ongeldige waarneming of opslaan mislukt.", "Invalid observation or storage failure.") } finally { busy = false }
         }
-    }) { Text("Record manually confirmed identity") }
+    }) { Text(mt("Zelf bevestigde herkenning vastleggen", "Record manually confirmed identity")) }
     HorizontalDivider()
-    Text("Manual pack transfer", style = MaterialTheme.typography.titleMedium)
-    Text("Files contain titles and signed observations in readable form, not encrypted. Share only with trusted household members. Choose local storage.")
+    Text(mt("Zelf een pakket overzetten", "Manual pack transfer"), style = MaterialTheme.typography.titleMedium)
+    Text(mt("Bestanden bevatten titels en ondertekende waarnemingen in leesbare vorm, niet versleuteld. Deel ze alleen met vertrouwde huisgenoten en kies lokale opslag.", "Files contain titles and signed observations in readable form, not encrypted. Share only with trusted household members. Choose local storage."))
     OutlinedButton(enabled = !busy, onClick = { save.launch("streamcore-mesh.pack") }) {
-        Text(if (cursor == null) "Export knowledge page" else "Export next knowledge page")
+        Text(if (cursor == null) mt("Kennispagina exporteren", "Export knowledge page") else mt("Volgende kennispagina exporteren", "Export next knowledge page"))
     }
-    if (cursor != null) TextButton(enabled = !busy, onClick = { cursor = null }) { Text("Restart export") }
-    OutlinedButton(enabled = !busy, onClick = { open.launch(arrayOf("application/octet-stream", "application/*")) }) { Text("Import signed knowledge pack") }
+    if (cursor != null) TextButton(enabled = !busy, onClick = { cursor = null }) { Text(mt("Export opnieuw beginnen", "Restart export")) }
+    OutlinedButton(enabled = !busy, onClick = { open.launch(arrayOf("application/octet-stream", "application/*")) }) { Text(mt("Ondertekend kennispakket importeren", "Import signed knowledge pack")) }
     if (status.isNotEmpty()) Text(status)
 }

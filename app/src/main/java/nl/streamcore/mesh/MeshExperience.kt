@@ -4,8 +4,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.os.Build
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -16,7 +14,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -38,6 +35,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // Same palette and layout primitives as the separately maintained Metadata Companion.
 private val darkColors=darkColorScheme(
@@ -52,6 +52,7 @@ private val lightColors=lightColorScheme(
     background=Color(0xFFF6FAF6), surface=Color(0xFFF6FAF6), surfaceVariant=Color(0xFFE9EFEA), surfaceContainer=Color(0xFFFFFFFF),
     onSurface=Color(0xFF17271D), onBackground=Color(0xFF17271D), onSurfaceVariant=Color(0xFF43564A)
 )
+@Composable internal fun MeshTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) = MaterialTheme(colorScheme = if (dark) darkColors else lightColors, content = content)
 internal class MeshCopy(private val nl:Boolean){
     operator fun invoke(n:String,e:String)=if(nl)n else e
 }
@@ -69,7 +70,7 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
     fun openCore() { if (!activity.openCore()) status = t("StreamCore is niet geïnstalleerd.","StreamCore is not installed.") }
     val dark = when (theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
     BackHandler(enabled = step in 1..4) { go(step - 1) }
-    MaterialTheme(colorScheme = if (dark) darkColors else lightColors) {
+    MeshTheme(dark) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -108,7 +109,7 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     Text(t("Geen centraal account, advertenties of tracking. Je start synchronisatie vanuit een film in StreamCore.","No central account, ads or tracking. Start synchronization from a movie in StreamCore.")) }
                             }
                             1 -> {
-                                MeshHeading(t("Vertrouwde apparaten","Trusted devices"),t("Koppel apparaten binnen je huishouden. Vergelijk de volledige vingerafdruk op beide apparaten.","Pair household devices. Compare the complete fingerprint on both devices."))
+                                MeshHeading(t("Vertrouwde apparaten","Trusted devices"),t("Koppel je eigen apparaten. Daarna vertrouwen ze elkaar.","Pair your own devices. They trust each other from then on."))
                                 if (membership != null) MeshPanel { MeshPairing(activity, membership, peers, { peers = it }, discard, t) }
                             }
                             2 -> {
@@ -120,10 +121,10 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     HorizontalDivider()
                                     MeshLine(t("Versleutelde verbinding","Encrypted connection"),t("Ondertekende observaties, geen wachtwoorden of stream-URL’s","Signed observations, no passwords or stream URLs"))
                                 }
-                                MeshPanel { Text(t("Alleen bevestigde filmherkenning wordt gedeeld. Je catalogus, profielen en kijkgeschiedenis blijven op dit apparaat.","Only confirmed movie recognition is shared. Your catalog, profiles and watch history stay on this device.")) }
+                                MeshPanel { Text(t("Herkenning, beschrijving en afbeeldingen van films worden gedeeld. Je catalogus, profielen en kijkgeschiedenis blijven op dit apparaat.","Recognition, descriptions and artwork of movies are shared. Your catalog, profiles and watch history stay on this device.")) }
                             }
                             3 -> {
-                                MeshHeading(t("Verbinding met StreamCore","Connect to StreamCore"),t("StreamCore blijft volledig zelfstandig werken. Bevestig daar één keer de toegang bij Instellingen, Kennissynchronisatie.","StreamCore remains fully standalone. Confirm access there once under Settings, Knowledge sync."))
+                                MeshHeading(t("Verbinding met StreamCore","Connect to StreamCore"),t("StreamCore blijft volledig zelfstandig werken. Bevestig daar één keer de toegang bij Instellingen, Add-ons, Synchronisatie tussen apparaten.","StreamCore remains fully standalone. Confirm access there once under Settings (Instellingen), Add-ons, Synchronisatie tussen apparaten."))
                                 MeshReadiness(peers.size, t)
                                 MeshAction(t("Open StreamCore","Open StreamCore"), onClick = ::openCore)
                             }
@@ -169,6 +170,13 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     }
                                 }
                                 MeshSection(t("Voorkeuren","Preferences")) {
+                                    Text(t("Taal van de app","App language"), fontWeight = FontWeight.SemiBold)
+                                    listOf("nl" to "🇳🇱 Nederlands", "en" to "🇬🇧 English").forEach { (id,label) ->
+                                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.RadioButton) { MeshLanguage.choose(activity, id) }.testTag("language-" + id),
+                                            verticalAlignment = Alignment.CenterVertically) {
+                                            RadioButton(selected = MeshLanguage.nl == (id == "nl"), onClick = null, modifier = Modifier.padding(horizontal = 12.dp)); Text(label)
+                                        }
+                                    }
                                     Text(t("Weergave","Appearance"), fontWeight = FontWeight.SemiBold)
                                     listOf("system" to t("Systeem","System"), "light" to t("Licht","Light"), "dark" to t("Donker","Dark")).forEach { (id,label) ->
                                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.RadioButton) {
@@ -184,8 +192,8 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     MeshAction(t("Onboarding opnieuw bekijken","Review onboarding")) { go(0) }
                                 }
                                 MeshSection(t("Over & diagnostiek","About & diagnostics"), Icons.Default.Info) {
-                                    Text("Synced Devices Mesh · 0.5.0-alpha", style = MaterialTheme.typography.labelMedium)
-                                    Text(t("Bevestigde kennis van filmbundels synchroniseert via het lokale netwerk.","Confirmed movie bundle knowledge synchronizes over the local network."))
+                                    Text("Synced Devices Mesh · 0.8.0", style = MaterialTheme.typography.labelMedium)
+                                    Text(t("Metadata van films synchroniseert via het lokale netwerk.","Movie metadata synchronizes over the local network."))
                                     Text("IPTV, the way it should be. Powerful. No ads. No nonsense.")
                                 }
                             }
@@ -255,63 +263,46 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
     }
 }
 
+private fun problemText(problem: SyncProblem, t: MeshCopy) = when (problem) {
+    SyncProblem.NO_NETWORK -> t("Geen wifi of vast netwerk gevonden op dit apparaat.","No Wi-Fi or wired network found on this device.")
+    SyncProblem.NOT_FOUND -> t("Het andere apparaat is niet gevonden. Zet beide op dezelfde wifi en open daar StreamCore of deze app. Een gastnetwerk houdt apparaten vaak gescheiden.","The other device was not found. Put both on the same Wi-Fi and open StreamCore or this app there. A guest network often keeps devices apart.")
+    SyncProblem.NOT_TRUSTED -> t("Een apparaat antwoordt, maar vertrouwt dit apparaat niet. Koppel beide apparaten opnieuw.","A device answers but does not trust this device. Pair both devices again.")
+    SyncProblem.UPDATE -> t("Het andere apparaat heeft een andere versie van deze app. Werk beide bij.","The other device has a different version of this app. Update both.")
+    SyncProblem.CORE -> t("StreamCore kon op een van beide apparaten niet antwoorden. Open StreamCore daar en controleer de toegang.","StreamCore could not answer on one of the devices. Open StreamCore there and check its access.")
+}
+
 @Composable private fun MeshPairing(activity: MeshActivity, membership: DeviceMembership, peers: List<String>,
     onPeers: (List<String>) -> Unit, discard: (List<String>) -> Boolean, t: MeshCopy) {
-    var code by remember { mutableStateOf("") }
-    var reviewed by remember { mutableStateOf<PairingInvitation?>(null) }
-    var verified by remember { mutableStateOf(false) }
-    var join by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     var revoking by remember { mutableStateOf<String?>(null) }
-    var qrInvitation by remember { mutableStateOf<String?>(null) }
-    Text(t("Dit apparaat","This device"), style = MaterialTheme.typography.titleLarge)
-    SelectionContainer { Text(membership.fingerprint.chunked(8).joinToString(" ")) }
-    Button(onClick = {
-        status = runCatching {
-            val invitation = membership.invitation(System.currentTimeMillis())
-            val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newPlainText(t("Mesh-uitnodiging","Mesh public invitation"), invitation))
-            t("Uitnodiging gekopieerd. 10 minuten geldig.","Invitation copied. Valid for 10 minutes.")
-        }.getOrDefault(t("Uitnodiging maken mislukt.","Unable to create invitation."))
-    }) { Text(t("Kopieer uitnodiging","Copy pairing invitation")) }
-    Button(onClick = {
-        qrInvitation = runCatching { membership.invitation(System.currentTimeMillis()) }.getOrNull()
-        if (qrInvitation == null) status = t("Uitnodiging maken mislukt.","Unable to create invitation.")
-    }) { Text(t("Toon QR-code","Show pairing QR")) }
-    qrInvitation?.let { PairingQrDialog(it) { qrInvitation = null } }
-    HorizontalDivider()
-    Text(t("Koppel een apparaat","Pair a device"), style = MaterialTheme.typography.titleLarge)
-    Text(t("Wissel uitnodigingen in beide richtingen uit. Vergelijk persoonlijk de volledige vingerafdruk.","Exchange invitations in both directions. Compare the full fingerprint with the other device in person."))
-    PairingScanButton(activity, onInvitation = { scanned ->
-        code = scanned
-        reviewed = runCatching { membership.review(scanned, System.currentTimeMillis()) }.getOrNull()
-        verified = false; join = false
-        status = if (reviewed == null) t("Ongeldige, verlopen of ingetrokken uitnodiging.","Invalid, expired or revoked invitation.") else t("Vergelijk de vingerafdrukken voordat je vertrouwt.","Compare fingerprints before trusting.")
-    }, onStatus = { status = it })
-    OutlinedTextField(value = code, onValueChange = {
-        code = it.take(1024); reviewed = null; verified = false; join = false
-    }, label = { Text(t("Plak uitnodiging","Paste pairing invitation")) }, modifier = Modifier.fillMaxWidth())
-    OutlinedButton(onClick = {
-        reviewed = runCatching { membership.review(code.trim(), System.currentTimeMillis()) }.getOrNull()
-        verified = false; join = false
-        status = if (reviewed == null) t("Ongeldige, verlopen of ingetrokken uitnodiging.","Invalid, expired or revoked invitation.") else ""
-    }, enabled = code.isNotBlank()) { Text(t("Controleer uitnodiging","Review invitation")) }
-    reviewed?.let { invitation ->
-        SelectionContainer { Text(invitation.fingerprint.chunked(8).joinToString(" ")) }
-        Text(if (invitation.transportKey == null) t("Oude uitnodiging · alleen lokaal vertrouwen","Legacy invitation · local trust only") else t("Ondertekende transportsleutel aanwezig","Signed transport key included"))
-        Row { Checkbox(checked = verified, onCheckedChange = { verified = it }); Text(t("Volledige vingerafdruk komt overeen","Full fingerprint matches the other device")) }
-        val different = invitation.household != membership.household
-        if (different) {
-            Row { Checkbox(checked = join, onCheckedChange = { join = it }); Text(t("Word onderdeel van dit huishouden (alleen indien nog niet gekoppeld)","Join this household (only if not previously paired)")) }
+    var showing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    fun done(peer: String) { onPeers(membership.peers()); status = t("Gekoppeld met ","Paired with ") + membership.label(peer) + "." }
+    LaunchedEffect(activity.tapped.value) { activity.tapped.value?.let { done(it); activity.tapped.value = null } }
+    var support by remember { mutableStateOf(activity.tapSupport()) }
+    LaunchedEffect(Unit) { while (true) { support = activity.tapSupport(); kotlinx.coroutines.delay(1_000) } }
+    Text(when (support) {
+        TapSupport.READY -> t("Open deze app op beide apparaten en houd ze met de achterkant tegen elkaar.","Open this app on both devices and hold them back to back.")
+        TapSupport.OFF -> t("Zet NFC aan om te koppelen door de apparaten tegen elkaar te houden, of gebruik de koppelcode.","Turn on NFC to pair by holding the devices together, or use the pairing code.")
+        TapSupport.NONE -> t("Dit apparaat heeft geen NFC. Toon hier de code en scan die met het andere apparaat, of andersom.","This device has no NFC. Show the code here and scan it with the other device, or the other way round.")
+    }, modifier = Modifier.testTag("pairing-help"))
+    Button(onClick = { showing = true }, modifier = Modifier.fillMaxWidth()) { Text(t("Toon koppelcode","Show pairing code")) }
+    if (showing) PairingQrDialog(activity, membership, t, { showing = false; activity.afterPairing(); done(it) }) { showing = false }
+    PairingScanButton(activity, t, onOffer = { offer ->
+        status = t("Koppelen…","Pairing…")
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching {
+                val now = System.currentTimeMillis()
+                val both = PairingLink.answer(activity, offer, membership.invitation(now))
+                membership.acceptInPerson(offer.invitation, now) to both
+            }.getOrNull() }
+            if (result == null) status = t("Code ongeldig of verlopen. Toon een nieuwe code.","Code invalid or expired. Show a new code.")
+            else {
+                activity.afterPairing(); done(result.first)
+                if (!result.second) status = t("Bijna klaar: het andere apparaat was niet bereikbaar. Scan nu met dat apparaat de code van dit apparaat.","Almost done: the other device could not be reached. Now scan the code of this device with it.")
+            }
         }
-        Button(enabled = verified && (!different || join), onClick = {
-            status = runCatching {
-                membership.accept(code.trim(), invitation.fingerprint, join, System.currentTimeMillis())
-                onPeers(membership.peers()); code = ""; reviewed = null
-                t("Apparaat lokaal vertrouwd. Wissel ook jouw uitnodiging uit.","Device trusted locally. Exchange your invitation with the other device too.")
-            }.getOrDefault(t("Koppeling niet geaccepteerd.","Pairing not accepted."))
-        }) { Text(t("Vertrouw apparaat","Trust device")) }
-    }
+    }, onStatus = { status = it })
     if (status.isNotEmpty()) Text(status)
     HorizontalDivider()
     Text(t("Vertrouwde apparaten","Trusted devices"), style = MaterialTheme.typography.titleLarge)
@@ -322,9 +313,15 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
         var label by remember(peer) { mutableStateOf(membership.label(peer)) }
         OutlinedTextField(value = label, onValueChange = { label = it.take(40); runCatching { membership.rename(peer, label) } },
             label = { Text(t("Naam op dit apparaat","Name on this device")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        SelectionContainer { Text(peer.chunked(8).joinToString(" "), style = MaterialTheme.typography.bodySmall) }
+        var last by remember(peer) { mutableStateOf(0L) }
+        LaunchedEffect(peer) { while (true) { last = runCatching { MeshSyncEngine.get(activity).lastContact(peer) }.getOrDefault(0L); kotlinx.coroutines.delay(3_000) } }
+        Text(if (last == 0L) t("Nog geen contact gehad","No contact yet") else t("Laatste contact: ","Last contact: ") +
+            java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(last)), style = MaterialTheme.typography.bodySmall)
         TextButton(onClick = { revoking = peer }) { Text(t("Trek vertrouwen in","Revoke device")) }
     }
+    var problem by remember { mutableStateOf<SyncProblem?>(null) }
+    LaunchedEffect(Unit) { while (true) { problem = runCatching { MeshSyncEngine.get(activity).problem }.getOrNull(); kotlinx.coroutines.delay(3_000) } }
+    if (peers.isNotEmpty()) problem?.let { Text(problemText(it, t), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("sync-problem")) }
     revoking?.let { peer ->
         AlertDialog(onDismissRequest = { revoking = null }, title = { Text(t("Vertrouwen intrekken?","Revoke device?")) },
             text = { Text(t("Dit apparaat vertrouwt die identiteit niet meer. Intrekking is lokaal.","This device will no longer trust that identity. Revocation is local.")) },

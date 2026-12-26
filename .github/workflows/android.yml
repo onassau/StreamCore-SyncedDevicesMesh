@@ -67,16 +67,17 @@ jobs:
           "$tools/apksigner" verify "$apk"
           badging=$("$tools/aapt" dump badging "$apk")
           grep -q "^package: name='nl.streamcore.mesh' " <<< "$badging"
-          version=$(printf '%s\n' "$badging" | python3 tools/apk-version.py)
+          build_label=$(printf '%s\n' "$badging" | python3 tools/apk-version.py --build-label)
           mkdir -p dist
-          cp "$apk" "dist/StreamCore-SyncedDevicesMesh-v$version-debug.apk"
+          cp "$apk" "dist/StreamCore-SyncedDevicesMesh-v$build_label-debug.apk"
+          echo "APP_BUILD_LABEL=$build_label" >> "$GITHUB_ENV"
           (cd dist && sha256sum *.apk > SHA256SUMS)
           printf '%s\n' "$GITHUB_SHA" > dist/source-commit.txt
           python3 tools/security_scan.py artifacts dist/ app/build/outputs/apk/release/app-release-unsigned.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.event_name != 'pull_request'
         with:
-          name: StreamCore-SyncedDevicesMesh-debug
+          name: StreamCore-SyncedDevicesMesh-v${{ env.APP_BUILD_LABEL }}-debug-apk
           path: dist/
           if-no-files-found: error
       - name: Scan reports before upload
