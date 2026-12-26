@@ -11,15 +11,15 @@
 
 Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the overlapping part of the same IPTV provider catalog without each device doing the same work. Only a matching configured provider domain and catalogs' locally authorized common items are eligible for future synchronization. Core works independently with no add-ons, some or all. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
 
-[**Try the development version v0.7.0-alpha (build 19)**](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess)
+[**Try the development version v0.8.0-alpha (build 20)**](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess)
 
 ## Versions
 
 | App | Signed release | Development version | Test build |
 | --- | --- | --- | --- |
-| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.6.7 (build 86)](https://github.com/onassau/StreamCore/releases/tag/v0.6.7) | **v0.7.11 (build 111)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.1.7-alpha (build 11)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) | **v0.6.2-alpha (build 19)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | none yet | **v0.7.0-alpha (build 19)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.6.7 (build 86)](https://github.com/onassau/StreamCore/releases/tag/v0.6.7) | **v0.8.0 (build 112)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.1.7-alpha (build 11)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) | **v0.7.0-alpha (build 20)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | none yet | **v0.8.0-alpha (build 20)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 
 A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. Every test build has its own temporary signature, so Android will not install it over the release or over another test build. Removing the installed app also deletes its local data.
 
@@ -34,7 +34,7 @@ A test build is a debug build, not a release. Open the newest successful run and
 
 Real app screens with fictional devices, in English. The app also has Dutch and a light theme.
 
-## What it does — v0.7.0-alpha development
+## What it does — v0.8.0-alpha development
 
 **Press synchronize on a movie and your devices have its metadata.** Choose "Synchroniseren met apparaten" in StreamCore. Your paired devices receive the recognition, description and artwork and show them on the same movie in their own catalog. Nothing has to be confirmed first.
 
@@ -83,6 +83,7 @@ In the code with green automated checks. Testing between physical devices is sti
 | 0.4.3-alpha | Actual single-item scoped evidence exchange, live Core revalidation |
 | 0.5.0-alpha | Movie bundle synchronization from StreamCore, delivery queue and recovery |
 | 0.6.0-alpha | Pairing by touch or one scan, descriptions and artwork, more ways to find a device, visible reason when it fails |
+| 0.8.0-alpha | Pair with StreamCore during its first start in one step; the whole app in Dutch or English, following StreamCore |
 | 0.7.0-alpha | Live rooms: a lasting encrypted connection, used by StreamCore to swipe together |
 
 [Bundle sync](docs/bundle-sync.md) · [Live rooms](docs/live-rooms.md) · [Task reservation](docs/task-reservation.md) · [Onboarding and design](docs/experience.md) · [Cross-platform architecture](docs/platform-architecture.md) · [Incremental reconciliation](docs/delta-reconciliation.md) · [Durable delta exchange](docs/lab-delta-exchange.md) · [Scope negotiation](docs/scope-negotiation.md) · [Local discovery](docs/lan-discovery.md) · [Encrypted LAN](docs/lan-transport.md) · [QR pairing](docs/qr-pairing.md) · [Delta journal](docs/delta-journal.md) · [Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Branching](docs/branches.md) · [Maintainer guide](AGENTS.md)
