@@ -6,12 +6,12 @@
 
 [![Android CI (develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml)
 [![Core and Mesh end-to-end (develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/core-e2e.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/core-e2e.yml)
-[![Signed release](docs/badges/release.svg)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.0)
+[![Signed release](docs/badges/release.svg)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1)
 [![Development version](docs/badges/development.svg)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop)
 
 An optional add-on for [StreamCore](https://github.com/onassau/StreamCore), the IPTV Media Library for Android. It connects your own phones and tablets directly: find a film once and use it everywhere, and choose together with everyone on their own screen.
 
-[**Download the signed release v0.8.0**](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.0) · [Release notes](docs/releases/v0.8.0.md) · [Architecture](docs/architecture.md)
+[**Download the signed release v0.8.1**](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) · [Release notes](docs/releases/v0.8.1.md) · [Architecture](docs/architecture.md)
 
 Android 10 or later. Free and open source. No ads, no tracking, no account. In Dutch and English.
 
@@ -84,7 +84,7 @@ Mesh has no catalog of its own. It keeps the keys, the queue and the connection;
 
 ![Install on every device, pair by touch or code, press synchronize on a film.](docs/diagrams/tour/start.svg)
 
-1. Install [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.8.0) and [Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.0) on every device, connected to the same Wi-Fi.
+1. Install [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.8.1) and [Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) on every device, connected to the same Wi-Fi.
 2. Open Mesh on both devices and pair them.
 3. In StreamCore open Settings → Add-ons → Synchronization between devices, choose this add-on and allow access. The first start of StreamCore can do this for you in one step.
 4. Open a film and choose **Synchronize with devices**, or start swiping together under Discover.
@@ -94,18 +94,18 @@ Mesh has no catalog of its own. It keeps the keys, the queue and the connection;
 <!-- versions -->
 | App | Signed release | Development version | Test build |
 | --- | --- | --- | --- |
-| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.8.0 (build 112)](https://github.com/onassau/StreamCore/releases/tag/v0.8.0) | **v0.8.1 (build 113)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.0 (build 21)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.0) | **v0.8.1 (build 22)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.0 (build 21)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.0) | **v0.8.1 (build 22)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.8.1 (build 113)](https://github.com/onassau/StreamCore/releases/tag/v0.8.1) | **v0.8.1 (build 113)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) | **v0.8.1 (build 22)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) | **v0.8.1 (build 22)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 <!-- /versions -->
 
 ![Tested, then signed after approval by the owner, then an update for your installed app.](docs/diagrams/tour/versions.svg)
 
 A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. Every test build has its own temporary signature, so Android will not install it over the release or over another test build. Removing the installed app also deletes its local data.
 
-**Latest signed release: v0.8.0 (build 21), 26 December 2026.** The first one. Signing, certificate check, a fresh installation on an emulator and security scans succeeded. Synchronizing and swiping are tested with two emulators; [Wi-Fi and touch pairing between physical devices still have to be confirmed](docs/bundle-sync.md#what-is-proven). [Release notes](docs/releases/v0.8.0.md) · [All releases](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases)
+**Latest signed release: v0.8.1 (build 22), 26 December 2026.** Signing, certificate check, emulator upgrade from v0.8.0 and security scans succeeded. Synchronizing and swiping are tested with two emulators; [Wi-Fi and touch pairing between physical devices still have to be confirmed](docs/bundle-sync.md#what-is-proven). [Release notes](docs/releases/v0.8.1.md) · [All releases](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases)
 
-Made for StreamCore v0.8.0 on every device.
+Made for StreamCore v0.8.1 on every device; v0.8.0 works too.
 
 > The panels show the real apps on a test system, with fictional films and devices; the drawn pictures are illustrations.
 
@@ -120,6 +120,7 @@ First tests between physical devices, then series and sharing without the button
 
 | Version | Result |
 | --- | --- |
+| 0.8.1 | Download of about 3 MB instead of 22 |
 | 0.8.0 | First signed release; pairing with StreamCore in one step; Dutch and English |
 | 0.7.0-alpha | Live rooms: a lasting encrypted connection, used to swipe together |
 | 0.6.0-alpha | Pairing by touch or one scan, descriptions and artwork, visible reason when it fails |
