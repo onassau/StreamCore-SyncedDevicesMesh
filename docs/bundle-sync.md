@@ -1,5 +1,7 @@
 # Bundle synchronization
 
+![The request waits, is sent when the device is back, and is done after its confirmation](diagrams/tour/away.svg)
+
 ![Bundle delivery](diagrams/bundle-sync.svg)
 
 StreamCore asks for the synchronization of one bundle with an opaque reference. Mesh delivers it to paired devices and reports the state per device. The local contract, export rules and receive policy are described in the [StreamCore documentation](https://github.com/onassau/StreamCore/blob/develop/docs/bundle-knowledge-sync.md).

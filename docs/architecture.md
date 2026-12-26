@@ -1,6 +1,6 @@
 # Synced Devices Mesh — architecture and phased implementation
 
-> v0.7.0-alpha delivers real movie metadata between StreamCore apps and carries live rooms. See [bundle synchronization](bundle-sync.md) for the session, queue and states, and [live rooms](live-rooms.md) for the lasting channel. The sections below record the earlier design steps.
+> v0.8.0 delivers real movie metadata between StreamCore apps and carries live rooms. See [bundle synchronization](bundle-sync.md) for the session, queue and states, and [live rooms](live-rooms.md) for the lasting channel. The sections below record the earlier design steps.
 
 Owner decision: renamed from Synced Device Knowledge on 23 December 2026. The add-on covers knowledge, task orchestration, caching and synchronization across explicitly paired household devices. This is local-first, not a media server or IPTV provider.
 

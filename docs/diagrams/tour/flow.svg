@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="350" viewBox="0 0 720 350" role="img" aria-labelledby="title description">
+<title id="title">Who decides what</title>
+<desc id="description">On both devices StreamCore talks to Mesh. The two Mesh apps talk over your own Wi-Fi. StreamCore decides what is applied.</desc>
+<rect width="720" height="350" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="155" y="44" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">Your phone</text>
+<text x="565" y="44" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">Your tablet</text>
+<rect x="18" y="62" width="274" height="230" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="36" y="78" width="238" height="84" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<text x="155" y="110" font-size="22" fill="#f2faf6" font-weight="700" text-anchor="middle">StreamCore</text>
+<text x="155" y="140" font-size="18" fill="#c0d3ca" text-anchor="middle">catalog and decisions</text>
+<rect x="36" y="196" width="238" height="80" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<text x="155" y="228" font-size="22" fill="#f2faf6" font-weight="700" text-anchor="middle">Mesh</text>
+<text x="155" y="258" font-size="18" fill="#c0d3ca" text-anchor="middle">keys, queue, delivery</text>
+<path d="M155 168v22m-7 -7l7 7l7 -7m-14 -8l7 -7l7 7" fill="none" stroke="#a1e8c1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="428" y="62" width="274" height="230" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="446" y="78" width="238" height="84" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<text x="565" y="110" font-size="22" fill="#f2faf6" font-weight="700" text-anchor="middle">StreamCore</text>
+<text x="565" y="140" font-size="18" fill="#c0d3ca" text-anchor="middle">catalog and decisions</text>
+<rect x="446" y="196" width="238" height="80" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<text x="565" y="228" font-size="22" fill="#f2faf6" font-weight="700" text-anchor="middle">Mesh</text>
+<text x="565" y="258" font-size="18" fill="#c0d3ca" text-anchor="middle">keys, queue, delivery</text>
+<path d="M565 168v22m-7 -7l7 7l7 -7m-14 -8l7 -7l7 7" fill="none" stroke="#a1e8c1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300 236h120" fill="none" stroke="#ffde99" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M311 225l-11 11l11 11M409 225l11 11l-11 11" fill="none" stroke="#ffde99" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="360" y="210" font-size="20" fill="#ffde99" font-weight="700" text-anchor="middle">Wi-Fi</text>
+<text x="360" y="328" font-size="20" fill="#c0d3ca" text-anchor="middle">No server in between. A choice you made yourself always wins.</text>
+</g>
+</svg>

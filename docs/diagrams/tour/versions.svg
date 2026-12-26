@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="306" viewBox="0 0 720 306" role="img" aria-labelledby="title description">
+<title id="title">How a version reaches you</title>
+<desc id="description">Every change is tested, then signed after the owner approves, and then offered as a download that updates the installed app.</desc>
+<rect width="720" height="306" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<rect x="18" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="119.333" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">1. Tested</text>
+<rect x="59.3333" y="100" width="120" height="92" rx="10" fill="#0c1917" stroke="#36584f" stroke-width="1"/>
+<text x="77.3333" y="130" font-size="18" fill="#a1e8c1" text-anchor="start">✓ tests</text>
+<text x="77.3333" y="155" font-size="18" fill="#a1e8c1" text-anchor="start">✓ scan</text>
+<text x="77.3333" y="180" font-size="18" fill="#a1e8c1" text-anchor="start">✓ e2e</text>
+<text x="119.333" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">Test build</text>
+<text x="119.333" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">from develop</text>
+<path d="M231.667 166l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="258.667" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="360" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">2. Signed</text>
+<circle cx="336" cy="144" r="24" fill="none" stroke="#ffde99" stroke-width="8"/>
+<path d="M360 144h52m-14 0v18m-16 -18v13" fill="none" stroke="#ffde99" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="360" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">After approval</text>
+<text x="360" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">by the owner</text>
+<path d="M472.333 166l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="499.333" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="600.667" y="46" font-size="24" fill="#a1e8c1" font-weight="700" text-anchor="middle">3. Yours</text>
+<rect x="562.667" y="82" width="76" height="120" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="588.667" y="89" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<path d="M600.667 118v44m-16 -16l16 16l16 -16" fill="none" stroke="#a1e8c1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="600.667" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">Updates your</text>
+<text x="600.667" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">installed app</text>
+</g>
+</svg>

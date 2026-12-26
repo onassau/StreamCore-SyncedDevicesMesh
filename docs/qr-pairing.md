@@ -1,5 +1,7 @@
 # Pairing devices
 
+![Touch or scan, keep each other's key, connected and encrypted](diagrams/tour/pair.svg)
+
 Owner decision, 24 December 2026: being physically together is the approval. Since v0.6.0-alpha nobody compares fingerprints or copies text.
 
 ![Pairing by touch or one scan](diagrams/qr-pairing.svg)

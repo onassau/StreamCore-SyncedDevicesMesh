@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   # The signing workflows require a successful push run on the exact release commit.
   push:
-    branches: ['release/**']
+    branches: ['release/**', develop]
   pull_request:
     paths: ['app/**', '.github/workflows/core-e2e.yml']
 permissions:

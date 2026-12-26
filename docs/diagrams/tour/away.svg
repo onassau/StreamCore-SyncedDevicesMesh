@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="306" viewBox="0 0 720 306" role="img" aria-labelledby="title description">
+<title id="title">A device that is away gets it later</title>
+<desc id="description">The request waits on your device, is sent when the other device returns, and is done when that device confirms.</desc>
+<rect width="720" height="306" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<rect x="18" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="119.333" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">1. Away</text>
+<rect x="41.3333" y="90" width="56" height="104" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="57.3333" y="97" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<rect x="141.333" y="90" width="56" height="104" rx="16" fill="#0a1311" stroke="#36584f" stroke-width="3"/>
+<rect x="157.333" y="97" width="24" height="4" rx="2" fill="#36584f" stroke="none" stroke-width="0"/>
+<text x="169.333" y="150" font-size="20" fill="#c0d3ca" font-weight="700" text-anchor="middle">z z</text>
+<text x="69.3333" y="150" font-size="26" fill="#ffde99" font-weight="700" text-anchor="middle">1</text>
+<text x="119.333" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">the request waits</text>
+<text x="119.333" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">on your device</text>
+<path d="M231.667 166l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="258.667" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="360" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">2. Back</text>
+<rect x="282" y="90" width="56" height="104" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="298" y="97" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<rect x="382" y="90" width="56" height="104" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="398" y="97" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<path d="M342 142h34m-16 -16l16 16l-16 16" fill="none" stroke="#a1e8c1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="310" y="150" font-size="26" fill="#ffde99" font-weight="700" text-anchor="middle">1</text>
+<text x="360" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">sent as soon as</text>
+<text x="360" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">both are active</text>
+<path d="M472.333 166l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="499.333" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="600.667" y="46" font-size="24" fill="#a1e8c1" font-weight="700" text-anchor="middle">3. Confirmed</text>
+<rect x="522.667" y="90" width="56" height="104" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="538.667" y="97" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<rect x="622.667" y="90" width="56" height="104" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="638.667" y="97" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<path d="M540.267 142l7.8 7.8l14.3 -16.9" fill="none" stroke="#a1e8c1" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640.267 142l7.8 7.8l14.3 -16.9" fill="none" stroke="#a1e8c1" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="600.667" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">done only when</text>
+<text x="600.667" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">it was applied</text>
+</g>
+</svg>
