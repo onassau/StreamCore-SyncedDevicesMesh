@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Keeps the version numbers, badges and pictures of the documentation right.
+
+python3 tools/docs-check.py           fails when a README, a badge or a link is out of date (CI runs this)
+python3 tools/docs-check.py --write   writes the badges and the version tables from docs/versions.json
+
+docs/versions.json is the only place to change: the last signed release and the development version of the three apps.
+The development version of this app must be the one in app/build.gradle.kts. The file and this script are the same in
+the three repositories.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+GITHUB = "https://github.com/onassau"
+WORDS = {
+    "en": ("App", "Signed release", "Development version", "Test build", "latest from develop", "Release", "Development"),
+    "nl": ("App", "Ondertekende release", "Ontwikkelversie", "Testbuild", "nieuwste van develop", "Release", "Development"),
+}
+TABLE = re.compile(r"<!-- versions -->\n.*?<!-- /versions -->", re.S)
+problems = []
+
+
+def readmes():
+    return [(ROOT / "README.md", "en")] + [(p, "nl") for p in [ROOT / "docs/nl/README.md"] if p.exists()]
+
+
+def badge(label, version, build, color):
+    value = f"v{version} · build {build}"
+    a, b = round(len(label) * 6.7 + 12), round(len(value) * 6.4 + 12)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{a + b}" height="20" role="img" aria-label="{label}: {value}"><title>{label}: {value}</title>'
+            f'<clipPath id="r"><rect width="{a + b}" height="20" rx="3"/></clipPath><g clip-path="url(#r)"><rect width="{a}" height="20" fill="#41464b"/><rect x="{a}" width="{b}" height="20" fill="{color}"/></g>'
+            f'<g fill="#fff" font-family="Verdana,Arial,sans-serif" font-size="11" text-anchor="middle"><text x="{a / 2:g}" y="14">{label}</text><text x="{a + b / 2:g}" y="14">{value}</text></g></svg>\n')
+
+
+def table(apps, language):
+    w = WORDS[language]
+    rows = [f"| {w[0]} | {w[1]} | {w[2]} | {w[3]} |", "| --- | --- | --- | --- |"]
+    for a in apps:
+        url, (rv, rb), (dv, db) = f"{GITHUB}/{a['repository']}", a["release"], a["development"]
+        rows.append(f"| [{a['name']}]({url}/tree/develop) | [v{rv} (build {rb})]({url}/releases/tag/v{rv}) | **v{dv} (build {db})** | [{w[4]}]({url}/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |")
+    return "<!-- versions -->\n" + "\n".join(rows) + "\n<!-- /versions -->"
+
+
+def anchors(path):
+    found = set()
+    for line in re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S).splitlines():
+        m = re.match(r"#{1,6}\s+(.*)", line)
+        if m:
+            words = re.sub(r"\[([^]]*)\]\([^)]*\)", r"\1", m[1]).strip().lower()
+            found.add(re.sub(r"[^\w\- ]", "", words).replace(" ", "-"))
+        found.update(re.findall(r'<a (?:id|name)="([^"]+)"', line))
+    return found
+
+
+def links(path):
+    text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
+    for target in re.findall(r'\]\(([^)\s]+)\)', text) + re.findall(r'(?:src|href)="([^"]+)"', text):
+        if re.match(r"[a-z]+:", target):
+            continue
+        name, _, anchor = target.partition("#")
+        file = (path.parent / name).resolve() if name else path
+        if not file.exists():
+            problems.append(f"{path.relative_to(ROOT)}: {target} does not exist")
+        elif anchor and file.suffix == ".md" and anchor not in anchors(file):
+            problems.append(f"{path.relative_to(ROOT)}: {target} has no such heading")
+
+
+def pictures(path):
+    """Every section with a panel also explains itself with a drawing."""
+    for part in re.split(r"(?=<img src=\"[^\"]*showcase/)", path.read_text(encoding="utf-8"))[1:]:
+        section = part.split("\n## ")[0]
+        name = re.search(r'src="([^"]+)"', part)[1]
+        if "hero" not in name and "diagrams/tour/" not in section:
+            problems.append(f"{path.relative_to(ROOT)}: the section with {name} has no drawing from docs/diagrams/tour")
+
+
+def main():
+    write = "--write" in sys.argv
+    apps = json.loads((ROOT / "docs/versions.json").read_text(encoding="utf-8"))["apps"]
+    gradle = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
+    package = re.search(r'applicationId\s*=\s*"([^"]+)"', gradle)[1]
+    own = next(a for a in apps if a["package"] == package)
+    built = [re.search(r'versionName\s*=\s*"([^"]+)"', gradle)[1], int(re.search(r"versionCode\s*=\s*(\d+)", gradle)[1])]
+    if own["development"] != built:
+        problems.append(f"docs/versions.json says {own['development']}, app/build.gradle.kts says {built}")
+    wanted = {ROOT / "docs/badges/release.svg": badge("Release", *own["release"], "#28699c"), ROOT / "docs/badges/development.svg": badge("Development", *own["development"], "#8a5a00")}
+    for path, language in readmes():
+        text = path.read_text(encoding="utf-8")
+        if not TABLE.search(text):
+            problems.append(f"{path.relative_to(ROOT)}: no version table")
+            continue
+        wanted[path] = TABLE.sub(lambda _: table(apps, language), text)
+        for kind in ("release", "development"):
+            if f"badges/{kind}.svg" not in text:
+                problems.append(f"{path.relative_to(ROOT)}: no {kind} badge")
+        if f"{GITHUB}/{own['repository']}/releases/tag/v{own['release'][0]}" not in TABLE.sub("", text):
+            problems.append(f"{path.relative_to(ROOT)}: no link to the signed release v{own['release'][0]}")
+    for path, text in wanted.items():
+        if write:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        elif not path.exists() or path.read_text(encoding="utf-8") != text:
+            problems.append(f"{path.relative_to(ROOT)} is out of date; run python3 tools/docs-check.py --write")
+    for path, _ in readmes():
+        pictures(path)
+    for path in [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]:
+        links(path)
+    print("\n".join(problems) or f"Documentation is right for {own['name']} v{built[0]} (build {built[1]})")
+    return bool(problems)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

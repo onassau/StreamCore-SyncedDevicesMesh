@@ -1,0 +1,10 @@
+pluginManager.withPlugin('com.android.application') {
+    android.testOptions.unitTests.includeAndroidResources = true
+    android.sourceSets.test.java.srcDirs = [System.getProperty('render.own')]
+    afterEvaluate {
+        dependencies.add('renderSandbox', 'org.robolectric:android-all-instrumented:15-robolectric-12650502-i7')
+        for (d in ['org.robolectric:robolectric:4.14.1', 'androidx.test:core:1.6.1', 'androidx.test.ext:junit:1.2.1', 'androidx.compose.ui:ui-test-junit4'])
+            dependencies.add('testImplementation', d)
+        dependencies.add('testImplementation', dependencies.platform('androidx.compose:compose-bom:2024.12.01'))
+    }
+}
