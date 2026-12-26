@@ -3,7 +3,7 @@
 <desc id="description">Now: movies, swiping, pairing. Next: series and sharing without a button. Later: dividing lookups and reaching devices away from home.</desc>
 <rect width="720" height="270" rx="22" fill="#0c1917"/>
 <g font-family="Arial, Liberation Sans, sans-serif">
-<text x="126" y="46" font-size="25" fill="#a1e8c1" font-weight="700" text-anchor="middle">Now · v0.8.0</text>
+<text x="126" y="46" font-size="25" fill="#a1e8c1" font-weight="700" text-anchor="middle">Now · v0.8.1</text>
 <rect x="18" y="66" width="216" height="184" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
 <text x="126" y="104" font-size="19" fill="#f2faf6" text-anchor="middle">Share a movie</text>
 <text x="126" y="136" font-size="19" fill="#f2faf6" text-anchor="middle">Swipe together</text>
