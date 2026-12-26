@@ -41,4 +41,18 @@ class MeshE2eFixture {
         step("revoke")
         val m = membership(); m.peers().forEach { m.revoke(it) }; assertTrue(m.peers().isEmpty())
     }
+    /** An app with the package name of StreamCore but another certificate has replaced the accepted one. */
+    @Test fun strangerCore() {
+        step("strangerCore")
+        val grant = MeshHostGrant(context); val name = "nl.streamcore.uat"
+        val prefs = context.getSharedPreferences("mesh_host_grant_v1", Context.MODE_PRIVATE)
+        val seen = requireNotNull(grant.inspect(name))
+        assertEquals(name, prefs.getString("package", null))
+        assertNotEquals(requireNotNull(prefs.getString("fingerprint", null)), seen.fingerprint)
+        assertNull(grant.current())
+        assertFalse(grant.authorized(seen.uid) || grant.bundleAllowed() || grant.liveAllowed())
+        CoreHostClient(context, grant).use { client ->
+            assertThrows(HostUnavailable::class.java) { client.providers(ByteArray(32), setOf("a".repeat(64))) }
+        }
+    }
 }
