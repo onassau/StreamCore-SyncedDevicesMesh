@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   e2e:
-    uses: onassau/streamcore/.github/workflows/knowledge-mesh-e2e.yml@2ff2eff4aaabd224c620248c5dffa73b757f0b7c
+    uses: onassau/streamcore/.github/workflows/knowledge-mesh-e2e.yml@437dc448115cde03ea6d38c2406fb4135ad8acc6
     with:
-      core_ref: 2ff2eff4aaabd224c620248c5dffa73b757f0b7c
+      core_ref: 437dc448115cde03ea6d38c2406fb4135ad8acc6
       mesh_ref: ${{ github.event.pull_request.head.sha || github.sha }}
