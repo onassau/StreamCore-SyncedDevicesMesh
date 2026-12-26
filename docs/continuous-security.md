@@ -10,7 +10,7 @@ actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
 actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
 gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
-onassau/streamcore/.github/workflows/knowledge-mesh-e2e.yml@f369b92d363a70b4f53ecc518260d5cd1bd79105
+onassau/streamcore/.github/workflows/knowledge-mesh-e2e.yml@2ff2eff4aaabd224c620248c5dffa73b757f0b7c
 reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
 ```
 <!-- actions-allowlist:end -->
