@@ -89,3 +89,25 @@ class MeshBootReceiver : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) MeshPresenceService.apply(context)
     }
 }
+
+/** Someone in the household waits in StreamCore while it is not open here. Tapping only opens the
+ * StreamCore that the owner authorized; what it is about is known to StreamCore alone. */
+internal object LiveInvitation {
+    private const val CHANNEL = "mesh_live"
+    private const val ID = 4101
+    fun show(context: Context, grant: MeshHostGrant, label: String) {
+        val host = grant.current() ?: return
+        val nl = Locale.getDefault().language == "nl"
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, if (nl) "Uitnodigingen" else "Invitations", NotificationManager.IMPORTANCE_HIGH))
+        val open = context.packageManager.getLaunchIntentForPackage(host.packageName) ?: return
+        val pending = PendingIntent.getActivity(context, 1, open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
+        runCatching {
+            manager.notify(ID, Notification.Builder(context, CHANNEL).setSmallIcon(android.R.drawable.stat_notify_chat)
+                .setContentTitle(if (nl) "$label nodigt je uit" else "$label invites you")
+                .setContentText(if (nl) "Open StreamCore om mee te doen." else "Open StreamCore to join.")
+                .setContentIntent(pending).setAutoCancel(true).setTimeoutAfter(LiveHub.INVITE_MS).build())
+        }
+    }
+    fun clear(context: Context) = context.getSystemService(NotificationManager::class.java).cancel(ID)
+}

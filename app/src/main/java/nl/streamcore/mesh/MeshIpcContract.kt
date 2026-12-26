@@ -14,7 +14,14 @@ object MeshIpcContract {
     const val SYNC_STATUS = 112
     const val DEVICES = 113
     const val PRESENCE = 114
-    val BUNDLE_OPERATIONS = CAPABILITIES..PRESENCE
+    // Live rooms v1: opaque frames between StreamCore on two devices.
+    const val LIVE_ATTACH = 115
+    const val LIVE_OPEN = 116
+    const val LIVE_SEND = 117
+    const val LIVE_CLOSE = 118
+    /** Sent to the messenger of LIVE_ATTACH, without a request. */
+    const val LIVE_EVENT = 130
+    val BUNDLE_OPERATIONS = CAPABILITIES..LIVE_CLOSE
     const val MAX_REPLY_RECORDS = 16
     const val MAX_RESPONSE_BYTES = 48 * 1024
     const val MAX_LEASE_MS = 60_000L

@@ -23,7 +23,7 @@ internal class MeshHostGrant(private val context: Context) {
         Host(packageName, fingerprint, uid)
     }.getOrNull()
     fun grant(host: Host): Boolean = inspect(host.packageName) == host &&
-        prefs.edit().putString("package", host.packageName).putString("fingerprint", host.fingerprint).putInt("consent", CONSENT).commit()
+        prefs.edit().putString("package", host.packageName).putString("fingerprint", host.fingerprint).putInt("consent", LIVE_CONSENT).commit()
     fun current(): Host? {
         val name = prefs.getString("package", null) ?: return null
         return inspect(name)?.takeIf { it.fingerprint == prefs.getString("fingerprint", null) }
@@ -31,6 +31,8 @@ internal class MeshHostGrant(private val context: Context) {
     fun authorized(uid: Int): Boolean = uid >= 0 && current()?.uid == uid
     /** Grants from versions that promised synthetic data only need one new explicit confirmation. */
     fun bundleAllowed(): Boolean = prefs.getInt("consent", 0) >= CONSENT && current() != null
+    /** Taking part in something live is a separate, later promise and needs its own confirmation. */
+    fun liveAllowed(): Boolean = prefs.getInt("consent", 0) >= LIVE_CONSENT && current() != null
     fun revoke(): Boolean = prefs.edit().clear().commit()
-    private companion object { const val CONSENT = 2 }
+    private companion object { const val CONSENT = 2; const val LIVE_CONSENT = 3 }
 }

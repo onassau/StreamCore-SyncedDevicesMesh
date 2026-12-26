@@ -78,7 +78,7 @@ class MeshHostService : Service() {
 
     private var held = false
     @Synchronized private fun hold(engine: MeshSyncEngine) { if (!held) { held = true; engine.acquire(OWNER) } }
-    @Synchronized private fun leave() { if (held) { held = false; MeshSyncEngine.get(this).release(OWNER) } }
+    @Synchronized private fun leave() { attached?.live?.detach(); attached = null; if (held) { held = false; MeshSyncEngine.get(this).release(OWNER) } }
 
     private fun bundle(uid: Int, msg: Message, reply: Messenger) {
         val op = msg.what; val data = runCatching { Bundle(msg.data).apply { keySet() } }.getOrNull() ?: return
@@ -88,17 +88,32 @@ class MeshHostService : Service() {
         fun ref() = requireNotNull(data.getString("ref")).also { require(MeshIpcContract.canonicalUuid(it)) }
         val status = runCatching {
             if (data.getInt("version") != MeshIpcContract.VERSION) return@runCatching "INCOMPATIBLE"
-            if (op == MeshIpcContract.CAPABILITIES) { fields(); body.putString("capabilities", "bundle-sync"); return@runCatching "OK" }
-            if (!grant.bundleAllowed()) return@runCatching "CONSENT_REQUIRED"
+            if (op == MeshIpcContract.CAPABILITIES) { fields(); body.putString("capabilities", "bundle-sync,live"); return@runCatching "OK" }
+            if (!(if (op >= MeshIpcContract.LIVE_ATTACH) grant.liveAllowed() else grant.bundleAllowed())) return@runCatching "CONSENT_REQUIRED"
             val engine = MeshSyncEngine.get(this)
+            fun room() = requireNotNull(data.getString("room")).also { require(MeshIpcContract.canonicalUuid(it)) }
+            fun peers(names: List<String>) = names.also { require(it.size <= LiveHub.MAX_CHANNELS && it.all(alias::matches)) }.mapNotNull(engine::peer)
             when (op) {
                 MeshIpcContract.PRESENCE -> { fields(); hold(engine); "OK" }
                 MeshIpcContract.DEVICES -> { fields(); body.putStringArrayList("devices", ArrayList(engine.devices())); "OK" }
                 MeshIpcContract.SYNC_STATUS -> { fields("ref"); body.putStringArrayList("devices", ArrayList(engine.status(ref()))); "OK" }
+                MeshIpcContract.LIVE_ATTACH -> { fields(); hold(engine); attached = engine; LiveInvitation.clear(this); engine.live.attach { event(uid, reply, engine, it) }; "OK" }
+                MeshIpcContract.LIVE_OPEN -> {
+                    fields("room", "targets")
+                    val targets = peers(requireNotNull(data.getStringArrayList("targets"))).toSet()
+                    if (targets.isEmpty()) "NO_DEVICE" else { hold(engine); engine.live.open(room(), targets); "OK" }
+                }
+                MeshIpcContract.LIVE_SEND -> {
+                    fields("room", "peer", "data")
+                    val frame = requireNotNull(data.getByteArray("data")); require(frame.size in 1..LiveProtocol.MAX_FRAME)
+                    val peer = peers(listOf(requireNotNull(data.getString("peer")))).singleOrNull()
+                    if (peer != null && engine.live.send(room(), peer, frame)) "OK" else "NO_DEVICE"
+                }
+                MeshIpcContract.LIVE_CLOSE -> { fields("room"); engine.live.close(room()); "OK" }
                 else -> {
                     fields("ref", "targets")
                     val targets = requireNotNull(data.getStringArrayList("targets"))
-                    require(targets.size <= 64 && targets.all { Regex("[0-9a-f]{16}").matches(it) })
+                    require(targets.size <= 64 && targets.all(alias::matches))
                     val rows = engine.request(ref(), targets.toSet())
                     if (rows == null) "NO_DEVICE" else { hold(engine); body.putStringArrayList("devices", ArrayList(rows)); "OK" }
                 }
@@ -106,6 +121,17 @@ class MeshHostService : Service() {
         }.getOrElse { if (it is IllegalArgumentException) "INVALID" else "FAILED" }
         body.putString("status", status)
         if (grant.authorized(uid)) runCatching { reply.send(Message.obtain(null, MeshIpcContract.RESPONSE).apply { this.data = body }) }
+    }
+    private val alias = Regex("[0-9a-f]{16}")
+    @Volatile private var attached: MeshSyncEngine? = null
+    /** Failing here means StreamCore is gone; the hub then keeps what arrives for a short time. */
+    private fun event(uid: Int, reply: Messenger, engine: MeshSyncEngine, event: LiveEvent) {
+        check(grant.authorized(uid) && grant.liveAllowed())
+        reply.send(Message.obtain(null, MeshIpcContract.LIVE_EVENT).apply { data = Bundle().apply {
+            putInt("version", MeshIpcContract.VERSION); putString("event", event.type.name); putString("room", event.room)
+            putString("peer", MeshSyncEngine.alias(event.peer)); putString("label", engine.membership.label(event.peer)); putBoolean("inbound", event.inbound)
+            event.data?.let { putByteArray("data", it) }; event.refusal?.let { putString("reason", it.name) }
+        } })
     }
     private companion object { const val OWNER = "host" }
 
