@@ -1,4 +1,8 @@
-# Live rooms · v0.7.0-alpha
+# Live rooms
+
+![Three people like the same film on their own device; that film is the match](diagrams/tour/swipe.svg)
+
+Since v0.7.0-alpha; signed in v0.8.0.
 
 StreamCore on two or more paired devices can hold a lasting connection, first used for [swiping together](https://github.com/onassau/StreamCore/blob/develop/docs/live-swipe.md). This app carries the frames. It does not know what they mean, does not store them and never logs them.
 

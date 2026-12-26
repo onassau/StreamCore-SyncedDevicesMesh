@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="306" viewBox="0 0 720 306" role="img" aria-labelledby="title description">
+<title id="title">Everyone swipes, one film wins</title>
+<desc id="description">Three people like the same film on their own device. The devices talk directly and show the match at once.</desc>
+<rect width="720" height="306" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="193" y="48" font-size="28" fill="#c0d3ca" font-weight="700" text-anchor="middle">Everyone swipes</text>
+<text x="566" y="48" font-size="28" fill="#a1e8c1" font-weight="700" text-anchor="middle">A match, at once</text>
+<rect x="18" y="68" width="350" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="430" y="68" width="272" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<path d="M379 177h40m-16 -16l16 16l-16 16" fill="none" stroke="#a1e8c1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="84" width="94" height="148" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="69" y="91" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<svg x="49" y="102" width="64" height="84" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a3d2a"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f0a988"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#43200f"/></svg>
+<path transform="translate(81 210) scale(1.1)" d="M0 12C-22 -2 -15 -17 -6 -15C-2 -14 0 -10 0 -8C0 -10 2 -14 6 -15C15 -17 22 -2 0 12Z" fill="#4be39a"/>
+<text x="81" y="262" font-size="19" fill="#f2faf6" font-weight="700" text-anchor="middle">You</text>
+<rect x="146" y="84" width="94" height="148" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="181" y="91" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<svg x="161" y="102" width="64" height="84" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a3d2a"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f0a988"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#43200f"/></svg>
+<path transform="translate(193 210) scale(1.1)" d="M0 12C-22 -2 -15 -17 -6 -15C-2 -14 0 -10 0 -8C0 -10 2 -14 6 -15C15 -17 22 -2 0 12Z" fill="#4be39a"/>
+<text x="193" y="262" font-size="19" fill="#f2faf6" font-weight="700" text-anchor="middle">Kelly</text>
+<rect x="258" y="84" width="94" height="148" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="293" y="91" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<svg x="273" y="102" width="64" height="84" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a3d2a"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f0a988"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#43200f"/></svg>
+<path transform="translate(305 210) scale(1.1)" d="M0 12C-22 -2 -15 -17 -6 -15C-2 -14 0 -10 0 -8C0 -10 2 -14 6 -15C15 -17 22 -2 0 12Z" fill="#4be39a"/>
+<text x="305" y="262" font-size="19" fill="#f2faf6" font-weight="700" text-anchor="middle">Sam</text>
+<rect x="486" y="84" width="160" height="186" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="3"/>
+<svg x="526" y="98" width="80" height="104" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a3d2a"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f0a988"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#43200f"/></svg>
+<path transform="translate(546 236) scale(1.2)" d="M0 12C-22 -2 -15 -17 -6 -15C-2 -14 0 -10 0 -8C0 -10 2 -14 6 -15C15 -17 22 -2 0 12Z" fill="#4be39a"/>
+<text x="566" y="244" font-size="23" fill="#a1e8c1" font-weight="700" text-anchor="start">Match</text>
+</g>
+</svg>

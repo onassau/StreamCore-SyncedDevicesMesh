@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="336" viewBox="0 0 720 336" role="img" aria-labelledby="title description">
+<title id="title">What is shared and what is not</title>
+<desc id="description">Shared: film recognition, description and artwork, only for a film that both devices have. Never shared: addresses, passwords, profiles and history.</desc>
+<rect width="720" height="336" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="168" y="48" font-size="28" fill="#c0d3ca" font-weight="700" text-anchor="middle">Shared, encrypted</text>
+<text x="542" y="48" font-size="28" fill="#a1e8c1" font-weight="700" text-anchor="middle">Never shared</text>
+<rect x="18" y="68" width="300" height="248" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="382" y="68" width="320" height="248" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<path d="M330 192h40m-16 -16l16 16l-16 16" fill="none" stroke="#a1e8c1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="90" width="256" height="36" rx="18" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<text x="168" y="114.84" font-size="19" fill="#f2faf6" font-weight="700" text-anchor="middle">Which film it is</text>
+<path d="M54.8 109l5.4 5.4l9.9 -11.7" fill="none" stroke="#a1e8c1" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="140" width="256" height="36" rx="18" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<text x="168" y="164.84" font-size="19" fill="#f2faf6" font-weight="700" text-anchor="middle">Description</text>
+<path d="M54.8 159l5.4 5.4l9.9 -11.7" fill="none" stroke="#a1e8c1" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="190" width="256" height="36" rx="18" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<text x="168" y="214.84" font-size="19" fill="#f2faf6" font-weight="700" text-anchor="middle">Poster and picture</text>
+<path d="M54.8 209l5.4 5.4l9.9 -11.7" fill="none" stroke="#a1e8c1" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="168" y="264" font-size="19" fill="#c0d3ca" text-anchor="middle">Only for a film that</text>
+<text x="168" y="289.65" font-size="19" fill="#c0d3ca" text-anchor="middle">both devices have</text>
+<rect x="414" y="86" width="256" height="36" rx="18" fill="#192c28" stroke="#f09a8c" stroke-width="2"/>
+<text x="542" y="110.84" font-size="19" fill="#f2faf6" font-weight="700" text-anchor="middle">Stream addresses</text>
+<path d="M432.6 98.6l10.8 10.8m0 -10.8l-10.8 10.8" fill="none" stroke="#f09a8c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="414" y="140" width="256" height="36" rx="18" fill="#192c28" stroke="#f09a8c" stroke-width="2"/>
+<text x="542" y="164.84" font-size="19" fill="#f2faf6" font-weight="700" text-anchor="middle">Passwords</text>
+<path d="M432.6 152.6l10.8 10.8m0 -10.8l-10.8 10.8" fill="none" stroke="#f09a8c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="414" y="194" width="256" height="36" rx="18" fill="#192c28" stroke="#f09a8c" stroke-width="2"/>
+<text x="542" y="218.84" font-size="19" fill="#f2faf6" font-weight="700" text-anchor="middle">Profiles</text>
+<path d="M432.6 206.6l10.8 10.8m0 -10.8l-10.8 10.8" fill="none" stroke="#f09a8c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="414" y="248" width="256" height="36" rx="18" fill="#192c28" stroke="#f09a8c" stroke-width="2"/>
+<text x="542" y="272.84" font-size="19" fill="#f2faf6" font-weight="700" text-anchor="middle">Viewing history</text>
+<path d="M432.6 260.6l10.8 10.8m0 -10.8l-10.8 10.8" fill="none" stroke="#f09a8c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
