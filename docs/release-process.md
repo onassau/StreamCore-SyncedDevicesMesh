@@ -17,15 +17,19 @@ Same branch and release flow as [StreamCore](https://github.com/onassau/StreamCo
 
 Both workflows build without secrets, sign in a separate job that does not check out source, install the APK on an Android 10 emulator, and upgrade in place from the previous release when there is one. The scanner digest in both workflows must match `tools/security_scan.py`.
 
-## One-time setup by the owner
+## Signing identity
 
-| What | Where | Value |
-| --- | --- | --- |
-| Signing key | Own device, never CI or chat | `tools/create-signing-key.sh` |
-| Environment `mesh-signing` | Settings → Environments | Required reviewer: owner. No administrator bypass. Deployment branches: `release/v*` |
-| `MESH_SIGNING_KEYSTORE_B64` | Secret **in that environment** | Content of the file with that name |
-| `MESH_SIGNING_KEYSTORE_PASSWORD` | Secret **in that environment** | Content of the file with that name |
-| `MESH_CERT_SHA256` | Settings → Secrets and variables → Actions → Variables (repository) | Content of the file with that name |
-| Rulesets | Settings → Rules → Rulesets → Import a ruleset | The three files in `.github/rulesets/` |
+| What | Where |
+| --- | --- |
+| Environment `mesh-signing` | Owner approval required; only `release/v*` branches |
+| `MESH_SIGNING_KEYSTORE_B64`, `MESH_SIGNING_KEYSTORE_PASSWORD` | Secrets of that environment only |
+| `MESH_CERT_SHA256` | Variable of that environment |
+| Key | Owner only: PKCS#12, alias `mesh-release`, RSA 3072, valid until 13 May 2054, with a tested encrypted backup |
 
-The key belongs to Mesh only; do not reuse the key of StreamCore or MetadataCompanion. Keep two separate backups of the key and its password. Losing the key means no update can be installed over an earlier release. The existing ruleset `Mesh integration` keeps protecting `main`. The files in `.github/rulesets/` are import files; GitHub does not apply them by itself.
+Certificate SHA-256: `251f61c285a3dee8da33374269d4d5c8ba0e74e29c3d962cdc40b56091758206`
+
+The same public fingerprint stands in both workflows. Signing stops when the environment variable differs from it, when the APK has another signer, or when a secret is missing or the keystore cannot be opened. There is no debug key to fall back to. The decoded key exists only in a temporary folder that is removed on every exit. `tools/test_release_signing.py` proves this in Android CI with throwaway keys, by running the exact step of both workflows.
+
+The key belongs to Mesh only. Never create a replacement: Android refuses updates from another signer. StreamCore and MetadataCompanion have their own keys on purpose; see [trust between the apps](host-ipc-pilot.md).
+
+The files in `.github/rulesets/` describe the protection of `develop`, `release/*`, working branches and tags. GitHub does not apply them by itself; they are imported in Settings → Rules. The existing ruleset `Mesh integration` protects `main`.
