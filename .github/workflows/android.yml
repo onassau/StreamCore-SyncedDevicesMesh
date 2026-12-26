@@ -73,6 +73,9 @@ jobs:
           echo "APP_BUILD_LABEL=$build_label" >> "$GITHUB_ENV"
           (cd dist && sha256sum *.apk > SHA256SUMS)
           printf '%s\n' "$GITHUB_SHA" > dist/source-commit.txt
+          # A forgotten shrinker or bundled video shows here, not at the user.
+          release_bytes=$(stat -c %s app/build/outputs/apk/release/app-release-unsigned.apk)
+          test "$release_bytes" -le 6000000 || { echo "Release APK is $release_bytes bytes, more than the agreed limit."; exit 1; }
           python3 tools/security_scan.py artifacts dist/ app/build/outputs/apk/release/app-release-unsigned.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.event_name != 'pull_request'

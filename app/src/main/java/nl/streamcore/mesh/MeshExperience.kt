@@ -5,6 +5,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.os.Build
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -33,6 +36,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -192,10 +196,11 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     MeshAction(t("Onboarding opnieuw bekijken","Review onboarding")) { go(0) }
                                 }
                                 MeshSection(t("Over & diagnostiek","About & diagnostics"), Icons.Default.Info) {
-                                    Text("Synced Devices Mesh · 0.8.0", style = MaterialTheme.typography.labelMedium)
+                                    Text("Synced Devices Mesh · " + remember { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName.orEmpty() }, style = MaterialTheme.typography.labelMedium)
                                     Text(t("Metadata van films synchroniseert via het lokale netwerk.","Movie metadata synchronizes over the local network."))
                                     Text("IPTV, the way it should be. Powerful. No ads. No nonsense.")
                                 }
+                                MeshSupportNote(t)
                             }
                         }
                     }
@@ -215,6 +220,25 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
     }
 }
 
+/** The project's own page; ways to donate stand there, so the app names no payment service. Same address in every app. */
+private const val SUPPORT_PAGE = "https://github.com/onassau/StreamCore/blob/develop/SUPPORT.md"
+/** A personal note at the end of the overview. It never appears elsewhere, counts nothing and unlocks nothing. */
+@Composable private fun MeshSupportNote(t: MeshCopy) {
+    val context = LocalContext.current
+    MeshPanel {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Image(painterResource(R.drawable.coffee_cup),null,Modifier.size(40.dp))
+            Text(t("Met veel plezier gemaakt","Made with joy"),style=MaterialTheme.typography.titleMedium)
+        }
+        Text(t("Ik heb Synced Devices Mesh met veel plezier ontwikkeld en hoop dat jij er net zoveel plezier van hebt. Geen reclame, geen abonnement, geen gedoe. Heeft het je avond een beetje leuker gemaakt? Dan mag je me trakteren op een koffie.","I had a lot of fun building Synced Devices Mesh and hope you have just as much fun using it. No ads, no subscription, no nonsense. Did it make your evening a little better? Then you are welcome to buy me a coffee."),style=MaterialTheme.typography.bodyMedium)
+        Text("— oNassau",style=MaterialTheme.typography.bodyMedium,fontStyle=FontStyle.Italic)
+        Button(onClick={
+            runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(SUPPORT_PAGE)))}
+                .onFailure{Toast.makeText(context,t("Geen browser beschikbaar.","No browser available."),Toast.LENGTH_LONG).show()}
+        },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("support-open")){Text(t("Trakteer op een koffie","Buy me a coffee"))}
+        Text(t("Opent de steunpagina in je browser. Helemaal vrijwillig: de app blijft compleet, ook zonder.","Opens the support page in your browser. Entirely voluntary: the app stays complete without it."),style=MaterialTheme.typography.bodySmall)
+    }
+}
 @Composable private fun MeshHeading(title: String, subtitle: String) {
     Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
     Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
