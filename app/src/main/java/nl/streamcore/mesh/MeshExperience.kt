@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -235,7 +236,7 @@ private const val SUPPORT_PAGE = "https://github.com/onassau/StreamCore/blob/dev
         Button(onClick={
             runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(SUPPORT_PAGE)))}
                 .onFailure{Toast.makeText(context,t("Geen browser beschikbaar.","No browser available."),Toast.LENGTH_LONG).show()}
-        },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("support-open")){Text(t("Trakteer op een koffie","Buy me a coffee"))}
+        },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("support-open")){Icon(Icons.Default.Favorite,null,Modifier.size(18.dp));Spacer(Modifier.width(8.dp));Text(t("Trakteer op een koffie","Buy me a coffee"))}
         Text(t("Opent de steunpagina in je browser. Helemaal vrijwillig: de app blijft compleet, ook zonder.","Opens the support page in your browser. Entirely voluntary: the app stays complete without it."),style=MaterialTheme.typography.bodySmall)
     }
 }
