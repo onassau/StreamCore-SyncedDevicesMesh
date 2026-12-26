@@ -3,6 +3,9 @@ name: Core and Mesh end-to-end
 # commit. Update both hashes together when the local contract changes.
 on:
   workflow_dispatch:
+  # The signing workflows require a successful push run on the exact release commit.
+  push:
+    branches: ['release/**']
   pull_request:
     paths: ['app/**', '.github/workflows/core-e2e.yml']
 permissions:
