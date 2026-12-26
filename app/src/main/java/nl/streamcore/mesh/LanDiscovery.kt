@@ -27,6 +27,9 @@ internal object DiscoveryPolicy {
     }
 }
 
+internal fun DiscoveryPolicy.firstHint(name: String?, type: String?, addresses: List<InetAddress>, port: Int,
+    allowed: (InetAddress) -> Boolean): DiscoveryHint? = addresses.firstNotNullOfOrNull { hint(name, type, it, port, allowed) }
+
 /** No stable peer ID, provider identifier or claim of trust in this type. */
 internal data class DiscoveryHint(val name: String, val address: String, val port: Int)
 
@@ -91,6 +94,7 @@ internal class LanDiscovery(context: Context, private val allows: (InetAddress) 
     private var stopRetried = false
     private val seen = linkedSetOf<String>()
     private val live = linkedSetOf<String>()
+    private val retried = mutableSetOf<String>()
     private val queue = ArrayDeque<NsdServiceInfo>()
     private val hints = linkedMapOf<String, DiscoveryHint>()
     private val timeout = Runnable { finish("Discovery finished. Select an endpoint or enter it manually.") }
@@ -145,6 +149,7 @@ internal class LanDiscovery(context: Context, private val allows: (InetAddress) 
         if (closed || resolving || attempts >= DiscoveryPolicy.MAX_HINTS) return
         while (queue.isNotEmpty()) {
             val info = queue.removeFirst()
+            val found = info
             val name = info.serviceName
             if (name !in live) continue
             resolving = true
@@ -152,13 +157,16 @@ internal class LanDiscovery(context: Context, private val allows: (InetAddress) 
             val resolver = object : NsdManager.ResolveListener {
                 override fun onResolveFailed(info: NsdServiceInfo, code: Int) { main.post {
                     resolving = false
+                    // Android resolves one service at a time for all apps together; try again shortly.
+                    if (!closed && retried.add(name)) main.postDelayed({ if (!closed && name in live) { queue.addLast(found); resolveNext() } }, 1_500)
                     resolveNext()
                 } }
                 override fun onServiceResolved(resolved: NsdServiceInfo) { main.post {
                     resolving = false
                     if (!closed && name in live && resolved.serviceName == name) {
-                        val hint = DiscoveryPolicy.hint(name, resolved.serviceType, resolved.host, resolved.port, allows)
-                        if (hint != null) hints[name] = hint
+                        // Newer Android versions list IPv6 first; any usable address of the device is enough.
+                        val addresses = if (android.os.Build.VERSION.SDK_INT >= 34) resolved.hostAddresses else listOfNotNull(resolved.host)
+                        DiscoveryPolicy.firstHint(name, resolved.serviceType, addresses, resolved.port, allows)?.let { hints[name] = it }
                         publish()
                     }
                     resolveNext()

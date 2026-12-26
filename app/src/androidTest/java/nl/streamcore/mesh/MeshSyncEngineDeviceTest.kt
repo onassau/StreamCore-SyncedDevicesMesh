@@ -29,7 +29,8 @@ class MeshSyncEngineDeviceTest {
         override fun export(ref: String, key: ByteArray): List<BundleEntry> { up(); return if (ready) listOf(BundleEntry(scope(key), MediaType.MOVIE, 2014, true, "fixture", "id-1")) else emptyList() }
         override fun providers(key: ByteArray, tokens: Set<String>): Set<String> { up(); return setOf(scope(key).providerToken).intersect(tokens) }
         override fun overlap(key: ByteArray, items: List<ProviderItemScope>): Set<String> { up(); return items.filter { it == scope(key) }.map { it.itemToken }.toSet() }
-        override fun apply(key: ByteArray, entries: List<BundleEntry>): ApplyCounts {
+        override fun content(ref: String) = BundleContent(true, "text".toByteArray())
+        override fun apply(key: ByteArray, entries: List<BundleEntry>, content: BundleContent): ApplyCounts {
             up(); val new = received.isEmpty(); if (new) received += entries
             return if (new) ApplyCounts(1, 0, 0, 0, 0) else ApplyCounts(0, 1, 0, 0, 0)
         }
@@ -49,9 +50,11 @@ class MeshSyncEngineDeviceTest {
         val alias = "sync-$run-$name"
         val membership = DeviceMembership(context, DeviceIdentity.open("$alias-id"), alias, DeviceIdentity.openTransport("$alias-tls"))
         val core = Core(); @Volatile var port = 0; lateinit var peer: Node
-        val updates = CopyOnWriteArrayList<String>()
+        val updates = CopyOnWriteArrayList<String>(); val events = CopyOnWriteArrayList<LiveEvent>(); @Volatile var live = true
         fun engine() = MeshSyncEngine(context, membership, { MeshTlsIdentity.load("$alias-tls") }, OutboundQueue(context, "$alias.db"), core,
-            { _, rows -> updates += rows }, {}, { listOf(Loopback({ port }, { peer.port }) { port = it }) }, {})
+            { _, rows -> updates += rows }, {}, { listOf(Loopback({ port }, { peer.port }) { port = it }) }, {}, "$alias-contacts", liveAllowed = { live })
+        /** Synthetic run: event names only. */
+        fun trail() = events.filter { it.type != LiveEventType.DATA }.joinToString { it.type.name + (it.refusal?.let { r -> ":$r" } ?: "") }
         fun state(e: MeshSyncEngine, ref: String) = e.status(ref).singleOrNull()?.split('|')?.get(1)
     }
     private lateinit var a: Node; private lateinit var b: Node
@@ -60,7 +63,7 @@ class MeshSyncEngineDeviceTest {
     private fun until(seconds: Int = 40, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + seconds * 1000L
         while (System.currentTimeMillis() < end) { if (condition()) return; Thread.sleep(100) }
-        fail("Condition not reached")
+        fail("Condition not reached at line ${Throwable().stackTrace.first { it.methodName !in setOf("until", "until\$default") }.lineNumber}; a=${a.trail()}; b=${b.trail()}")
     }
     private fun pair() {
         val now = System.currentTimeMillis()
@@ -70,7 +73,7 @@ class MeshSyncEngineDeviceTest {
     @Before fun setup() { a = Node("a"); b = Node("b"); a.peer = b; b.peer = a }
     @After fun cleanup() {
         engines.forEach { runCatching { it.release("test") } }
-        for (n in listOf(a, b)) { context.deleteSharedPreferences(n.alias); context.deleteDatabase(n.alias + ".db")
+        for (n in listOf(a, b)) { context.deleteSharedPreferences(n.alias); context.deleteSharedPreferences(n.alias + "-contacts"); context.deleteDatabase(n.alias + ".db")
             KeyStore.getInstance("AndroidKeyStore").apply { load(null); deleteEntry(n.alias + "-id"); deleteEntry(n.alias + "-tls") } }
     }
 
@@ -84,6 +87,26 @@ class MeshSyncEngineDeviceTest {
         until { a.updates.any { it.contains("|APPLIED|") } }
         ea.request(ref, emptySet()); until { a.state(ea, ref) == "SAME" }
         assertEquals(1, b.core.received.size)
+    }
+    /** Both codes were made before either was accepted, so the devices keep different household names. */
+    @Test fun crosswisePairedDevicesStillDeliver() {
+        val now = System.currentTimeMillis(); val fromA = a.membership.invitation(now); val fromB = b.membership.invitation(now)
+        a.membership.accept(fromB, b.membership.fingerprint, true, now); b.membership.accept(fromA, a.membership.fingerprint, true, now)
+        assertNotEquals(a.membership.household, b.membership.household)
+        val ea = a.engine().on(); b.engine().on(); until { a.port > 0 && b.port > 0 }
+        val ref = UUID.randomUUID().toString(); ea.request(ref, emptySet()); until { a.state(ea, ref) == "APPLIED" }
+        assertTrue(ea.lastContact(b.membership.fingerprint) > 0)
+    }
+    @Test fun touchPairingIsMutualRepeatableAndRestoresARevokedDevice() {
+        fun touch() {
+            val card = TapCard({ b.membership.invitation(System.currentTimeMillis()) }) { b.membership.acceptInPerson(it, System.currentTimeMillis()); true }
+            a.membership.acceptInPerson(TapProtocol.read(a.membership.invitation(System.currentTimeMillis()), card::process), System.currentTimeMillis())
+        }
+        touch(); touch(); assertEquals(a.membership.household, b.membership.household)
+        assertEquals(listOf(b.membership.fingerprint), a.membership.peers()); assertEquals(listOf(a.membership.fingerprint), b.membership.peers())
+        b.membership.revoke(a.membership.fingerprint); touch(); assertTrue(b.membership.revokedPeers().isEmpty())
+        val ea = a.engine().on(); b.engine().on(); until { a.port > 0 && b.port > 0 }
+        val ref = UUID.randomUUID().toString(); ea.request(ref, emptySet()); until { a.state(ea, ref) == "APPLIED" }
     }
     @Test fun offlineDeviceReceivesAfterReconnectAndEngineRestart() {
         pair(); var ea = a.engine().on(); val ref = UUID.randomUUID().toString()
@@ -113,6 +136,31 @@ class MeshSyncEngineDeviceTest {
         a.membership.accept(b.membership.invitation(now), b.membership.fingerprint, true, now) // one-sided trust only
         val ref = UUID.randomUUID().toString(); ea.request(ref, emptySet()); Thread.sleep(4000)
         assertNotEquals("APPLIED", a.state(ea, ref)); assertTrue(b.core.received.isEmpty())
+    }
+    /** The complete path: discovery, pinned TLS, room, frames, loss, return and revocation. */
+    @Test fun liveRoomConnectsDeliversReconnectsAndEndsWithTrust() {
+        pair(); val ea = a.engine().on(); val eb = b.engine().on(); until { a.port > 0 && b.port > 0 }
+        ea.live.attach { a.events += it }; eb.live.attach { b.events += it }
+        val room = UUID.randomUUID().toString(); val pa = a.membership.fingerprint; val pb = b.membership.fingerprint
+        ea.live.open(room, setOf(pb)); until { a.events.any { it.type == LiveEventType.CONNECTED } && b.events.any { it.type == LiveEventType.CONNECTED } }
+        val started = System.nanoTime()
+        for (i in 1..50) { assertTrue(ea.live.send(room, pb, byteArrayOf(i.toByte()))); until { b.events.count { it.type == LiveEventType.DATA } == i } }
+        val each = (System.nanoTime() - started) / 50_000_000; assertTrue("$each ms per frame", each < 250)
+        assertTrue(eb.live.send(room, pa, byteArrayOf(7))); until { a.events.any { it.type == LiveEventType.DATA && it.data!![0] == 7.toByte() } }
+        // An ordinary delivery works beside the live room.
+        val ref = UUID.randomUUID().toString(); ea.request(ref, emptySet()); until { a.state(ea, ref) == "APPLIED" }
+        eb.release("test"); until { a.events.lastOrNull()?.type == LiveEventType.DISCONNECTED }
+        eb.acquire("test"); until(20) { a.events.lastOrNull()?.type == LiveEventType.CONNECTED && b.events.lastOrNull()?.type == LiveEventType.CONNECTED }
+        b.membership.revoke(pa); eb.revoked(pa); until { a.events.lastOrNull()?.type == LiveEventType.DISCONNECTED }
+        Thread.sleep(4000); assertFalse(ea.live.send(room, pb, byteArrayOf(1))); assertEquals(LiveEventType.DISCONNECTED, b.events.lastOrNull()?.type)
+        assertTrue(a.trail(), a.events.none { it.type == LiveEventType.REFUSED })
+    }
+    @Test fun liveRoomNeedsConsentOnBothDevices() {
+        pair(); b.live = false; val ea = a.engine().on(); val eb = b.engine().on(); until { a.port > 0 && b.port > 0 }
+        ea.live.attach { a.events += it }; eb.live.attach { b.events += it }
+        ea.live.open(UUID.randomUUID().toString(), setOf(b.membership.fingerprint)); until { a.events.any { it.refusal == LiveRefusal.CONSENT } }
+        assertTrue(b.events.isEmpty()); a.live = false; ea.live.open(UUID.randomUUID().toString(), setOf(b.membership.fingerprint)); Thread.sleep(4000)
+        assertTrue(a.events.none { it.type == LiveEventType.CONNECTED })
     }
     @Test fun queueStoresNoKnowledgeAndSurvivesReopen() {
         val name = "queue-$run.db"; val ref = UUID.randomUUID().toString()
