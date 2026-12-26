@@ -1,91 +1,147 @@
-<img src="app/src/main/res/drawable-nodpi/mesh_logo.webp" alt="StreamCore Synced Devices Mesh" width="144">
+<img src="docs/images/showcase/hero.webp" alt="Your devices, one team. Swiping together, the dashboard of Mesh and a film that two devices received." width="100%">
 
-# StreamCore — Synced Devices Mesh
+# StreamCore Synced Devices Mesh
 
-**Reuse gathered metadata across your devices. Orchestrate API calls across devices. Speed up your collection.**
+**Your devices. One team. No server in between.**
 
 [![Android CI (develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml)
-![Development version](docs/badges/version.svg)
-![Android 10+](docs/badges/android.svg)
-![Local-first](docs/badges/privacy.svg)
+[![Core and Mesh end-to-end (develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/core-e2e.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/core-e2e.yml)
+[![Signed release](docs/badges/release.svg)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.0)
+[![Development version](docs/badges/development.svg)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop)
 
-Optional Android add-on for the [StreamCore IPTV Media Library](https://github.com/onassau/StreamCore). Imagine multiple devices enriching the overlapping part of the same IPTV provider catalog without each device doing the same work. Only a matching configured provider domain and catalogs' locally authorized common items are eligible for future synchronization. Core works independently with no add-ons, some or all. Mesh is designed to reuse signed observations and coordinate work across trusted devices, while Core stays in control of matching and playback. No ads, tracking, mandatory accounts or centralized server.
+An optional add-on for [StreamCore](https://github.com/onassau/StreamCore), the IPTV Media Library for Android. It connects your own phones and tablets directly: find a film once and use it everywhere, and choose together with everyone on their own screen.
 
-[**Try the development version v0.8.0 (build 21)**](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess)
+[**Download the signed release v0.8.0**](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.0) · [Release notes](docs/releases/v0.8.0.md) · [Architecture](docs/architecture.md)
+
+Android 10 or later. Free and open source. No ads, no tracking, no account. In Dutch and English.
+
+| | |
+| --- | --- |
+| **Find once, use everywhere** | One press sends the recognition, story and artwork of a film to your other devices |
+| **Choose together** | Everybody swipes on their own device; a shared like is a match at once |
+| **Pair in a moment** | Hold two devices together or scan one code |
+| **Yours only** | Encrypted, on your own Wi-Fi, between devices that you paired |
+
+<img src="docs/images/showcase/once.webp" alt="Find it once, use it everywhere. A film page, and the answer of two devices that received the film." width="100%">
+
+### One press, and every device knows the film
+
+Choose **Synchronize with devices** at a film in StreamCore. Your paired devices show the same poster, story and cast on that film in their own catalog. Nobody has to confirm anything, and you see the result per device. A match that you confirmed yourself on a device is never overwritten.
+
+![One phone knows the film; after synchronizing all of them do.](docs/diagrams/tour/once.svg)
+
+[How a film travels](docs/bundle-sync.md)
+
+<img src="docs/images/showcase/pair.webp" alt="Hold them together, done. The pairing page with two trusted devices, and the welcome page." width="100%">
+
+### Pair by touch
+
+Open Mesh on both devices and hold them back to back. No NFC? Show the code on one device and scan it with the other, once. From then on they recognize each other. You can revoke a device at any time.
+
+![Touch or scan, keep each other's key, connected and encrypted.](docs/diagrams/tour/pair.svg)
+
+[Pairing and trust](docs/qr-pairing.md)
+
+<img src="docs/images/showcase/swipe.webp" alt="Stop scrolling, start swiping. An invitation to two devices, a film card and the matches." width="100%">
+
+### Friday night, everyone on their own screen
+
+StreamCore invites the other devices in the house, and Mesh keeps them connected. The pile holds only films that everybody can play. The moment you all like the same one, every screen shows it.
+
+![Three people like the same film on their own device; that film is the match.](docs/diagrams/tour/swipe.svg)
+
+[Live rooms](docs/live-rooms.md) · [Swiping together in StreamCore](https://github.com/onassau/StreamCore/blob/develop/docs/live-swipe.md)
+
+<img src="docs/images/showcase/away.webp" alt="Tablet asleep? It gets it later. One device received the film and another one is still waiting." width="100%">
+
+### A device that is away gets it later
+
+The request waits on your device and goes out when the other one is back. It counts as done only when that device says that it was applied. Do you want to receive while StreamCore is closed? Switch on **Always available**. If a device cannot be reached, Mesh tells you why.
+
+![The request waits, is sent when the device is back, and is done after its confirmation.](docs/diagrams/tour/away.svg)
+
+[Delivery and recovery](docs/bundle-sync.md)
+
+<img src="docs/images/showcase/privacy.webp" alt="Only what you both already have. The page that explains what is shared, and the trusted devices." width="100%">
+
+### Only what you both already have
+
+Both sides check it: same provider, same film. Then only the recognition, description and artwork are sent. Titles as your provider writes them, stream addresses, passwords, profiles and viewing history never leave the device.
+
+![Shared: recognition, description, artwork. Never: stream addresses, passwords, profiles, viewing history.](docs/diagrams/tour/privacy.svg)
+
+[How the overlap is found](docs/scope-negotiation.md) · [Encryption on your network](docs/lan-transport.md)
+
+### StreamCore decides, Mesh delivers
+
+Mesh has no catalog of its own. It keeps the keys, the queue and the connection; StreamCore on each device decides what is applied. There is no server, so there is nothing to sign up for.
+
+![On both devices StreamCore talks to Mesh, and the two Mesh apps talk over Wi-Fi.](docs/diagrams/tour/flow.svg)
+
+[Architecture](docs/architecture.md) · [Connection with StreamCore](docs/host-ipc-pilot.md)
+
+## Get started
+
+![Install on every device, pair by touch or code, press synchronize on a film.](docs/diagrams/tour/start.svg)
+
+1. Install [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.8.0) and [Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.0) on every device, connected to the same Wi-Fi.
+2. Open Mesh on both devices and pair them.
+3. In StreamCore open Settings → Add-ons → Synchronization between devices, choose this add-on and allow access. The first start of StreamCore can do this for you in one step.
+4. Open a film and choose **Synchronize with devices**, or start swiping together under Discover.
 
 ## Versions
 
+<!-- versions -->
 | App | Signed release | Development version | Test build |
 | --- | --- | --- | --- |
-| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.6.7 (build 86)](https://github.com/onassau/StreamCore/releases/tag/v0.6.7) | **v0.8.0 (build 112)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.1.7-alpha (build 11)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) | **v0.7.0-alpha (build 20)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | none yet | **v0.8.0 (build 21)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.8.0 (build 112)](https://github.com/onassau/StreamCore/releases/tag/v0.8.0) | **v0.8.0 (build 112)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.0 (build 21)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.0) | **v0.8.0 (build 21)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.0 (build 21)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.0) | **v0.8.0 (build 21)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+<!-- /versions -->
+
+![Tested, then signed after approval by the owner, then an update for your installed app.](docs/diagrams/tour/versions.svg)
 
 A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. Every test build has its own temporary signature, so Android will not install it over the release or over another test build. Removing the installed app also deletes its local data.
 
-![Two devices with StreamCore and Mesh exchange confirmed movies over your own Wi-Fi](docs/diagrams/overview.svg)
+**Latest signed release: v0.8.0 (build 21), 26 December 2026.** The first one. Signing, certificate check, a fresh installation on an emulator and security scans succeeded. Synchronizing and swiping are tested with two emulators; [Wi-Fi and touch pairing between physical devices still have to be confirmed](docs/bundle-sync.md#what-is-proven). [Release notes](docs/releases/v0.8.0.md) · [All releases](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases)
 
-<table><tr>
-<td align="center"><img src="docs/images/welcome.webp" alt="Welcome step about sharing knowledge" width="200"><br><sub>What it does</sub></td>
-<td align="center"><img src="docs/images/pairing.webp" alt="Pairing screen of v0.5.0-alpha" width="200"><br><sub>Pair your devices</sub></td>
-<td align="center"><img src="docs/images/sharing.webp" alt="Step that explains what is shared" width="200"><br><sub>What is shared</sub></td>
-<td align="center"><img src="docs/images/dashboard.webp" alt="Dashboard with trusted devices" width="200"><br><sub>Dashboard</sub></td>
-</tr></table>
+Made for StreamCore v0.8.0 on every device.
 
-Real app screens with fictional devices, in English. The app also has Dutch and a light theme.
+> The panels show the real apps on a test system, with fictional films and devices; the drawn pictures are illustrations.
 
-## What it does — v0.8.0
+## Where Mesh is going — roadmap
 
-**Press synchronize on a movie and your devices have its metadata.** Choose "Synchroniseren met apparaten" in StreamCore. Your paired devices receive the recognition, description and artwork and show them on the same movie in their own catalog. Nothing has to be confirmed first.
+![Now: movies, swiping, pairing. Next: tests on real phones, series, sharing without a button. Later: divide lookups, away from home.](docs/diagrams/tour/roadmap.svg)
 
-- **One action, no extra app.** After the one-time setup you start synchronization from StreamCore and see the result per device there.
-- **Works when a device is away.** Requests wait on your device and are delivered when the other one returns.
-- **Your choices stay yours.** A match you confirmed yourself on a device is never overwritten.
-- **Only what both devices already have.** Same provider and same movie, checked on both sides.
-- **Swipe together, live.** Everyone chooses on their own device in StreamCore; a film that everybody wants appears at once. [How it works](docs/live-rooms.md).
-- **Private by design.** Encrypted between your own devices on your local network. No provider titles, stream addresses, passwords, profiles or viewing history are sent.
-- **Always available, if you want.** An optional background mode receives knowledge while StreamCore is closed.
-- **Pair by touch.** Open this app on both devices and hold them back to back. No NFC? Scan one code, once. Revoke a device at any time.
-- **Tells you what is wrong.** Shows the last contact per device and why a device is not reached.
+First tests between physical devices, then series and sharing without the button. After that devices should divide the lookups for a large catalog, tell each other about a provider refresh, and, if you want, reach each other away from home. These are plans, not claims about the released APK. [Roadmap of all apps](https://github.com/onassau/StreamCore/blob/develop/docs/roadmap.md)
 
-![Bundle delivery](docs/diagrams/bundle-sync.svg)
+<details>
+<summary>Built so far, per version</summary>
 
-Setup: pair both devices, then open Settings → Add-ons → Synchronisatie tussen apparaten in StreamCore (before v0.6.17: Kennissynchronisatie), choose this add-on and allow access. Requires StreamCore v0.6.19 on both devices; swiping together requires v0.7.4, this version on every device and one new confirmation of access. Tested with two emulators; [Wi-Fi and touch pairing between physical devices still have to be confirmed](docs/bundle-sync.md#what-is-proven). Bluetooth only helps to find a device.
-
-Diagnostics with fictional data (connection, scope, delta and task tests) remain available under "Connection test".
-
-## What's next
-
-| Increment | Planned goal |
+| Version | Result |
 | --- | --- |
-| 0.6.x | Divide metadata lookups for a large catalog between devices that are online |
-| 0.6.x | Tell other devices about a provider refresh, so they update too |
-| Later in 0.7.x | Optional user-controlled off-LAN connectivity and store-and-forward |
-| 0.8.x | Collective evidence, conflict review and trust-policy improvements |
-| 1.0.0 | Production readiness |
+| 0.8.0 | First signed release; pairing with StreamCore in one step; Dutch and English |
+| 0.7.0-alpha | Live rooms: a lasting encrypted connection, used to swipe together |
+| 0.6.0-alpha | Pairing by touch or one scan, descriptions and artwork, visible reason when it fails |
+| 0.5.0-alpha | Movie synchronization from StreamCore, delivery queue and recovery |
+| 0.4.0–0.4.3-alpha | Guided start and dashboard, Bluetooth LE discovery, connection with StreamCore, first exchange |
+| 0.3.0–0.3.4-alpha | Encrypted local connection, discovery, overlap check, signed delta exchange, reconciliation |
+| 0.2.2–0.2.3-alpha | Durable journal, QR pairing and local trust |
 
-## Built so far
+</details>
 
-In the code with green automated checks. Testing between physical devices is still open.
+## For developers
 
-| Increment | Result |
-| --- | --- |
-| 0.2.2-alpha | Persistent Delta Journal & Synchronization State |
-| 0.2.3-alpha | QR pairing, local trust management |
-| 0.3.0-alpha | Encrypted LAN probe, mutually authenticated with pinned paired keys |
-| 0.3.1-alpha | Temporary local endpoint discovery + pinned TLS verification |
-| 0.3.2-alpha | Synthetic session-scoped provider/item intersection test |
-| 0.3.3-alpha | Synthetic durable pair epoch and encrypted signed delta exchange |
-| 0.3.4-alpha | Bounded Merkle page reconciliation and durable per-peer receipt checkpoints |
-| 0.4.0-alpha | Companion-style onboarding/dashboard and bilateral synthetic task reservation |
-| 0.4.1-alpha | Bluetooth LE discovery alongside mDNS/manual |
-| 0.4.2-alpha | Authenticated Core IPC and scoped catalog-integrity pilot |
-| 0.4.3-alpha | Actual single-item scoped evidence exchange, live Core revalidation |
-| 0.5.0-alpha | Movie bundle synchronization from StreamCore, delivery queue and recovery |
-| 0.6.0-alpha | Pairing by touch or one scan, descriptions and artwork, more ways to find a device, visible reason when it fails |
-| 0.8.0 | Pair with StreamCore during its first start in one step; the whole app in Dutch or English, following StreamCore |
-| 0.7.0-alpha | Live rooms: a lasting encrypted connection, used by StreamCore to swipe together |
+Independent Android application, package `nl.streamcore.mesh`. JDK 17, Android SDK 35, Gradle 8.9:
 
-[Bundle sync](docs/bundle-sync.md) · [Live rooms](docs/live-rooms.md) · [Task reservation](docs/task-reservation.md) · [Onboarding and design](docs/experience.md) · [Cross-platform architecture](docs/platform-architecture.md) · [Incremental reconciliation](docs/delta-reconciliation.md) · [Durable delta exchange](docs/lab-delta-exchange.md) · [Scope negotiation](docs/scope-negotiation.md) · [Local discovery](docs/lan-discovery.md) · [Encrypted LAN](docs/lan-transport.md) · [QR pairing](docs/qr-pairing.md) · [Delta journal](docs/delta-journal.md) · [Architecture](docs/architecture.md) · [Core IPC contract v1 proposal](docs/mesh-ipc-v1.md) · [Branching](docs/branches.md) · [Releasing](docs/release-process.md) · [Maintainer guide](AGENTS.md)
+```sh
+gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
 
-**IPTV, the way it should be. Powerful. No ads. No nonsense.**
+[Task reservation](docs/task-reservation.md) · [Onboarding and design](docs/experience.md) · [Cross-platform architecture](docs/platform-architecture.md) · [Reconciliation](docs/delta-reconciliation.md) · [Delta exchange](docs/lab-delta-exchange.md) · [Local discovery](docs/lan-discovery.md) · [Delta journal](docs/delta-journal.md) · [IPC proposal](docs/mesh-ipc-v1.md) · [Branches](docs/branches.md) · [Releasing](docs/release-process.md) · [Security checks](docs/continuous-security.md) · [Maintainer guide](AGENTS.md)
+
+## Help
+
+[Report a problem](https://github.com/onassau/StreamCore-SyncedDevicesMesh/issues) · [StreamCore](https://github.com/onassau/StreamCore) · [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion)
+
+Made by **oNassau**.

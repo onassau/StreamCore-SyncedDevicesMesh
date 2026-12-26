@@ -22,6 +22,7 @@ jobs:
           python3 tools/security_scan.py source
           python3 tools/apk-version.py --self-test
           python3 tools/apk-version.py --gradle app/build.gradle.kts
+          python3 tools/docs-check.py
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin

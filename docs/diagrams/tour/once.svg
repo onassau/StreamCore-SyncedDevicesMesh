@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="306" viewBox="0 0 720 306" role="img" aria-labelledby="title description">
+<title id="title">Find once, use it on every device</title>
+<desc id="description">One device knows the film. After one press the other devices show the same poster and story.</desc>
+<rect width="720" height="306" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="148" y="48" font-size="28" fill="#c0d3ca" font-weight="700" text-anchor="middle">One device knows it</text>
+<text x="528" y="48" font-size="28" fill="#a1e8c1" font-weight="700" text-anchor="middle">All of them do</text>
+<rect x="18" y="68" width="260" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="354" y="68" width="348" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<path d="M296 177h40m-16 -16l16 16l-16 16" fill="none" stroke="#a1e8c1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="84" width="94" height="180" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="75" y="91" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<svg x="55" y="104" width="64" height="90" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<rect x="46" y="214" width="82" height="34" rx="17" fill="#a1e8c1" stroke="#a1e8c1" stroke-width="2"/>
+<text x="87" y="237.48" font-size="18" fill="#0c1917" font-weight="700" text-anchor="middle">Sync</text>
+<rect x="162" y="84" width="94" height="180" rx="16" fill="#0a1311" stroke="#36584f" stroke-width="3"/>
+<rect x="197" y="91" width="24" height="4" rx="2" fill="#36584f" stroke="none" stroke-width="0"/>
+<rect x="177" y="104" width="64" height="90" rx="9" fill="none" stroke="#c0d3ca" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="209" y="159" font-size="30" fill="#c0d3ca" font-weight="700" text-anchor="middle">?</text>
+<rect x="372" y="84" width="94" height="180" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="407" y="91" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<svg x="387" y="104" width="64" height="90" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<path d="M408.6 230l7.8 7.8l14.3 -16.9" fill="none" stroke="#a1e8c1" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="482" y="84" width="94" height="180" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="517" y="91" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<svg x="497" y="104" width="64" height="90" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<path d="M518.6 230l7.8 7.8l14.3 -16.9" fill="none" stroke="#a1e8c1" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="592" y="84" width="94" height="180" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="627" y="91" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<svg x="607" y="104" width="64" height="90" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<path d="M628.6 230l7.8 7.8l14.3 -16.9" fill="none" stroke="#a1e8c1" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

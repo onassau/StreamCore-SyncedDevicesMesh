@@ -4,12 +4,12 @@ The Metadata Companion is the design reference. Mesh v0.4.0-alpha reuses its nat
 
 <table><tr>
 <td align="center"><img src="images/welcome.webp" alt="Welcome step about sharing knowledge" width="200"><br><sub>What it does</sub></td>
-<td align="center"><img src="images/pairing.webp" alt="Pairing with fingerprint and QR code" width="200"><br><sub>Pair your devices</sub></td>
+<td align="center"><img src="images/pairing.webp" alt="Pairing by touch or code, with two trusted devices" width="200"><br><sub>Pair your devices</sub></td>
 <td align="center"><img src="images/sharing.webp" alt="Step that explains what is shared" width="200"><br><sub>What is shared</sub></td>
 <td align="center"><img src="images/dashboard.webp" alt="Dashboard with trusted devices" width="200"><br><sub>Dashboard</sub></td>
 </tr></table>
 
-Real app screens at v0.5.0-alpha with fictional devices. The pairing screen changed in v0.6.0-alpha; see [pairing](qr-pairing.md).
+Real app screens of v0.8.0 with fictional devices. See [pairing](qr-pairing.md).
 
 ## Five steps
 
