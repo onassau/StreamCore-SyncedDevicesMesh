@@ -11,7 +11,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
@@ -58,7 +57,7 @@ class MeshPresenceService : Service() {
     private var engine: MeshSyncEngine? = null
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val nl = Locale.getDefault().language == "nl"
+        val nl = MeshLanguage.apply { attach(this@MeshPresenceService) }.nl
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL,
             if (nl) "Kennissynchronisatie" else "Knowledge sync", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MeshActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
@@ -97,7 +96,7 @@ internal object LiveInvitation {
     private const val ID = 4101
     fun show(context: Context, grant: MeshHostGrant, label: String) {
         val host = grant.current() ?: return
-        val nl = Locale.getDefault().language == "nl"
+        val nl = MeshLanguage.apply { attach(context) }.nl
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, if (nl) "Uitnodigingen" else "Invitations", NotificationManager.IMPORTANCE_HIGH))
         val open = context.packageManager.getLaunchIntentForPackage(host.packageName) ?: return

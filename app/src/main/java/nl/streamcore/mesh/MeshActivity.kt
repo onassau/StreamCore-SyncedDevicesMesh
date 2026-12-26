@@ -3,7 +3,6 @@ package nl.streamcore.mesh
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import java.util.Locale
 
 class MeshActivity : ComponentActivity() {
     private var tap: TapController? = null
@@ -44,13 +43,14 @@ class MeshActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        MeshLanguage.attach(this)
         val membership = runCatching { DeviceMembership(this, transportKeys = runCatching { DeviceIdentity.openTransport() }.getOrNull()) }.getOrNull()
         membership?.let { discardRevokedDeltas(it, it.revokedPeers()) }
         if (membership != null) tap = TapController(this, membership) { peer -> vibrate(); afterPairing(); tapped.value = peer }
         if (membership?.peers()?.isNotEmpty() == true) MeshPresenceService.enableByDefault(this)
         MeshPresenceService.apply(this)
         setContent {
-            MeshExperience(this, membership, Locale.getDefault().language == "nl") { peers ->
+            MeshExperience(this, membership, MeshLanguage.nl) { peers ->
                 membership != null && discardRevokedDeltas(membership, peers)
             }
         }

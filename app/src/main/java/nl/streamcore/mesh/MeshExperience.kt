@@ -52,6 +52,7 @@ private val lightColors=lightColorScheme(
     background=Color(0xFFF6FAF6), surface=Color(0xFFF6FAF6), surfaceVariant=Color(0xFFE9EFEA), surfaceContainer=Color(0xFFFFFFFF),
     onSurface=Color(0xFF17271D), onBackground=Color(0xFF17271D), onSurfaceVariant=Color(0xFF43564A)
 )
+@Composable internal fun MeshTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) = MaterialTheme(colorScheme = if (dark) darkColors else lightColors, content = content)
 internal class MeshCopy(private val nl:Boolean){
     operator fun invoke(n:String,e:String)=if(nl)n else e
 }
@@ -69,7 +70,7 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
     fun openCore() { if (!activity.openCore()) status = t("StreamCore is niet geïnstalleerd.","StreamCore is not installed.") }
     val dark = when (theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
     BackHandler(enabled = step in 1..4) { go(step - 1) }
-    MaterialTheme(colorScheme = if (dark) darkColors else lightColors) {
+    MeshTheme(dark) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -169,6 +170,13 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     }
                                 }
                                 MeshSection(t("Voorkeuren","Preferences")) {
+                                    Text(t("Taal van de app","App language"), fontWeight = FontWeight.SemiBold)
+                                    listOf("nl" to "🇳🇱 Nederlands", "en" to "🇬🇧 English").forEach { (id,label) ->
+                                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.RadioButton) { MeshLanguage.choose(activity, id) }.testTag("language-" + id),
+                                            verticalAlignment = Alignment.CenterVertically) {
+                                            RadioButton(selected = MeshLanguage.nl == (id == "nl"), onClick = null, modifier = Modifier.padding(horizontal = 12.dp)); Text(label)
+                                        }
+                                    }
                                     Text(t("Weergave","Appearance"), fontWeight = FontWeight.SemiBold)
                                     listOf("system" to t("Systeem","System"), "light" to t("Licht","Light"), "dark" to t("Donker","Dark")).forEach { (id,label) ->
                                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.RadioButton) {
@@ -184,7 +192,7 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     MeshAction(t("Onboarding opnieuw bekijken","Review onboarding")) { go(0) }
                                 }
                                 MeshSection(t("Over & diagnostiek","About & diagnostics"), Icons.Default.Info) {
-                                    Text("Synced Devices Mesh · 0.7.0-alpha", style = MaterialTheme.typography.labelMedium)
+                                    Text("Synced Devices Mesh · 0.8.0-alpha", style = MaterialTheme.typography.labelMedium)
                                     Text(t("Metadata van films synchroniseert via het lokale netwerk.","Movie metadata synchronizes over the local network."))
                                     Text("IPTV, the way it should be. Powerful. No ads. No nonsense.")
                                 }
