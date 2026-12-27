@@ -4,9 +4,10 @@
 python3 tools/docs-check.py           fails when a README, a badge or a link is out of date (CI runs this)
 python3 tools/docs-check.py --write   writes the badges and the version tables from docs/versions.json
 
-docs/versions.json is the only place to change: the last signed release and the development version of the three apps.
-The development version of this app must be the one in app/build.gradle.kts. The file and this script are the same in
-the three repositories.
+docs/versions.json is the only place to change. StreamCore keeps the last signed release and the development version of
+every app. An add-on keeps both for itself, and only the last signed release of the other apps. The development version
+of this app must be the one in app/build.gradle.kts. This script is the same in the three repositories.
+docs/compatibility.md in StreamCore says up to which builds it was checked; the add-ons link to it.
 """
 import json
 import re
@@ -19,6 +20,9 @@ WORDS = {
     "en": ("App", "Signed release", "Development version", "Test build", "latest from develop", "Release", "Development"),
     "nl": ("App", "Ondertekende release", "Ontwikkelversie", "Testbuild", "nieuwste van develop", "Release", "Development"),
 }
+CORE = "nl.streamcore"
+MATRIX = "docs/compatibility.md"
+ELSEWHERE = {"en": "see its develop branch", "nl": "zie de develop-branch"}
 TABLE = re.compile(r"<!-- versions -->\n.*?<!-- /versions -->", re.S)
 problems = []
 
@@ -39,8 +43,9 @@ def table(apps, language):
     w = WORDS[language]
     rows = [f"| {w[0]} | {w[1]} | {w[2]} | {w[3]} |", "| --- | --- | --- | --- |"]
     for a in apps:
-        url, (rv, rb), (dv, db) = f"{GITHUB}/{a['repository']}", a["release"], a["development"]
-        rows.append(f"| [{a['name']}]({url}/tree/develop) | [v{rv} (build {rb})]({url}/releases/tag/v{rv}) | **v{dv} (build {db})** | [{w[4]}]({url}/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |")
+        url, (rv, rb) = f"{GITHUB}/{a['repository']}", a["release"]
+        development = "**v{} (build {})**".format(*a["development"]) if "development" in a else f"[{ELSEWHERE[language]}]({url}/tree/develop#versions)"
+        rows.append(f"| [{a['name']}]({url}/tree/develop) | [v{rv} (build {rb})]({url}/releases/tag/v{rv}) | {development} | [{w[4]}]({url}/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |")
     return "<!-- versions -->\n" + "\n".join(rows) + "\n<!-- /versions -->"
 
 
@@ -77,6 +82,25 @@ def pictures(path):
             problems.append(f"{path.relative_to(ROOT)}: the section with {name} has no drawing from docs/diagrams/tour")
 
 
+def matrix(apps, own):
+    """The overview in StreamCore was looked at for every newer build; the add-ons only link to it."""
+    if own["package"] != CORE:
+        for a in apps:
+            if a is not own and "development" in a:
+                problems.append(f"docs/versions.json: name only the signed release of {a['name']}; its development version is in its own repository")
+        if f"{GITHUB}/StreamCore/blob/develop/{MATRIX}" not in (ROOT / "README.md").read_text(encoding="utf-8"):
+            problems.append(f"README.md: no link to {MATRIX} of StreamCore")
+        return
+    line = next((x for x in (ROOT / MATRIX).read_text(encoding="utf-8").splitlines() if x.startswith("**Checked up to:**")), "")
+    for a in apps:
+        newest = max(a["release"][1], a["development"][1])
+        if f"{a['name']} build {newest} " not in line.replace(".", " "):
+            problems.append(f"{MATRIX}: not checked up to {a['name']} build {newest}; look at the contract, then update the page")
+    for path, _ in readmes():
+        if "compatibility.md" not in path.read_text(encoding="utf-8"):
+            problems.append(f"{path.relative_to(ROOT)}: no link to {MATRIX}")
+
+
 def main():
     write = "--write" in sys.argv
     apps = json.loads((ROOT / "docs/versions.json").read_text(encoding="utf-8"))["apps"]
@@ -86,6 +110,7 @@ def main():
     built = [re.search(r'versionName\s*=\s*"([^"]+)"', gradle)[1], int(re.search(r"versionCode\s*=\s*(\d+)", gradle)[1])]
     if own["development"] != built:
         problems.append(f"docs/versions.json says {own['development']}, app/build.gradle.kts says {built}")
+    matrix(apps, own)
     wanted = {ROOT / "docs/badges/release.svg": badge("Release", *own["release"], "#28699c"), ROOT / "docs/badges/development.svg": badge("Development", *own["development"], "#8a5a00")}
     for path, language in readmes():
         text = path.read_text(encoding="utf-8")
