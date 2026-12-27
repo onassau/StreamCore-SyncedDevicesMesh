@@ -1,6 +1,6 @@
 {
   "apps": [
-    {"name": "StreamCore", "repository": "StreamCore", "package": "nl.streamcore", "release": ["0.8.1", 113], "development": ["0.8.2", 114]},
+    {"name": "StreamCore", "repository": "StreamCore", "package": "nl.streamcore", "release": ["0.8.1", 113], "development": ["0.8.3", 115]},
     {"name": "Metadata Companion", "repository": "StreamCore-MetadataCompanion", "package": "nl.streamcore.metadata.tmdb", "release": ["0.8.1", 22], "development": ["0.8.1", 22]},
     {"name": "Synced Devices Mesh", "repository": "StreamCore-SyncedDevicesMesh", "package": "nl.streamcore.mesh", "release": ["0.8.1", 22], "development": ["0.8.1", 22]}
   ]
