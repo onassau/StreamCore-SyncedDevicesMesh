@@ -101,7 +101,7 @@ Mesh has no catalog of its own. It keeps the keys, the queue and the connection;
 
 ![Tested, then signed after approval by the owner, then an update for your installed app.](docs/diagrams/tour/versions.svg)
 
-A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. All test builds have [the same test signature](docs/release-process.md#test-builds), so a newer one installs over an older one and keeps your pairings. It does not install over the release, which has another signature. An older test build with a temporary signature has to be removed once. Removing the installed app also deletes its local data.
+A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. All test builds have [the same test signature](docs/release-process.md#test-builds), so a newer one installs over an older one and keeps your pairings. It installs as a separate app, **Synced Devices Mesh Test**, next to the release, and starts empty: pair your devices there and choose it in StreamCore under Add-ons. An older test build with a temporary signature has to be removed once. Removing the installed app also deletes its local data.
 
 **Latest signed release: v0.8.1 (build 22), 26 December 2026.** Signing, certificate check, emulator upgrade from v0.8.0 and security scans succeeded. Synchronizing and swiping are tested with two emulators; [Wi-Fi and touch pairing between physical devices still have to be confirmed](docs/bundle-sync.md#what-is-proven). [Release notes](docs/releases/v0.8.1.md) · [All releases](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases)
 

@@ -73,7 +73,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/apksigner" verify "$apk"
           badging=$("$tools/aapt" dump badging "$apk")
-          grep -q "^package: name='nl.streamcore.mesh' " <<< "$badging"
+          grep -q "^package: name='nl.streamcore.mesh.uat' " <<< "$badging"
           build_label=$(printf '%s\n' "$badging" | python3 tools/apk-version.py --build-label)
           mkdir -p dist
           cp "$apk" "dist/StreamCore-SyncedDevicesMesh-v$build_label-debug.apk"

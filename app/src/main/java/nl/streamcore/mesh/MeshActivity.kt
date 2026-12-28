@@ -35,8 +35,9 @@ class MeshActivity : ComponentActivity() {
     }.getOrDefault(false)
 
     internal fun openCore(): Boolean = runCatching {
-        val intent = packageManager.getLaunchIntentForPackage("nl.streamcore")
-            ?: packageManager.getLaunchIntentForPackage("nl.streamcore.uat") ?: return@runCatching false
+        // A test build belongs to StreamCore Test first, the release to StreamCore.
+        val hosts = listOf("nl.streamcore", "nl.streamcore.uat").let { if (packageName.endsWith(".uat")) it.reversed() else it }
+        val intent = hosts.firstNotNullOfOrNull(packageManager::getLaunchIntentForPackage) ?: return@runCatching false
         startActivity(intent)
         true
     }.getOrDefault(false)
