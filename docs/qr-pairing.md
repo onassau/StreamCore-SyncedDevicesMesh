@@ -25,7 +25,7 @@ The code holds the invitation, a one-time secret and the local address of the de
 
 - "Always available" switches on with the first pairing, unless you chose otherwise. Android then shows a permanent notification.
 - Revoking stays local and immediate. Holding a revoked device against this one again is a new approval.
-- A test build has its own signature. Reinstalling removes the pairing, so pair again.
+- A test build is a separate app next to the release, with its own pairings, so pair again there. A newer test build over an older one keeps it.
 
 ## What is proven
 

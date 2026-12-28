@@ -33,3 +33,12 @@ The same public fingerprint stands in both workflows. Signing stops when the env
 The key belongs to Mesh only. Never create a replacement: Android refuses updates from another signer. StreamCore and MetadataCompanion have their own keys on purpose; see [trust between the apps](host-ipc-pilot.md).
 
 The files in `.github/rulesets/` describe the protection of `develop`, `release/*`, working branches and tags. GitHub does not apply them by itself; they are imported in Settings → Rules. The existing ruleset `Mesh integration` protects `main`.
+
+## Test builds
+
+Every repository has one key for its test builds, apart from the release key. Android CI signs the debug APK with it, so a newer test build installs over an older one and keeps its data.
+
+- The key is the repository secret `TEST_SIGNING_KEYSTORE_B64`. Its certificate is pinned in `tools/test-signing-certificate.txt`, and another key stops the build.
+- Without the secret, as in a fork or a Dependabot run, the APK has a temporary signature and the run shows a warning. Such a build does not install over another one.
+- The secret is available to every workflow run on a branch of this repository. It must therefore never sign a release, and the release key never signs a test build.
+- When the key is lost or leaked, make a new one, replace the secret and the certificate, and remove the installed test app once.

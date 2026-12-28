@@ -15,6 +15,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
+        // Installs next to the signed release, like StreamCore Test: trying a build must not cost the pairings.
+        debug { applicationIdSuffix = ".uat" }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
