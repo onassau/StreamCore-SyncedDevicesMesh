@@ -1,6 +1,6 @@
 # Continuous security
 
-Source/history and artifact scanning use the existing StreamCore checksum-pinned security engine and synthetic fixtures. A read-only scheduled audit scans newly available workflow logs. No real credentials or signing material in CI. The action allowlist below is a documented pin inventory, not an assertion that repository settings already enforce it.
+Source/history and artifact scanning use the existing StreamCore checksum-pinned security engine and synthetic fixtures. A read-only scheduled audit scans newly available workflow logs. No real credentials or release signing material in CI; the [test key](release-process.md#test-builds) signs test builds only. The action allowlist below is a documented pin inventory, not an assertion that repository settings already enforce it.
 
 The StreamCore entry is the reusable two-device workflow from the Core repository, pinned to one reviewed commit; update it together with `core_ref` in `core-e2e.yml`.
 
