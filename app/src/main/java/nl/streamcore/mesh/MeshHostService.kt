@@ -111,10 +111,13 @@ class MeshHostService : Service() {
                 }
                 MeshIpcContract.LIVE_CLOSE -> { fields("room"); engine.live.close(room()); "OK" }
                 else -> {
-                    fields("ref", "targets")
+                    // An older StreamCore does not send a priority.
+                    val ranked = data.containsKey("priority")
+                    if (ranked) fields("ref", "targets", "priority") else fields("ref", "targets")
+                    val priority = if (ranked) data.getInt("priority", -1).also { require(it in 0..MeshIpcContract.MAX_PRIORITY) } else 0
                     val targets = requireNotNull(data.getStringArrayList("targets"))
                     require(targets.size <= 64 && targets.all(alias::matches))
-                    val rows = engine.request(ref(), targets.toSet())
+                    val rows = engine.request(ref(), targets.toSet(), priority)
                     if (rows == null) "NO_DEVICE" else { hold(engine); body.putStringArrayList("devices", ArrayList(rows)); "OK" }
                 }
             }
