@@ -40,7 +40,7 @@ jobs:
           notes="docs/releases/$tag.md"
           test -f "$notes"
           [[ "$(head -n 1 "$notes")" == "# StreamCore-SyncedDevicesMesh $tag "* ]]
-          for workflow in android.yml core-e2e.yml; do
+          for workflow in android.yml core-e2e.yml ecosystem-gate.yml; do
             count=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs" -f head_sha="$commit" -f branch="$branch" -f event=push -f status=success --jq '.total_count')
             test "$count" -gt 0 || { echo "Missing successful same-commit $workflow run."; exit 1; }
           done
