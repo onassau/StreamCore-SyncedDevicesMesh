@@ -10,7 +10,7 @@ Same branch and release flow as [StreamCore](https://github.com/onassau/StreamCo
 
 1. On `develop`: `versionName` and a higher `versionCode` in `app/build.gradle.kts`, and `docs/releases/v<versionName>.md`. Its first line is the release title: `# StreamCore-SyncedDevicesMesh v<versionName> — <subject>`. A version with a suffix, such as `-alpha`, becomes a pre-release.
 2. Create `release/v<versionName>` from verified `develop`, with the history of `main` included. The name must match `versionName` exactly.
-3. Wait until **Android CI** and **Core and Mesh end-to-end** are green as push runs on that branch.
+3. Wait until **Android CI**, **Core and Mesh end-to-end** and **Ecosystem Integration Gate** are green as push runs on that branch. The [Ecosystem Integration Gate](https://github.com/onassau/StreamCore/blob/develop/docs/ecosystem-gate.md) tests this app together with the versions of the other three that would be published now.
 4. Optional: run **Signed preview APK** on the release branch. It delivers the signed APK as an artifact for a test on real devices and publishes nothing.
 5. Run **Signed release APK** on the release branch, tick the confirmation, and approve the `mesh-signing` environment after checking branch and commit. The tag and the GitHub release appear only after signing, certificate check, installation test and scans.
 6. Merge the release branch into `main` by PR, then bring `main` back into `develop` by PR. Never move the tag.
