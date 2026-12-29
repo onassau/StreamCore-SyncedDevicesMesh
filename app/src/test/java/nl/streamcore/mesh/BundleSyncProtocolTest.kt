@@ -38,7 +38,7 @@ class BundleSyncProtocolTest {
             if (e.confirmed) Provenance.HUMAN_CONFIRMATION else Provenance.LOCAL_ANALYSIS, 1, 1000)), signer.private)
     }, { o, l -> o.attestation.claim.signer == id(peer) && ScopedObservationCrypto.verify(o, peer.public, l, household, 10) })
 
-    private fun exchange(a: Core, b: Core, refsA: List<String> = listOf("r1"), refsB: List<String> = emptyList(),
+    private fun exchange(a: Core, b: Core, refsA: List<String> = listOf("r1"), refsB: List<String> = emptyList(), turns: BundleTurns = BundleTurns.of(refsA),
         trustA: SessionTrust = trust(keys[0], keys[1]), trustB: SessionTrust = trust(keys[1], keys[0]), corrupt: ((ByteArray) -> ByteArray)? = null): Pair<Map<String, List<SyncState>>, Throwable?> {
         val aIn = PipedInputStream(1 shl 16); val bIn = PipedInputStream(1 shl 16)
         val aOut = PipedOutputStream(bIn); val bOut = PipedOutputStream(aIn)
@@ -49,8 +49,8 @@ class BundleSyncProtocolTest {
         }
         val states = java.util.Collections.synchronizedMap(linkedMapOf<String, MutableList<SyncState>>())
         val pool = Executors.newFixedThreadPool(2)
-        val first = pool.submit<Throwable?> { runCatching { BundleSyncProtocol.run(aIn, out, true, id(keys[0]), id(keys[1]), a, trustA, refsA) { r, s -> states.getOrPut(r) { mutableListOf() }.add(s) } }.exceptionOrNull().also { aOut.close() } }
-        val second = pool.submit<Throwable?> { runCatching { BundleSyncProtocol.run(bIn, bOut, false, id(keys[1]), id(keys[0]), b, trustB, refsB) { r, s -> states.getOrPut(r) { mutableListOf() }.add(s) } }.exceptionOrNull().also { bOut.close() } }
+        val first = pool.submit<Throwable?> { runCatching { BundleSyncProtocol.run(aIn, out, true, id(keys[0]), id(keys[1]), a, trustA, turns) { r, s -> states.getOrPut(r) { mutableListOf() }.add(s) } }.exceptionOrNull().also { aOut.close() } }
+        val second = pool.submit<Throwable?> { runCatching { BundleSyncProtocol.run(bIn, bOut, false, id(keys[1]), id(keys[0]), b, trustB, BundleTurns.of(refsB)) { r, s -> states.getOrPut(r) { mutableListOf() }.add(s) } }.exceptionOrNull().also { bOut.close() } }
         try { val x = first.get(20, TimeUnit.SECONDS); val y = second.get(20, TimeUnit.SECONDS); return states to (y ?: x) } finally { pool.shutdownNow() }
     }
     private val film = "provider-a" to "nl | film"; private val variant = "provider-a" to "en | film"
@@ -135,9 +135,19 @@ class BundleSyncProtocolTest {
     @Test fun anotherSessionVersionIsNamedInsteadOfWaitingForever() {
         for (client in listOf(true, false)) {
             val hello = ByteArrayOutputStream().also { DataOutputStream(it).apply { writeInt(0x53434231); writeByte(1); write(ByteArray(32)) } }.toByteArray()
-            val error = runCatching { BundleSyncProtocol.run(hello.inputStream(), ByteArrayOutputStream(), client, id(keys[0]), id(keys[1]), Core(emptySet()), trust(keys[0], keys[1]), listOf("r")) { _, _ -> } }.exceptionOrNull()
+            val error = runCatching { BundleSyncProtocol.run(hello.inputStream(), ByteArrayOutputStream(), client, id(keys[0]), id(keys[1]), Core(emptySet()), trust(keys[0], keys[1]), BundleTurns.of(listOf("r"))) { _, _ -> } }.exceptionOrNull()
             assertTrue("$error", error is IncompatiblePeer)
         }
+    }
+    /** The number of bundles is announced first; which ones they are is decided at each turn. */
+    @Test fun somethingUrgentTakesTheNextTurnAndAnEmptyTurnIsHarmless() {
+        val waiting = ArrayDeque(listOf("slow-1", "slow-2", "slow-3")); var turn = 0
+        val turns = object : BundleTurns { override fun size() = 4
+            override fun next(): String? { if (turn++ == 1) waiting.addFirst("urgent"); if (turn == 4) return null; return waiting.removeFirst() } }
+        val a = Core(setOf(film), mapOf(film to true)); val b = Core(setOf(film), mapOf(film to true))
+        val (states, error) = exchange(a, b, refsB = listOf("back"), turns = turns)
+        assertNull(error); assertEquals(listOf("slow-1", "urgent", "slow-2"), states.keys.filter { it != "back" })
+        assertEquals(3, b.received.size); assertEquals("The other direction still works after it", SyncState.APPLIED, states["back"]!!.last())
     }
     @Test fun tokensDifferPerBundleAndSession() {
         val seen = mutableSetOf<String>()

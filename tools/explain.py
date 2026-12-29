@@ -149,6 +149,20 @@ def away(name):
     Picture("A device that is away gets it later", "The request waits on your device, is sent when the other device returns, and is done when that device confirms.", 306).steps([("Away", wait, ["the request waits", "on your device"]), ("Back", back, ["sent as soon as", "both are active"]), ("Confirmed", done, ["done only when", "it was applied"])]).save(name)
 
 
+def first(name):
+    p = Picture("A question goes first", "Before, the question Watch here waited behind a long synchronization. Now it goes first and the synchronization goes on after it.", 330)
+    p.two("Before", "Now")
+    def pile(x, y, w, label):
+        p.rect(x, y, w, 40, 10, CARD).text(x + w / 2, y + 27, label, 18, SOFT, False)
+    def ask(x, y, w):
+        p.rect(x, y, w, 46, 12, GOLD, GOLD).path(f"M{x + 20:g} {y + 13:g}l16 10l-16 10z", BG, 3, BG).text(x + w / 2 + 14, y + 31, "Watch here?", 21, BG)
+    for i in range(3): pile(42, 88 + i * 50, 254, "synchronization")
+    ask(42, 242, 254)
+    ask(419, 88, 259)
+    for i in range(3): pile(419, 146 + i * 50, 259, "synchronization")
+    p.save(name)
+
+
 def privacy(name):
     p = Picture("What is shared and what is not", "Shared: film recognition, description and artwork, only for a film that both devices have. Never shared: addresses, passwords, profiles and history.", 336).two("Shared, encrypted", "Never shared", (18, 300, 382, 320))
     for i, v in enumerate(("Which film it is", "Description", "Poster and picture")): p.pill(40, 90 + i * 50, 256, v, size=19).check(62, 109 + i * 50, .9)
@@ -175,6 +189,6 @@ def roadmap(name):
     p.save(name)
 
 
-once("once"); pair("pair"); swipe("swipe"); away("away"); privacy("privacy"); flow("flow"); roadmap("roadmap")
+once("once"); pair("pair"); swipe("swipe"); away("away"); first("first"); privacy("privacy"); flow("flow"); roadmap("roadmap")
 start("start", "Three steps to connected devices", "Install Mesh next to StreamCore on every device, pair them once, and press synchronize on a film.", ("Install", "On every device,", "with StreamCore"), ("Pair", "Touch, or", "scan one code"), ("Share", "Press sync", "on a film"))
 versions("versions", "How a version reaches you", "Every change is tested, then signed after the owner approves, and then offered as a download that updates the installed app.", ("Tested", "Test build", "from develop"), ("Signed", "After approval", "by the owner"), ("Yours", "Updates your", "installed app"))

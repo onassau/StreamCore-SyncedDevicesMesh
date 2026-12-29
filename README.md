@@ -60,7 +60,13 @@ The request waits on your device and goes out when the other one is back. It cou
 
 ![The request waits, is sent when the device is back, and is done after its confirmation.](docs/diagrams/tour/away.svg)
 
-[Delivery and recovery](docs/bundle-sync.md)
+### A question does not stand in line
+
+Send a film to the tablet while your devices are still exchanging a whole catalog, and the tablet asks **Watch here?** right away. The rest goes on after it. A device that is switched off holds nobody up either.
+
+![Before, the question waited behind the long synchronization; now it goes first.](docs/diagrams/tour/first.svg)
+
+[Delivery and recovery](docs/bundle-sync.md#what-goes-first)
 
 <img src="docs/images/showcase/privacy.webp" alt="Only what you both already have. The page that explains what is shared, and the trusted devices." width="100%">
 
@@ -96,7 +102,7 @@ Mesh has no catalog of its own. It keeps the keys, the queue and the connection;
 | --- | --- | --- | --- |
 | [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.8.1 (build 113)](https://github.com/onassau/StreamCore/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore/tree/develop#versions) | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 | [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop#versions) | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) | **v0.8.1 (build 22)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) | **v0.8.2 (build 23)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 <!-- /versions -->
 
 ![Tested, then signed after approval by the owner, then an update for your installed app.](docs/diagrams/tour/versions.svg)
@@ -120,6 +126,7 @@ First tests between physical devices, then series and sharing without the button
 
 | Version | Result |
 | --- | --- |
+| 0.8.2 (development) | A question such as "Watch here?" goes first, also during a long synchronization |
 | 0.8.1 | Download of about 3 MB instead of 22 |
 | 0.8.0 | First signed release; pairing with StreamCore in one step; Dutch and English |
 | 0.7.0-alpha | Live rooms: a lasting encrypted connection, used to swipe together |

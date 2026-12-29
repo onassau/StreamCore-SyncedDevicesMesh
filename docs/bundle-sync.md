@@ -8,7 +8,7 @@ StreamCore asks for the synchronization of one bundle with an opaque reference. 
 
 ## Stored data
 
-`mesh_outbound_v1` holds the reference, device, state, attempt count and times. Nothing else. StreamCore resolves the reference again at every attempt, so changed metadata is never sent from an old copy. The queue keeps 256 references for at most 30 days.
+`mesh_outbound_v1` holds the reference, device, state, attempt count, times and priority. Nothing else. StreamCore resolves the reference again at every attempt, so changed metadata is never sent from an old copy. The queue keeps 256 references for at most 30 days; when it is full, the least urgent and oldest go first.
 
 ## Session SCB2
 
@@ -22,9 +22,39 @@ StreamCore asks for the synchronization of one bundle with an opaque reference. 
 
 Then the roles change, so the device that connects also collects what was waiting for it. One session carries at most eight bundles of 64 items. Trust is checked again before each step. A record from another session, bundle or direction does not verify.
 
+## What goes first
+
+![Before, the question waited behind the long synchronization; now it goes first](diagrams/tour/first.svg)
+
+Until v0.8.1 everything left in the order in which it was asked. A question that somebody waits for, such as "Watch here?", stood behind every bundle that was already waiting for that device. Since v0.8.2 (build 23) StreamCore can give a request a priority, and does so from its build 142:
+
+| Priority | Meant for |
+| --- | --- |
+| 2 | Somebody waits now: a question to another device, and the reply |
+| 1 | Somebody pressed a button for one title |
+| 0 | The background, such as automatic batches. Also every request of a StreamCore that names no priority |
+
+Mesh does not know what a request is about; it only sees the number. Three things follow from it:
+
+1. **The next turn is for the most urgent one.** A session announces how many bundles come, but chooses each one at its turn.
+2. **A session in progress is no obstacle.** For a priority above 0 a second connection to the same device is made, which carries only what is urgent. Two sessions never hold the same bundle. This also goes before an open live room that is still waiting for that device.
+3. **Looking for the device is brisk, but not endless.** For two minutes after the request the device is looked for every three seconds instead of every ten to 45. After that the ordinary rhythm applies, so a device that is away does not cost battery. A failed attempt is repeated after 15 seconds; after eight failures the ordinary delay applies.
+
+Every device has its own queue and its own sessions, so a device that is off or does not answer does not hold up the others.
+
+The session between two devices did not change. A device with an older Mesh receives a question just as fast; it only sends its own in the old order.
+
+| Measured on one emulator with two complete engines, 29 December 2026 | v0.8.1 | v0.8.2 |
+| --- | --- | --- |
+| Nothing else waits | 1.6 s | – |
+| Behind 20 bundles that each take the other device a second | 38 s | 1.6–3.8 s |
+| A third device has 20 bundles waiting and does not answer | 3.9 s | 1.6–3.8 s |
+
+These times say something about the order, not about your Wi-Fi.
+
 ## States
 
-`PLANNED`, `WAITING`, `ACTIVE`, `SENT`, `APPLIED`, `SAME`, `NO_MATCH`, `NO_KNOWLEDGE`, `CONFLICT`. `SENT` means delivered to the transport. Only `APPLIED` and `SAME` are success. An interrupted session, a stopped process or an unavailable StreamCore returns the bundle to `WAITING` with a delay from 15 seconds up to two minutes. `FAILED` means that the devices run different session versions; update both.
+`PLANNED`, `WAITING`, `ACTIVE`, `SENT`, `APPLIED`, `SAME`, `NO_MATCH`, `NO_KNOWLEDGE`, `CONFLICT`. `SENT` means delivered to the transport. Only `APPLIED` and `SAME` are success. An interrupted session, a stopped process or an unavailable StreamCore returns the bundle to `WAITING` with a delay from 15 seconds up to two minutes. When StreamCore asks again while an earlier version is on its way, the result of that one does not count and the new one is still delivered. `FAILED` means that the devices run different session versions; update both.
 
 ## When it runs
 
@@ -49,6 +79,7 @@ StreamCore is pinned by its current signer and confirmed by the user. Grants fro
 | Behavior | Proof |
 | --- | --- |
 | Scope, signatures, replay, revocation, commit confirmation | JVM tests with two protocol endpoints |
+| Order of urgent requests, during sending, receiving and with a silent third device | Device tests with two complete engines |
 | TLS, trust, queue, restart, offline delivery | Device tests with two complete engines and separate keys |
 | Both real apps on two isolated devices | StreamCore workflow **Core and Mesh end-to-end** |
 | Wi-Fi discovery between physical devices, and NFC touch | **Not proven** |
