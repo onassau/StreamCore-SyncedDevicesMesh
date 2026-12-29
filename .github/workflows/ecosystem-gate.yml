@@ -12,6 +12,6 @@ permissions:
   contents: read
 jobs:
   gate:
-    uses: onassau/streamcore/.github/workflows/ecosystem-gate.yml@d49b4e7b90a48d6f1682de9518558941c02d7453
+    uses: onassau/streamcore/.github/workflows/ecosystem-gate.yml@f7925043d74ebe1de82249a1f5435e5f6ed2e154
     with:
       mesh_ref: ${{ github.event.pull_request.head.sha || github.sha }}
