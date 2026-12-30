@@ -10,7 +10,7 @@ android {
         applicationId = "nl.streamcore.mesh"
         minSdk = 29
         targetSdk = 35
-        versionCode = 23
+        versionCode = 24
         versionName = "0.8.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

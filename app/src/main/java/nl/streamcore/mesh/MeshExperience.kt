@@ -67,6 +67,7 @@ internal class MeshCopy(private val nl:Boolean){
 internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership?, nl: Boolean, discard: (List<String>) -> Boolean) {
     val t = MeshCopy(nl)
     val prefs = remember { activity.getSharedPreferences("mesh_experience_v1", Context.MODE_PRIVATE) }
+    val version = remember { activity.packageManager.getPackageInfo(activity.packageName, 0).let { it.versionName + " · build " + it.longVersionCode } }
     var step by rememberSaveable { mutableIntStateOf(prefs.getInt("step", 0).coerceIn(0, 5)) }
     var theme by rememberSaveable { mutableStateOf(prefs.getString("theme", "system") ?: "system") }
     var peers by remember { mutableStateOf(membership?.peers().orEmpty()) }
@@ -85,6 +86,7 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text("StreamCore", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text("Synced Devices Mesh", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(t("Versie ","Version ") + version, Modifier.testTag("app-version"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = activity::finish) { Icon(Icons.Default.Close, t("Sluiten","Close")) }
                 }
@@ -197,7 +199,7 @@ internal fun MeshExperience(activity: MeshActivity, membership: DeviceMembership
                                     MeshAction(t("Onboarding opnieuw bekijken","Review onboarding")) { go(0) }
                                 }
                                 MeshSection(t("Over & diagnostiek","About & diagnostics"), Icons.Default.Info) {
-                                    Text("Synced Devices Mesh · " + remember { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName.orEmpty() }, style = MaterialTheme.typography.labelMedium)
+                                    Text("Synced Devices Mesh · " + version, style = MaterialTheme.typography.labelMedium)
                                     Text(t("Metadata van films synchroniseert via het lokale netwerk.","Movie metadata synchronizes over the local network."))
                                     Text("IPTV, the way it should be. Powerful. No ads. No nonsense.")
                                 }

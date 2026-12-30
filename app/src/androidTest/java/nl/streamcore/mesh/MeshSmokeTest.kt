@@ -1,5 +1,7 @@
 package nl.streamcore.mesh
 
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -16,6 +18,9 @@ class MeshSmokeTest {
     @Test fun foundationAndPlatformCrypto() {
         val nl = Locale.getDefault().language == "nl"
         compose.onNodeWithText(if (nl) "Samen sneller verrijken" else "Enrich faster together").assertExists()
+        // Version and build stand at the top of every page, the way StreamCore shows them.
+        val own = compose.activity.packageManager.getPackageInfo(compose.activity.packageName, 0)
+        compose.onNodeWithTag("app-version").assertIsDisplayed().assertTextContains("${own.versionName} · build ${own.longVersionCode}", substring = true)
         repeat(5) { compose.onNodeWithTag("onboarding-next").performClick() }
         compose.onNodeWithText(if (nl) "Overzicht" else "Overview").assertExists()
         compose.onNodeWithText(if (nl) "Geen apparaten gekoppeld" else "No devices paired").assertExists()
