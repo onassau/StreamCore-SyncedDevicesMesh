@@ -1,0 +1,33 @@
+name: Dependency graph
+# GitHub cannot read the libraries of a Gradle project by itself, so without this it
+# never warns about a leak in one. Only what ships in the app is sent. Alerts follow
+# the default branch; develop shows early whether this still works.
+on:
+  push:
+    branches: [main, develop]
+    paths: ['**/*.gradle.kts', '*.gradle.kts', gradle.properties, '.github/workflows/dependency-graph.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # needed to send the list; the code is not changed
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: '8.9'
+          dependency-graph: generate-and-submit
+          dependency-graph-continue-on-failure: false
+          dependency-graph-include-configurations: releaseRuntimeClasspath
+      - name: List the libraries that ship in the app
+        run: gradle --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath

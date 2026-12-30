@@ -32,7 +32,7 @@ The same public fingerprint stands in both workflows. Signing stops when the env
 
 The key belongs to Mesh only. Never create a replacement: Android refuses updates from another signer. StreamCore and MetadataCompanion have their own keys on purpose; see [trust between the apps](host-ipc-pilot.md).
 
-The files in `.github/rulesets/` describe the protection of `develop`, `release/*`, working branches and tags. GitHub does not apply them by itself; they are imported in Settings → Rules. The existing ruleset `Mesh integration` protects `main`.
+The files in `.github/rulesets/` describe the protection of `develop`, `release/*`, working branches and tags. GitHub does not apply them by itself; they are imported in Settings → Rules. The existing ruleset `Mesh integration` protects `main`. Since 30 December 2026 the ruleset `Mesh integration and release` protects `main`, `develop` and `release/*` together, and the file does the same.
 
 ## Test builds
 
