@@ -1,0 +1,16 @@
+# Security updates only (owner decision, 30 December 2026). A limit of 0 turns the
+# ordinary version updates off; security updates are not affected by it. They also
+# need the switch "Dependabot security updates" in the repository settings.
+# Ordinary updates are done by hand, once per version: see docs/branches.md.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0

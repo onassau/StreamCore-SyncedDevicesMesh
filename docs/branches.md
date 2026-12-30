@@ -18,6 +18,18 @@ All four repositories use the same names. The source is [branch names in StreamC
 - A release branch is the one exception: it carries the version only, without a topic. The signing workflow compares its name with `versionName` and stops on anything else.
 - An automatically assigned name such as `claude/project-thread-xxxx` is not a name for our branches. A tool or AI session that starts on one makes a branch from `develop` with a name from the table before its first push, and opens the pull request from there.
 
+## Updates of building blocks — owner decision, 30 December 2026
+
+The same in all four repositories; the full text is [in StreamCore](https://github.com/onassau/StreamCore/blob/develop/docs/branches.md#updates-of-building-blocks--owner-decision-30-december-2026).
+
+- Dependabot is there for security leaks only. The [dependency graph workflow](../.github/workflows/dependency-graph.yml) tells GitHub which libraries ship in the app.
+- Ordinary updates are done by hand, once per version, on one branch such as `chore/v0.9.4-updates`, tested with all four apps.
+- GitHub deletes a branch after its merge. `main`, `develop` and `release/*` are protected by a ruleset.
+
+## For your own fork
+
+A fork gets the files, not the switches on GitHub: Actions, rulesets, automatic deletion, security warnings and signing keys. Follow [the list in StreamCore](https://github.com/onassau/StreamCore/blob/develop/docs/branches.md#for-your-own-fork), and import the rulesets from `.github/rulesets/` before you turn on automatic deletion.
+
 ## Refs
 
 | Ref | Purpose and rule |
