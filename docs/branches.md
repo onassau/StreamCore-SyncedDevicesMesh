@@ -2,11 +2,29 @@
 
 Owner-requested 24 December 2026. Mesh follows the [StreamCore branch strategy](https://github.com/onassau/StreamCore/blob/develop/docs/branches.md), like MetadataCompanion.
 
+## Branch names — confirmed by the owner, 30 December 2026
+
+All four repositories use the same names. The source is [branch names in StreamCore](https://github.com/onassau/StreamCore/blob/develop/docs/branches.md#branch-names--confirmed-by-the-owner-30-december-2026).
+
+| Kind of work | Branch name | Example |
+| --- | --- | --- |
+| New or changed function | `feature/vX.Y.Z-topic` | `feature/v0.9.5-search-suggestions` |
+| Bounded correction | `fix/vX.Y.Z-topic` | `fix/v0.9.3-import-message` |
+| Documentation, architecture, infrastructure or CI | `chore/topic` | `chore/branch-names` |
+| Release candidate | `release/vX.Y.Z` | `release/v0.9.3` |
+
+- `X.Y.Z` is the version the work is meant for, with dots, because each part can have two digits: `v0.6.19` cannot be read as `v0.61.9`. The topic names the feature set, in lowercase with hyphens.
+- Branches from before this decision keep their names, such as `feature/v065-catalog-time-machine` without dots.
+- A release branch is the one exception: it carries the version only, without a topic. The signing workflow compares its name with `versionName` and stops on anything else.
+- An automatically assigned name such as `claude/project-thread-xxxx` is not a name for our branches. A tool or AI session that starts on one makes a branch from `develop` with a name from the table before its first push, and opens the pull request from there.
+
+## Refs
+
 | Ref | Purpose and rule |
 | --- | --- |
 | `main` | Default branch and release line. Receives reviewed releases and governance changes by PR. No direct feature work. |
 | `develop` | Integrated, technically verified development line. Every increment lands here by PR. |
-| `feature/v000-topic`, `fix/*`, `chore/*` | One bounded change, started from verified `develop`, PR to `develop`. |
+| `feature/vX.Y.Z-topic`, `fix/*`, `chore/*` | One bounded change, started from verified `develop`, PR to `develop`. |
 | `release/vX.Y.Z` | Reviewed candidate cut from `develop` with `main` history included; PR to `main` after publication. |
 
 - Merge with a merge commit after `Android CI required gates` is green. Green CI is not physical acceptance and not approval to publish.
