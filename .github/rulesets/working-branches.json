@@ -8,7 +8,6 @@
       "include": [
         "refs/heads/feature/*",
         "refs/heads/fix/*",
-        "refs/heads/hotfix/*",
         "refs/heads/chore/*",
         "refs/heads/experiment/*"
       ]
