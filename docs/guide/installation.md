@@ -16,7 +16,7 @@ You do this once on every device. After that your devices find each other.
 
 Do this on each device.
 
-1. Open [Synced Devices Mesh v0.8.1](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) and download the app under **Assets**.
+1. Open [Synced Devices Mesh v0.8.2](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.2) and download the app under **Assets**.
 2. Open the file. If Android asks, allow your browser or file manager to install apps.
 3. Open Mesh and [pair the device](../features/pairing.md) with the first one.
 
@@ -64,14 +64,15 @@ The development version has the newest functions first, and faults too. It is no
 <!-- versions -->
 | App | Signed release | Development version | Test build |
 | --- | --- | --- | --- |
-| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.8.1 (build 113)](https://github.com/onassau/StreamCore/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore/tree/develop#readme) | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop#readme) | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) | **v0.8.2 (build 25)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.9.3 (build 169)](https://github.com/onassau/StreamCore/releases/tag/v0.9.3) | [see its develop branch](https://github.com/onassau/StreamCore/tree/develop#readme) | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.6 (build 28)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.6) | [see its develop branch](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop#readme) | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.2 (build 25)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.2) | **v0.8.2 (build 25)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Offline Travel Cinema](https://github.com/onassau/StreamCore-OfflineTravelCinema/tree/develop) | [v0.1.0 (build 2)](https://github.com/onassau/StreamCore-OfflineTravelCinema/releases/tag/v0.1.0) | [see its develop branch](https://github.com/onassau/StreamCore-OfflineTravelCinema/tree/develop#readme) | [latest from develop](https://github.com/onassau/StreamCore-OfflineTravelCinema/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 <!-- /versions -->
 
-Made for StreamCore v0.8.1 on every device; v0.8.0 works too. [Which versions work together](https://github.com/onassau/StreamCore/blob/develop/docs/compatibility.md)
+Made for StreamCore v0.9.3 on every device. Versions v0.8.0 and v0.8.1 work too, without watching on another device, continuing everywhere and sharing film series. [Which versions work together](https://github.com/onassau/StreamCore/blob/develop/docs/compatibility.md)
 
-The update from v0.8.0 to v0.8.1 was tested on an emulator, and synchronizing and swiping with two emulators. [What still has to be confirmed on real devices](../technical/bundle-sync.md#what-is-proven)
+The update from v0.8.1 to v0.8.2 was tested on an emulator, and synchronizing and swiping with two emulators. [What still has to be confirmed on real devices](../technical/bundle-sync.md#what-is-proven)
 
 ## Related
 

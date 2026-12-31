@@ -8,7 +8,7 @@ You put the films of a series in your own order, added one and left one out. Sha
 
 ## Before you begin
 
-- [Paired devices](pairing.md) with the same source, and StreamCore from its development version on each.
+- [Paired devices](pairing.md) with the same source, and StreamCore v0.9.3 on each.
 - Film series come from the [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/blob/develop/docs/features/film-series.md). There you also read how to add, leave out and order films.
 - Between profiles on one device it works without Mesh.
 
