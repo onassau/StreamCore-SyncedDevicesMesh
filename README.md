@@ -15,9 +15,9 @@ An add-on for [StreamCore](https://github.com/onassau/StreamCore/tree/develop#re
 | | Stable | In development |
 | --- | --- | --- |
 | Branch | [`main`](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/main) | [`develop`](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) |
-| Version | **v0.8.1** (build 22) | **v0.8.2** (build 24) |
+| Version | **v0.8.1** (build 22) | **v0.8.2** (build 25) |
 | Get it | [**Download the app**](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) | [Test build](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| What’s new | [Changes in v0.8.1](CHANGELOG.md#v081--a-smaller-app-signed-release--build-22) | [Changes in v0.8.2](CHANGELOG.md#v082--a-question-goes-first-development--build-24) |
+| What’s new | [Changes in v0.8.1](CHANGELOG.md#v081--a-smaller-app-signed-release--build-22) | [Changes in v0.8.2](CHANGELOG.md#v082--a-question-goes-first-development--build-25) |
 <!-- /version -->
 
 New here? Go to [Get started](#get-started). Test builds install next to the stable app: [how that works](docs/guide/installation.md#test-builds).
@@ -136,7 +136,7 @@ Once on every device. After that they find each other.
 - The same functions in a download of about 3 MB instead of 22.
 - Everything from v0.8.0: synchronize films, pair by touch and swipe together.
 
-**v0.8.2 (build 24), in development**
+**v0.8.2 (build 25), in development**
 
 - "Watch here?" goes first, also during a long synchronization.
 - With the development version of StreamCore: watch on another device, continue everywhere and share film series.

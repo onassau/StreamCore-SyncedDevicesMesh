@@ -158,6 +158,7 @@ internal class MeshSyncEngine internal constructor(private val context: Context,
         override fun server(): SSLServerSocket = (key.pairedContext(membership).serverSocketFactory.createServerSocket() as SSLServerSocket).apply {
             enabledProtocols = arrayOf("TLSv1.3"); needClientAuth = true
         }
+        override fun waiting() = live.searching().isNotEmpty() || pending()
         override fun remembered() = peers().mapNotNull { p -> contacts.getString("host.$p", null)?.let { it to contacts.getInt("port.$p", LanBeacon.PORT) } }
         override fun accepted(socket: SSLSocket, allowed: () -> Boolean) = submit({ runCatching { socket.close() } }) {
             if (session(allowed, {}) { cancel -> cancel.track(socket).apply { useClientMode = false; needClientAuth = true } }) wake()

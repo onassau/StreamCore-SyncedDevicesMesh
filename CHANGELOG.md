@@ -2,10 +2,11 @@
 
 Newest version first. Every heading says whether it is a signed release or a version in development. New here? The [README](README.md) shows what the app does.
 
-## v0.8.2 — A question goes first (development · build 24)
+## v0.8.2 — A question goes first (development · build 25)
 
 - **"Watch here?" no longer waits** behind a long synchronization. The question and the answer go first, the rest follows.
 - **What you send with a button** goes before the automatic part.
+- **Less battery with a dark screen** (build 25). Mesh used to listen to every announcement in your home network, day and night, and each one woke the phone. With the screen off it now only does that while something waits to be delivered. Paired devices still reach it at the address they know, and it tells them when that changes. The effect on a real battery is not measured yet.
 - **Version and build at the top of the app** (build 24).
 
 It works together with v0.8.1 and v0.8.0. Not yet tested on physical devices. [Watch on another device](docs/features/watch-on.md)
