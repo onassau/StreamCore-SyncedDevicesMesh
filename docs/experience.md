@@ -1,5 +1,11 @@
 # Synced Devices Mesh — onboarding and dashboard
 
+<img src="images/showcase/start.webp" alt="Install, pair, never again. The welcome page of Mesh, and the pairing page." width="100%">
+
+A few short steps on every device, and one page that shows whether everything works.
+
+![Install on every device, pair by touch or code, press synchronize on a film.](diagrams/tour/start.svg)
+
 The Metadata Companion is the design reference. Mesh v0.4.0-alpha reuses its native Material 3 palette, header geometry (42 dp brand logo), 20 dp safe-area margins, five progress segments, 18 dp information cards, 16 dp expandable dashboard sections, fixed bottom navigation and 48 dp interactive controls. System, light and dark modes persist in app-private preferences; onboarding progress survives recreation/relaunch. No dependency on the Companion APK, shared preferences or service. Existing Mesh logo is retained.
 
 <table><tr>

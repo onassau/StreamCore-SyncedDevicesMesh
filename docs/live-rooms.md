@@ -1,5 +1,9 @@
 # Live rooms
 
+<img src="images/showcase/swipe.webp" alt="Stop scrolling, start swiping. An invitation to two devices, a film card and the matches." width="100%">
+
+Everyone swipes on their own device, and a match appears everywhere at once.
+
 ![Three people like the same film on their own device; that film is the match](diagrams/tour/swipe.svg)
 
 Since v0.7.0-alpha; signed in v0.8.0.

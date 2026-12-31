@@ -74,12 +74,19 @@ def links(path):
 
 
 def pictures(path):
-    """Every section with a panel also explains itself with a drawing."""
-    for part in re.split(r"(?=<img src=\"[^\"]*showcase/)", path.read_text(encoding="utf-8"))[1:]:
-        section = part.split("\n## ")[0]
-        name = re.search(r'src="([^"]+)"', part)[1]
-        if "hero" not in name and "diagrams/tour/" not in section:
-            problems.append(f"{path.relative_to(ROOT)}: the section with {name} has no drawing from docs/diagrams/tour")
+    """Every section of a README, and every page with a panel, shows the app, says it in a few words and explains itself with a drawing."""
+    text, name = path.read_text(encoding="utf-8"), path.relative_to(ROOT)
+    if path.name != "README.md":
+        if "showcase/" in text and "diagrams/" not in text:
+            problems.append(f"{name}: a panel without a drawing")
+        return
+    for part in re.split(r"(?=<img src=\"[^\"]*showcase/)", text)[1:]:
+        panel = re.search(r'src="([^"]+)"', part)[1]
+        if "hero" not in panel and "diagrams/tour/" not in part.split("\n## ")[0]:
+            problems.append(f"{name}: the section with {panel} has no drawing from docs/diagrams/tour")
+    for before, title in re.findall(r"([^\n]*)\n\n### ([^\n]+)", text):
+        if "showcase/" not in before:
+            problems.append(f"{name}: no panel above the section {title}")
 
 
 def matrix(apps, own):
@@ -133,6 +140,8 @@ def main():
         pictures(path)
     for path in [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]:
         links(path)
+        if path.name != "README.md":
+            pictures(path)
     print("\n".join(problems) or f"Documentation is right for {own['name']} v{built[0]} (build {built[1]})")
     return bool(problems)
 

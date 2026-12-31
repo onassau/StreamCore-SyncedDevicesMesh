@@ -1,5 +1,9 @@
 # Pairing devices
 
+<img src="images/showcase/pair.webp" alt="Hold them together, done. The pairing page with two trusted devices, and the welcome page." width="100%">
+
+Touch the devices, or scan the code on the other screen. That is all, and it is needed once.
+
 ![Touch or scan, keep each other's key, connected and encrypted](diagrams/tour/pair.svg)
 
 Owner decision, 24 December 2026: being physically together is the approval. Since v0.6.0-alpha nobody compares fingerprints or copies text.

@@ -1,5 +1,11 @@
 # Bundle synchronization
 
+<img src="images/showcase/once.webp" alt="Find it once, use it everywhere. A film page, and the answer of two devices that received the film." width="100%">
+
+You recognised a film on one device. One press, and the others know it too.
+
+![One phone knows the film; after synchronizing all of them do.](diagrams/tour/once.svg)
+
 ![The request waits, is sent when the device is back, and is done after its confirmation](diagrams/tour/away.svg)
 
 ![Bundle delivery](diagrams/bundle-sync.svg)

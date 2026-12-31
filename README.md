@@ -60,6 +60,8 @@ The request waits on your device and goes out when the other one is back. It cou
 
 ![The request waits, is sent when the device is back, and is done after its confirmation.](docs/diagrams/tour/away.svg)
 
+<img src="docs/images/showcase/first.webp" alt="“Watch here?” comes first. Choosing a device for a film, and the question on that device." width="100%">
+
 ### A question does not stand in line
 
 Send a film to the tablet while your devices are still exchanging a whole catalog, and the tablet asks **Watch here?** right away. The rest goes on after it. A device that is switched off holds nobody up either.
@@ -78,6 +80,8 @@ Both sides check it: same provider, same film. Then only the recognition, descri
 
 [How the overlap is found](docs/scope-negotiation.md) · [Encryption on your network](docs/lan-transport.md)
 
+<img src="docs/images/showcase/flow.webp" alt="StreamCore decides, Mesh delivers. The add-ons in StreamCore, and the dashboard of Mesh." width="100%">
+
 ### StreamCore decides, Mesh delivers
 
 Mesh has no catalog of its own. It keeps the keys, the queue and the connection; StreamCore on each device decides what is applied. There is no server, so there is nothing to sign up for.
@@ -87,6 +91,10 @@ Mesh has no catalog of its own. It keeps the keys, the queue and the connection;
 [Architecture](docs/architecture.md) · [Connection with StreamCore](docs/host-ipc-pilot.md)
 
 ## Get started
+
+<img src="docs/images/showcase/start.webp" alt="Install, pair, never again. The welcome page of Mesh, and the pairing page." width="100%">
+
+Once on every device. After that they find each other.
 
 ![Install on every device, pair by touch or code, press synchronize on a film.](docs/diagrams/tour/start.svg)
 
