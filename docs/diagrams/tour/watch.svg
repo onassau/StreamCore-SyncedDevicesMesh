@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="306" viewBox="0 0 720 306" role="img" aria-labelledby="title description">
+<title id="title">From one device to the other</title>
+<desc id="description">You send a film from your phone, the tablet asks whether to watch, and the film goes on where you were.</desc>
+<rect width="720" height="306" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<rect x="18" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="119.333" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">1. Send</text>
+<rect x="81.3333" y="86" width="76" height="126" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="107.333" y="93" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<svg x="93.3333" y="108" width="52" height="72" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<rect x="93.3333" y="190" width="52" height="7" rx="3" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="93.3333" y="190" width="24" height="7" rx="3" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<text x="119.333" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">Three dots,</text>
+<text x="119.333" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">choose a device</text>
+<path d="M231.667 166l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="258.667" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="360" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">2. Watch here?</text>
+<rect x="276" y="94" width="168" height="108" rx="14" fill="#0a1311" stroke="#ffde99" stroke-width="3"/>
+<svg x="288" y="110" width="46" height="64" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<rect x="344" y="114" width="88" height="32" rx="16" fill="#a1e8c1" stroke="#a1e8c1" stroke-width="2"/>
+<text x="388" y="136.12" font-size="17" fill="#0c1917" font-weight="700" text-anchor="middle">Yes</text>
+<rect x="344" y="154" width="88" height="32" rx="16" fill="#192c28" stroke="#36584f" stroke-width="2"/>
+<text x="388" y="176.12" font-size="17" fill="#f2faf6" font-weight="700" text-anchor="middle">No</text>
+<text x="360" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">The tablet asks,</text>
+<text x="360" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">you decide</text>
+<path d="M472.333 166l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="499.333" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="600.667" y="46" font-size="24" fill="#a1e8c1" font-weight="700" text-anchor="middle">3. Continue</text>
+<rect x="516.667" y="94" width="168" height="108" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="3"/>
+<path d="M586.667 120v44l38 -22z" fill="#a1e8c1" stroke="#a1e8c1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="534.667" y="182" width="132" height="7" rx="3" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="534.667" y="182" width="60" height="7" rx="3" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<text x="600.667" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">At the minute</text>
+<text x="600.667" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">where you were</text>
+</g>
+</svg>

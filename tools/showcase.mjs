@@ -22,6 +22,16 @@ const panels={
   en:['Tablet asleep?<br>It gets it later.','The request waits on your device and goes out when the other one is back.']},
  privacy:{glow:['#0d7a55','#23305e'],phones:['own-sharing','own-pairing'],
   en:['Only what<br>you both<br>already have.','Same provider, same film, checked on both sides. No passwords, no stream addresses, no history.']},
+ first:{glow:['#b0672f','#0f7f94'],phones:['watch-choose','watch-call'],
+  en:['“Watch here?”<br>comes first.','A film you send does not wait behind a long synchronization. The tablet asks right away.']},
+ flow:{glow:['#23305e','#0d7a55'],phones:['settings-addons','own-dashboard'],
+  en:['StreamCore<br>decides.<br>Mesh delivers.','No second catalog, no server and nothing to sign up for.']},
+ start:{glow:['#4b2fb0','#0d7a55'],phones:['own-welcome','own-pairing'],
+  en:['Install. Pair.<br>Never again.','On every device once. After that they find each other on your own Wi-Fi.']},
+ watch:{glow:['#0f7f94','#0d7a55'],phones:['watch-choose','watch-call'],
+  en:['Start here.<br>Finish there.','Battery empty? Send the film to the tablet. It asks once, and goes on at the same minute.']},
+ share:{glow:['#1c5f8f','#b85a86'],phones:['share-settings','share-offer'],
+  en:['Your order.<br>Everybody’s<br>order.','Put the films of a series in your own order. The others are asked once, and then see the same.']},
 }
 const phone=(name,i,n,h)=>{const mid=(n-1)/2,side=n===3?Math.abs(i-mid):0,w=h*411/891
  return `<div class="phone" style="width:${w}px;height:${h}px;z-index:${10-side};transform:translateY(${n===2?(i?34:-34):side?46:0}px) scale(${side?.86:1});margin:0 ${n===3?-w*.045:16}px"><img src="${data(path.join(screens,name+'.png'),'image/png')}"></div>`}

@@ -1,10 +1,16 @@
 # Bundle synchronization
 
-![The request waits, is sent when the device is back, and is done after its confirmation](diagrams/tour/away.svg)
+<img src="../images/showcase/once.webp" alt="Find it once, use it everywhere. A film page, and the answer of two devices that received the film." width="100%">
 
-![Bundle delivery](diagrams/bundle-sync.svg)
+You recognised a film on one device. One press, and the others know it too.
 
-StreamCore asks for the synchronization of one bundle with an opaque reference. Mesh delivers it to paired devices and reports the state per device. The local contract, export rules and receive policy are described in the [StreamCore documentation](https://github.com/onassau/StreamCore/blob/develop/docs/bundle-knowledge-sync.md).
+![One phone knows the film; after synchronizing all of them do.](../diagrams/tour/once.svg)
+
+![The request waits, is sent when the device is back, and is done after its confirmation](../diagrams/tour/away.svg)
+
+![Bundle delivery](../diagrams/bundle-sync.svg)
+
+StreamCore asks for the synchronization of one bundle with an opaque reference. Mesh delivers it to paired devices and reports the state per device. The local contract, export rules and receive policy are described in the [StreamCore documentation](https://github.com/onassau/StreamCore/blob/develop/docs/technical/bundle-knowledge-sync.md).
 
 ## Stored data
 
@@ -24,7 +30,7 @@ Then the roles change, so the device that connects also collects what was waitin
 
 ## What goes first
 
-![Before, the question waited behind the long synchronization; now it goes first](diagrams/tour/first.svg)
+![Before, the question waited behind the long synchronization; now it goes first](../diagrams/tour/first.svg)
 
 Until v0.8.1 everything left in the order in which it was asked. A question that somebody waits for, such as "Watch here?", stood behind every bundle that was already waiting for that device. Since v0.8.2 (build 23) StreamCore can give a request a priority, and does so from its build 142:
 

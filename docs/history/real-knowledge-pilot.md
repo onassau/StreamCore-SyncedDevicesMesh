@@ -1,5 +1,7 @@
 # Actual knowledge pilot — v0.4.3-alpha
 
+> **Archive.** This page is kept as a record and is no longer updated. Today's behavior is in the [handbook](../README.md).
+
 Owner confirmed checking import integrity and authorized proceeding on 23 December 2026. No detailed counts or independent physical results were supplied. This is a deliberately bounded first real-source pilot, not automatic catalog synchronization.
 
 Core selects a unique visible movie/series with known year and exact configured DNS domain. The mutually pinned TLS session derives a fresh 32-byte key using the existing HKDF; the Mesh host challenges the live pinned Core Binder client for opaque provider/item tokens at each phase. Core recomputes from its current source, generation, title/year, language and local match. Both peers compare the provider tag first and item tag second; no domain/title, local id, stream URL, credentials or profile history is sent to peer or Mesh. The session key is shared with the trusted peer over TLS-derived nonce exchange; this is not malicious-secure PSI. A selected item can be tested by a malicious trusted peer. The scope is session-bound; no downgrade to lab framing.

@@ -1,6 +1,6 @@
 # Encrypted LAN transport — v0.3.0-alpha (build 7)
 
-![One-shot LAN probe](diagrams/lan-transport.svg)
+![One-shot LAN probe](../diagrams/lan-transport.svg)
 
 The first connection increment does not transport catalog data. It verifies that two explicitly paired devices can establish a mutually authenticated encrypted connection. It is not a permanent network service and does not implement discovery.
 

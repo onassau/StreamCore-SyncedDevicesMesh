@@ -30,7 +30,7 @@ Certificate SHA-256: `251f61c285a3dee8da33374269d4d5c8ba0e74e29c3d962cdc40b56091
 
 The same public fingerprint stands in both workflows. Signing stops when the environment variable differs from it, when the APK has another signer, or when a secret is missing or the keystore cannot be opened. There is no debug key to fall back to. The decoded key exists only in a temporary folder that is removed on every exit. `tools/test_release_signing.py` proves this in Android CI with throwaway keys, by running the exact step of both workflows.
 
-The key belongs to Mesh only. Never create a replacement: Android refuses updates from another signer. StreamCore and MetadataCompanion have their own keys on purpose; see [trust between the apps](host-ipc-pilot.md).
+The key belongs to Mesh only. Never create a replacement: Android refuses updates from another signer. StreamCore and MetadataCompanion have their own keys on purpose; see [trust between the apps](technical/host-ipc-pilot.md).
 
 The files in `.github/rulesets/` describe the protection of `develop`, `release/*`, working branches and tags. GitHub does not apply them by itself; they are imported in Settings → Rules. The existing ruleset `Mesh integration` protects `main`. Since 30 December 2026 the ruleset `Mesh integration and release` protects `main`, `develop` and `release/*` together, and the file does the same.
 

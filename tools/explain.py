@@ -180,6 +180,26 @@ def flow(name):
     p.both(300, 236, 120, GOLD).text(360, 210, "Wi-Fi", 20, GOLD).text(360, 328, "No server in between. A choice you made yourself always wins.", 20, SOFT, False).save(name)
 
 
+def watch(name):
+    def small(q, x, y): q.phone(x - 38, y, 76, 126).poster(x - 26, y + 22, 52, 72, "blue").rect(x - 26, y + 104, 52, 7, 3, PANEL, EDGE).rect(x - 26, y + 104, 24, 7, 3, MINT, "none", 0)
+    def ask(q, x, y): q.rect(x - 84, y + 8, 168, 108, 14, "#0a1311", GOLD, 3).poster(x - 72, y + 24, 46, 64, "blue").pill(x - 16, y + 28, 88, "Yes", MINT, MINT, BG, 17, 32).pill(x - 16, y + 68, 88, "No", PANEL, EDGE, size=17, h=32)
+    def play(q, x, y): q.rect(x - 84, y + 8, 168, 108, 14, CARD, MINT, 3).path(f"M{x - 14:g} {y + 34:g}v44l38 -22z", MINT, 3, MINT).rect(x - 66, y + 96, 132, 7, 3, PANEL, EDGE).rect(x - 66, y + 96, 60, 7, 3, MINT, "none", 0)
+    Picture("From one device to the other", "You send a film from your phone, the tablet asks whether to watch, and the film goes on where you were.", 306).steps([("Send", small, ["Three dots,", "choose a device"]), ("Watch here?", ask, ["The tablet asks,", "you decide"]), ("Continue", play, ["At the minute", "where you were"])]).save(name)
+
+
+def share(name):
+    def mine(q, x, y):
+        for i in range(3): q.poster(x - 80 + i * 56, y + 18, 48, 66, list(SKY)[i]).text(x - 56 + i * 56, y + 112, str(i + 1), 20, MINT)
+    def ask(q, x, y): q.rect(x - 84, y + 8, 168, 108, 14, "#0a1311", GOLD, 3).text(x, y + 44, "Join in?", 22).pill(x - 74, y + 66, 68, "Yes", MINT, MINT, BG, 17, 32).pill(x + 6, y + 66, 68, "No", PANEL, EDGE, size=17, h=32)
+    def same(q, x, y): q.phone(x - 78, y + 8, 62, 110).phone(x + 16, y + 8, 62, 110)
+    def both(q, x, y):
+        same(q, x, y)
+        for side in (-70, 24):
+            for i in range(3): q.poster(x + side, y + 24 + i * 29, 18, 24, list(SKY)[i]).rect(x + side + 24, y + 33 + i * 29, 22, 5, 2, SOFT, "none", 0)
+        q.check(x, y + 66)
+    Picture("One order for the whole house", "You put the films of a series in your own order, the others are asked once, and everyone who joins sees the same.", 306).steps([("Your order", mine, ["Add, leave out,", "drag"]), ("Asked once", ask, ["Everyone decides", "for themselves"]), ("The same list", both, ["Change it here,", "see it there"])]).save(name)
+
+
 def roadmap(name):
     p = Picture("Where Mesh is going", "Now: movies, swiping, pairing. Next: series and sharing without a button. Later: dividing lookups and reaching devices away from home.", 270)
     for i, (head, rows) in enumerate((("Now · v0.8.1", ("Share a movie", "Swipe together", "Pair by touch", "Signed release")), ("Next", ("Tests on", "real phones", "Series", "Without a button")), ("Later", ("Divide lookups", "Away from home", "Shared evidence", "")))):
@@ -189,6 +209,7 @@ def roadmap(name):
     p.save(name)
 
 
+watch("watch"); share("share")
 once("once"); pair("pair"); swipe("swipe"); away("away"); first("first"); privacy("privacy"); flow("flow"); roadmap("roadmap")
 start("start", "Three steps to connected devices", "Install Mesh next to StreamCore on every device, pair them once, and press synchronize on a film.", ("Install", "On every device,", "with StreamCore"), ("Pair", "Touch, or", "scan one code"), ("Share", "Press sync", "on a film"))
 versions("versions", "How a version reaches you", "Every change is tested, then signed after the owner approves, and then offered as a download that updates the installed app.", ("Tested", "Test build", "from develop"), ("Signed", "After approval", "by the owner"), ("Yours", "Updates your", "installed app"))

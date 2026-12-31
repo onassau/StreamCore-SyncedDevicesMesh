@@ -4,15 +4,17 @@
 
 Owner decision: renamed from Synced Device Knowledge on 23 December 2026. The add-on covers knowledge, task orchestration, caching and synchronization across explicitly paired household devices. This is local-first, not a media server or IPTV provider.
 
+<img src="../images/showcase/flow.webp" alt="StreamCore decides, Mesh delivers. The add-ons in StreamCore, and the dashboard of Mesh." width="100%">
+
 ## Provider scope and bundle revisions — mandatory design amendment (23 December)
 
-![Provider overlap](diagrams/provider-scope-revision.svg)
+![Provider overlap](../diagrams/provider-scope-revision.svg)
 
 Only devices with an **exact matching configured IPTV provider DNS hostname and overlapping locally authorized catalog items** may exchange provider-derived knowledge or coordinate provider-related tasks. Same hostname is necessary, not sufficient: different subscriptions may expose different items. Core checks local source entitlement and compatible item identity/variant before exporting and rechecks before applying. Never create remote-only library entries. Do not collapse subdomains, infer domain from CDN/redirect, reveal raw domain through discovery, share a full inventory, or equate provider IDs across sources.
 
 Before data exchange, negotiate private scope/item intersection in an authenticated encrypted session, with domain-separated opaque keyed scope identifiers (no bare domain hashes, no public household identifier as a key). Bind lookup, observation, lease, result, invalidation and cursor to the negotiated scope. No compatible scope, local item, consent or version means no exchange. Removing/ disabling a provider or revoking trust invalidates pending use. Provider scope does not authorize playback. Scope tokens, key establishment and item-matching protocol remain unimplemented; no catalog data may use the unscoped manual pack prototype.
 
-Core owns stable logical bundle ID, persistent monotonically increasing local revision, active generation, scoped content fingerprint and capability version separately. Remote revision numbers are not comparable as freshness or authority; stale proposals must revalidate. See the [Core contract](https://github.com/onassau/StreamCore/blob/develop/docs/provider-scope-revision.md). Core must remain fully usable with zero, some or all independently installed add-ons. No Mesh dependency in local catalog, matching or playback.
+Core owns stable logical bundle ID, persistent monotonically increasing local revision, active generation, scoped content fingerprint and capability version separately. Remote revision numbers are not comparable as freshness or authority; stale proposals must revalidate. See the [Core contract](https://github.com/onassau/StreamCore/blob/develop/docs/technical/provider-scope-revision.md). Core must remain fully usable with zero, some or all independently installed add-ons. No Mesh dependency in local catalog, matching or playback.
 
 ## Protocol execution sequence
 
@@ -44,7 +46,7 @@ Android Keystore generates a non-exportable P-256 signing key without requiring 
 
 ## v0.2.0-alpha: durable knowledge and manual transport
 
-![Knowledge exchange](diagrams/knowledge-exchange.svg)
+![Knowledge exchange](../diagrams/knowledge-exchange.svg)
 
 SQLite schema v1 stores the newest signed record per household, origin fingerprint and content ID. Indexed lookup and stable keyset pagination avoid loading the complete catalog. Expired records are pruned on accepted writes; capacity is 100,000 records globally; no silent eviction of fresh evidence. A conflict returns at most two distinct candidates as a signal, not a complete provenance display. Every read verifies current local trust, household, signature and TTL; revocation blocks late imports and exports. The state is app-private, device protected by normal Android isolation; observation DB is not separately encrypted at rest. No network permissions. Pack version 1 holds at most 128 independently signed records, bounded to 270,000 bytes; strict decoding rejects trailing data, invalid lengths and unknown versions before import. Import records are independently committed; duplicates are idempotent and conflicts remain distinct. Manual exports are plaintext, unscoped and user-controlled, not secure automatic sync. Synthetic lab observations only; never export real IPTV catalog data. Keyset paging is a non-atomic snapshot, so rerun export after changes. Merkle inventory, encrypted session transport, QR scanning, and physical two-device validation are future work. No real IPTV catalog ingestion/application yet.
 
@@ -74,7 +76,7 @@ See [delta journal](delta-journal.md). Inbound scoped queue uses app-private SQL
 
 ## v0.3.3-alpha: durable pair epoch and signed delta lab
 
-[Encrypted delta exchange](lab-delta-exchange.md) uses the SCS2 test mode, independently random contributions over pinned TLS, pair/domain-bound HKDF epoch, Keystore AES-GCM persistence and exact signed synthetic observation transfer with bounded journal receipts. Matching provider and common fixture are mandatory on each session. One-sided reset, different stored epochs or invalid scopes fail closed. No household-wide gossip key or Core ACK; actual entitlement, production scope protocol review, local catalog revalidation and physical tests remain required.
+[Encrypted delta exchange](../history/lab-delta-exchange.md) uses the SCS2 test mode, independently random contributions over pinned TLS, pair/domain-bound HKDF epoch, Keystore AES-GCM persistence and exact signed synthetic observation transfer with bounded journal receipts. Matching provider and common fixture are mandatory on each session. One-sided reset, different stored epochs or invalid scopes fail closed. No household-wide gossip key or Core ACK; actual entitlement, production scope protocol review, local catalog revalidation and physical tests remain required.
 
 ## v0.3.4-alpha: incremental reconciliation
 
@@ -82,7 +84,7 @@ See [delta journal](delta-journal.md). Inbound scoped queue uses app-private SQL
 
 ## v0.4.0-alpha: task reservation and shared add-on experience
 
-See [task reservation](task-reservation.md) and [experience](experience.md). SCS4 is an explicitly selected synthetic extension of SCS3; a bilateral availability offer and claim vote bind the local reservation to a single scoped task. Each side uses a monotonic 15-second lease, releases on exit, and never starts a real operation. No global distributed lock, multi-peer arbitration, task takeover or real Core adapter. The dashboard and five-step onboarding use the Metadata Companion visual language without creating a runtime dependency on it.
+See [task reservation](task-reservation.md) and [experience](../history/experience.md). SCS4 is an explicitly selected synthetic extension of SCS3; a bilateral availability offer and claim vote bind the local reservation to a single scoped task. Each side uses a monotonic 15-second lease, releases on exit, and never starts a real operation. No global distributed lock, multi-peer arbitration, task takeover or real Core adapter. The dashboard and five-step onboarding use the Metadata Companion visual language without creating a runtime dependency on it.
 
 ## Cross-platform contract
 
@@ -94,14 +96,14 @@ Mesh is not a blockchain: no global consensus, immutable permanent history, toke
 
 ## IPC boundary
 
-![Core and Mesh IPC](diagrams/mesh-ipc.svg)
+![Core and Mesh IPC](../diagrams/mesh-ipc.svg)
 
 See [Mesh IPC v1](mesh-ipc-v1.md). Proposed host protocol intentionally independent of metadata v2, matching policy remains Core's responsibility. Kotlin operation and payload validation is implemented; no exported service or Core caller yet. Only after Core integrity and pairing tests pass may an actual catalog consume remote evidence.
 
 ## Roadmap
 
-See [README](../README.md) for staged versions. No official signed publication.
+See [README](../../README.md) for staged versions. No official signed publication.
 
 ## v0.4.3 actual single-item pilot
 
-See [actual scoped knowledge pilot](real-knowledge-pilot.md). Live Core Binder challenges revalidate local eligibility; production SCK1 has distinct framing from SCS1/3/4 fixtures. No actual catalog replication or automatic application.
+See [actual scoped knowledge pilot](../history/real-knowledge-pilot.md). Live Core Binder challenges revalidate local eligibility; production SCK1 has distinct framing from SCS1/3/4 fixtures. No actual catalog replication or automatic application.
