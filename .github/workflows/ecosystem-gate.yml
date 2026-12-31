@@ -1,0 +1,17 @@
+name: Ecosystem Integration Gate
+# This commit together with the versions of StreamCore and the other add-ons that would be published now.
+# The workflow lives in StreamCore: https://github.com/onassau/StreamCore/blob/develop/docs/ecosystem-gate.md
+on:
+  workflow_dispatch:
+  # The signing workflow requires a successful push run on the exact release commit.
+  push:
+    branches: ['release/**']
+  pull_request:
+    paths: ['.github/workflows/ecosystem-gate.yml']
+permissions:
+  contents: read
+jobs:
+  gate:
+    uses: onassau/streamcore/.github/workflows/ecosystem-gate.yml@f7925043d74ebe1de82249a1f5435e5f6ed2e154
+    with:
+      mesh_ref: ${{ github.event.pull_request.head.sha || github.sha }}

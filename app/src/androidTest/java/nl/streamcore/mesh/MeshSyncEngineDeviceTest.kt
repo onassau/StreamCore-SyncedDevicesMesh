@@ -24,6 +24,8 @@ class MeshSyncEngineDeviceTest {
     private val run = UUID.randomUUID().toString().take(8)
     private class Core(var ready: Boolean = true) : BundleHost {
         val received = CopyOnWriteArrayList<BundleEntry>(); @Volatile var reachable = true
+        /** How long this StreamCore works on one bundle, like a large batch on a slow device. */
+        @Volatile var work = 0L
         private fun up() { if (!reachable) throw HostUnavailable() }
         private fun scope(key: ByteArray) = ProviderItemScope(LabDeltaProtocol.hex(ScopeProbe.hmac(key, "p".toByteArray())), LabDeltaProtocol.hex(ScopeProbe.hmac(key, "i".toByteArray())))
         override fun export(ref: String, key: ByteArray): List<BundleEntry> { up(); return if (ready) listOf(BundleEntry(scope(key), MediaType.MOVIE, 2014, true, "fixture", "id-1")) else emptyList() }
@@ -31,11 +33,11 @@ class MeshSyncEngineDeviceTest {
         override fun overlap(key: ByteArray, items: List<ProviderItemScope>): Set<String> { up(); return items.filter { it == scope(key) }.map { it.itemToken }.toSet() }
         override fun content(ref: String) = BundleContent(true, "text".toByteArray())
         override fun apply(key: ByteArray, entries: List<BundleEntry>, content: BundleContent): ApplyCounts {
-            up(); val new = received.isEmpty(); if (new) received += entries
+            up(); if (work > 0) Thread.sleep(work); val new = received.isEmpty(); if (new) received += entries
             return if (new) ApplyCounts(1, 0, 0, 0, 0) else ApplyCounts(0, 1, 0, 0, 0)
         }
     }
-    private class Loopback(private val own: () -> Int, private val other: () -> Int, private val bound: (Int) -> Unit) : SyncTransport {
+    private class Loopback(private val own: () -> Int, private val other: () -> Int, private val silent: () -> Int, private val bound: (Int) -> Unit) : SyncTransport {
         private var sink: SyncSink? = null; private var server: SSLServerSocket? = null
         private val local = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
         override fun start(sink: SyncSink) {
@@ -43,16 +45,18 @@ class MeshSyncEngineDeviceTest {
             val s = sink.server().apply { bind(InetSocketAddress(local, 0), 4) }; server = s; bound(s.localPort)
             thread(isDaemon = true) { while (!s.isClosed) { val c = try { s.accept() as SSLSocket } catch (_: Exception) { break }; sink.accepted(c) { true } } }
         }
-        override fun discover() { val p = other(); if (p > 0) sink?.reachable("loop:$p", local, p, { true }) { Socket() } }
+        override fun discover() { for (p in listOf(silent(), other())) if (p > 0) sink?.reachable("loop:$p", local, p, { true }) { Socket() } }
         override fun stop() { sink = null; server?.close(); bound(0) }
     }
     private inner class Node(val name: String) {
         val alias = "sync-$run-$name"
         val membership = DeviceMembership(context, DeviceIdentity.open("$alias-id"), alias, DeviceIdentity.openTransport("$alias-tls"))
         val core = Core(); @Volatile var port = 0; lateinit var peer: Node
+        /** Another address that this device tries, of something that answers but never says anything. */
+        @Volatile var silent = 0
         val updates = CopyOnWriteArrayList<String>(); val events = CopyOnWriteArrayList<LiveEvent>(); @Volatile var live = true
         fun engine() = MeshSyncEngine(context, membership, { MeshTlsIdentity.load("$alias-tls") }, OutboundQueue(context, "$alias.db"), core,
-            { _, rows -> updates += rows }, {}, { listOf(Loopback({ port }, { peer.port }) { port = it }) }, {}, "$alias-contacts", liveAllowed = { live })
+            { _, rows -> updates += rows }, {}, { listOf(Loopback({ port }, { peer.port }, { silent }) { port = it }) }, {}, "$alias-contacts", liveAllowed = { live })
         /** Synthetic run: event names only. */
         fun trail() = events.filter { it.type != LiveEventType.DATA }.joinToString { it.type.name + (it.refusal?.let { r -> ":$r" } ?: "") }
         fun state(e: MeshSyncEngine, ref: String) = e.status(ref).singleOrNull()?.split('|')?.get(1)
@@ -162,17 +166,81 @@ class MeshSyncEngineDeviceTest {
         assertTrue(b.events.isEmpty()); a.live = false; ea.live.open(UUID.randomUUID().toString(), setOf(b.membership.fingerprint)); Thread.sleep(4000)
         assertTrue(a.events.none { it.type == LiveEventType.CONNECTED })
     }
+    private fun open(e: MeshSyncEngine, n: Node, refs: List<String>) = refs.count { n.state(e, it) !in setOf("APPLIED", "SAME") }
+    /** Time until [ref] is confirmed. The rest keeps its turn afterwards. */
+    private fun ask(e: MeshSyncEngine, targets: Set<String> = emptySet()): Double {
+        val at = System.nanoTime(); val ref = UUID.randomUUID().toString(); e.request(ref, targets, 2)
+        until { e.status(ref).single().split('|')[1] in setOf("APPLIED", "SAME") }
+        return ((System.nanoTime() - at) / 1e9).also { android.util.Log.i("MEASURE", "question confirmed after $it s") }
+    }
+    /** Twenty bundles that keep the other device busy for at least a second each. */
+    @Test fun aQuestionDoesNotWaitForWhatThisDeviceIsSending() {
+        pair(); b.core.work = 1_000; val ea = a.engine().on(); b.engine().on(); until { a.port > 0 && b.port > 0 }
+        val rest = List(20) { UUID.randomUUID().toString() }; rest.forEach { ea.request(it, emptySet()) }; until { open(ea, a, rest) < 20 }
+        ask(ea); assertTrue("${open(ea, a, rest)} waiting", open(ea, a, rest) >= 10)
+        b.core.work = 0; until(90) { open(ea, a, rest) == 0 }
+    }
+    @Test fun aQuestionDoesNotWaitForWhatThisDeviceIsReceiving() {
+        pair(); a.core.work = 1_000; val ea = a.engine().on(); val eb = b.engine().on(); until { a.port > 0 && b.port > 0 }
+        val rest = List(20) { UUID.randomUUID().toString() }; rest.forEach { eb.request(it, emptySet()) }; until { open(eb, b, rest) < 20 }
+        ask(ea); assertTrue("${open(eb, b, rest)} waiting", open(eb, b, rest) >= 10)
+        a.core.work = 0; until(90) { open(eb, b, rest) == 0 }
+    }
+    /** A third paired device accepts connections, says nothing, and has a queue of its own. */
+    @Test fun aQuestionDoesNotWaitForAnotherDeviceThatStaysAway() {
+        val c = Node("c")
+        try {
+            val now = System.currentTimeMillis(); a.membership.accept(c.membership.invitation(now), c.membership.fingerprint, true, now)
+            b.membership.accept(a.membership.invitation(now), a.membership.fingerprint, true, now); a.membership.accept(b.membership.invitation(now), b.membership.fingerprint, false, now)
+            java.net.ServerSocket(0, 50, InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))).use { server ->
+                a.silent = server.localPort; val ea = a.engine().on(); b.engine().on(); until { a.port > 0 && b.port > 0 }
+                fun only(n: Node) = setOf(MeshSyncEngine.alias(n.membership.fingerprint))
+                val rest = List(20) { UUID.randomUUID().toString() }; rest.forEach { ea.request(it, only(c), 2) }; Thread.sleep(2_000)
+                val seconds = ask(ea, only(b)); assertTrue("$seconds s", seconds < 15); assertEquals(20, open(ea, a, rest))
+            }
+        } finally { context.deleteDatabase(c.alias + ".db"); context.deleteSharedPreferences(c.alias); context.deleteSharedPreferences(c.alias + "-contacts")
+            KeyStore.getInstance("AndroidKeyStore").apply { load(null); deleteEntry(c.alias + "-id"); deleteEntry(c.alias + "-tls") } }
+    }
+    /** An open room takes the connections to a device; a question for that device still leaves. */
+    @Test fun aQuestionDoesNotWaitForARoomThatNobodyEnters() {
+        pair(); val ea = a.engine().on(); b.engine().on(); until { a.port > 0 && b.port > 0 }
+        ea.live.attach { a.events += it }; b.live = false
+        ea.live.open(UUID.randomUUID().toString(), setOf(b.membership.fingerprint)); until { a.events.any { it.type == LiveEventType.REFUSED } }
+        ea.live.open(UUID.randomUUID().toString(), setOf(b.membership.fingerprint)); assertTrue(ask(ea) < 15)
+    }
+    @Test fun queueServesTheMostUrgentFirstAndKeepsWhatWaitedBeforeAnUpdate() {
+        val name = "order-$run.db"; val (old, plain, late, urgent) = List(4) { UUID.randomUUID().toString() }
+        try {
+            // The table as it was until build 22.
+            context.openOrCreateDatabase(name, 0, null).use { db ->
+                db.execSQL("CREATE TABLE outbound(ref TEXT NOT NULL, peer TEXT NOT NULL, state TEXT NOT NULL, attempts INTEGER NOT NULL, next_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY(ref, peer))")
+                db.execSQL("INSERT INTO outbound VALUES('$old','p','WAITING',1,0,1000)"); db.version = 1
+            }
+            OutboundQueue(context, name).use { q ->
+                q.plan(plain, listOf("p"), 1001); q.plan(late, listOf("p"), 1002, 1); q.plan(urgent, listOf("p"), 1003, 2)
+                assertEquals(listOf(urgent, late, old, plain), q.due("p", 2000).map { it.ref })
+                // Long absence of the device must not cost the question its place, and a failure keeps its priority.
+                q.state(urgent, "p", SyncState.ACTIVE, 2000); q.state(urgent, "p", SyncState.WAITING, 2001)
+                assertEquals(2, q.rows(urgent).single().priority); assertEquals(2001 + 15_000L, q.rows(urgent).single().nextAt)
+                // Asked again while the first version was on its way: that result is not the answer to the second.
+                q.state(plain, "p", SyncState.ACTIVE, 2002); q.plan(plain, listOf("p"), 2003)
+                assertFalse(q.state(plain, "p", SyncState.APPLIED, 2004)); assertEquals(SyncState.PLANNED, q.rows(plain).single().state)
+                for (i in 1..OutboundQueue.MAX_REFS) q.plan(UUID.randomUUID().toString(), listOf("p"), 3000L + i)
+                assertEquals(1, q.rows(urgent).size); assertTrue(q.rows(old).isEmpty())
+            }
+        } finally { context.deleteDatabase(name) }
+    }
     @Test fun queueStoresNoKnowledgeAndSurvivesReopen() {
         val name = "queue-$run.db"; val ref = UUID.randomUUID().toString()
         try {
-            OutboundQueue(context, name).use { q -> q.plan(ref, listOf("p1", "p2"), 1000); q.state(ref, "p1", SyncState.ACTIVE, 1001); q.state(ref, "p2", SyncState.APPLIED, 1001) }
+            OutboundQueue(context, name).use { q -> q.plan(ref, listOf("p1", "p2"), 1000); q.state(ref, "p1", SyncState.ACTIVE, 1001); q.state(ref, "p2", SyncState.ACTIVE, 1001); q.state(ref, "p2", SyncState.APPLIED, 1001) }
             OutboundQueue(context, name).use { q ->
                 assertEquals(1, q.recover(now = 1002)); assertEquals(SyncState.WAITING, q.rows(ref).single { it.peer == "p1" }.state)
                 assertEquals(1, q.pending().size); assertTrue(q.due("p1", 1003).isNotEmpty())
                 q.state(ref, "p1", SyncState.ACTIVE, 1003); q.state(ref, "p1", SyncState.WAITING, 1004)
                 assertTrue(q.due("p1", 1005).isEmpty()); assertTrue(q.due("p1", 1004 + 15_000).isNotEmpty())
                 val columns = q.readableDatabase.rawQuery("SELECT * FROM outbound", null).use { it.columnNames.toSet() }
-                assertEquals(setOf("ref", "peer", "state", "attempts", "next_at", "updated_at"), columns)
+                assertEquals(setOf("ref", "peer", "state", "attempts", "next_at", "updated_at", "priority"), columns)
             }
         } finally { context.deleteDatabase(name) }
     }

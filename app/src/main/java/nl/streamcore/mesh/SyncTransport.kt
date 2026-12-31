@@ -25,6 +25,8 @@ internal interface SyncSink {
     fun server(): SSLServerSocket
     /** Where paired devices answered before. Only a hint, like every other endpoint. */
     fun remembered(): List<Pair<String, Int>> = emptyList()
+    /** Something waits for another device, so every sign of one counts. */
+    fun waiting(): Boolean = true
     fun accepted(socket: SSLSocket, allowed: () -> Boolean)
     fun reachable(endpoint: String, address: InetAddress, port: Int, allowed: () -> Boolean, open: () -> Socket)
 }
@@ -41,18 +43,25 @@ internal class LanSyncTransport(private val context: Context) : SyncTransport {
     private var sink: SyncSink? = null
     private var discovery: LanDiscovery? = null
     private var beacon: LanBeacon? = null
-    /** Without it many phones and tablets drop multicast and broadcast packets while on Wi-Fi. */
+    /** Without it many phones and tablets drop multicast and broadcast packets while on Wi-Fi. With it every such packet in
+     * the home wakes the processor, so with a dark screen it is only held while something waits. A paired device still gets
+     * through: it calls the address where this one answered before, and this one tells it when that changes. */
     private val multicast = (context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager)
         ?.createMulticastLock("streamcore-mesh")?.apply { setReferenceCounted(false) }
+
+    private val power = context.getSystemService(android.os.PowerManager::class.java)
+    private var started = false
 
     override fun available() = runCatching { lan.interfaces().isNotEmpty() }.getOrDefault(false)
     @Synchronized override fun start(sink: SyncSink) { this.sink = sink; refresh() }
     @Synchronized override fun refresh() {
         val target = sink ?: return
         val current = runCatching { lan.interfaces() }.getOrDefault(emptyList())
-        runCatching { if (current.isEmpty()) multicast?.release() else multicast?.acquire() }
+        val listen = current.isNotEmpty() && (power?.isInteractive != false || target.waiting())
+        runCatching { if (!listen) { if (multicast?.isHeld == true) multicast.release() } else if (multicast?.isHeld == false) multicast.acquire() }
         if (beacon == null) beacon = runCatching { LanBeacon({ address -> interfaceFor(address) }, ::port, ::found).also { it.start() } }.getOrNull()
         (listeners.keys - current.toSet()).forEach(::close)
+        val before = listeners.keys.toSet()
         for (iface in current) if (listeners[iface]?.server?.isClosed != false) runCatching {
             val server = target.server()
             try {
@@ -69,6 +78,9 @@ internal class LanSyncTransport(private val context: Context) : SyncTransport {
                 }
             }
         }
+        // Another network or address: the paired devices only know the former one.
+        if (started && listeners.keys.any { it !in before }) discover()
+        if (listeners.isNotEmpty()) started = true
     }
     private fun interfaceFor(address: InetAddress) = runCatching { lan.interfaces() }.getOrDefault(emptyList()).firstOrNull { it.allows(address) }
     @Synchronized private fun port(iface: LanInterface): Int? = listeners[iface]?.server?.takeIf { !it.isClosed }?.localPort
@@ -101,7 +113,7 @@ internal class LanSyncTransport(private val context: Context) : SyncTransport {
         }
     } }
     @Synchronized override fun stop() {
-        sink = null
+        sink = null; started = false
         listeners.keys.toList().forEach(::close)
         beacon?.close(); beacon = null
         runCatching { multicast?.release() }

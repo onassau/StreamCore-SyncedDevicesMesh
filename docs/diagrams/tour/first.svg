@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330" role="img" aria-labelledby="title description">
+<title id="title">A question goes first</title>
+<desc id="description">Before, the question Watch here waited behind a long synchronization. Now it goes first and the synchronization goes on after it.</desc>
+<rect width="720" height="330" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="169" y="48" font-size="28" fill="#c0d3ca" font-weight="700" text-anchor="middle">Before</text>
+<text x="548.5" y="48" font-size="28" fill="#a1e8c1" font-weight="700" text-anchor="middle">Now</text>
+<rect x="18" y="68" width="302" height="242" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="395" y="68" width="307" height="242" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<path d="M337.5 189h40m-16 -16l16 16l-16 16" fill="none" stroke="#a1e8c1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="42" y="88" width="254" height="40" rx="10" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="169" y="115" font-size="18" fill="#c0d3ca" text-anchor="middle">synchronization</text>
+<rect x="42" y="138" width="254" height="40" rx="10" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="169" y="165" font-size="18" fill="#c0d3ca" text-anchor="middle">synchronization</text>
+<rect x="42" y="188" width="254" height="40" rx="10" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="169" y="215" font-size="18" fill="#c0d3ca" text-anchor="middle">synchronization</text>
+<rect x="42" y="242" width="254" height="46" rx="12" fill="#ffde99" stroke="#ffde99" stroke-width="1"/>
+<path d="M62 255l16 10l-16 10z" fill="#0c1917" stroke="#0c1917" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="183" y="273" font-size="21" fill="#0c1917" font-weight="700" text-anchor="middle">Watch here?</text>
+<rect x="419" y="88" width="259" height="46" rx="12" fill="#ffde99" stroke="#ffde99" stroke-width="1"/>
+<path d="M439 101l16 10l-16 10z" fill="#0c1917" stroke="#0c1917" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="562.5" y="119" font-size="21" fill="#0c1917" font-weight="700" text-anchor="middle">Watch here?</text>
+<rect x="419" y="146" width="259" height="40" rx="10" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="548.5" y="173" font-size="18" fill="#c0d3ca" text-anchor="middle">synchronization</text>
+<rect x="419" y="196" width="259" height="40" rx="10" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="548.5" y="223" font-size="18" fill="#c0d3ca" text-anchor="middle">synchronization</text>
+<rect x="419" y="246" width="259" height="40" rx="10" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="548.5" y="273" font-size="18" fill="#c0d3ca" text-anchor="middle">synchronization</text>
+</g>
+</svg>

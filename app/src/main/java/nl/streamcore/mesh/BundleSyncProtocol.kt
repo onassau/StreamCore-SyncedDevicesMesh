@@ -55,6 +55,16 @@ internal interface BundleHost {
     fun content(ref: String): BundleContent
     fun apply(key: ByteArray, entries: List<BundleEntry>, content: BundleContent): ApplyCounts
 }
+/** What this device delivers in one session. The number is announced first, the bundle itself is chosen
+ * when its turn comes, so something urgent that arrives in the meantime takes the next turn. */
+internal interface BundleTurns {
+    fun size(): Int
+    /** Null when nothing is left; the turn is then empty for the other device. */
+    fun next(): String?
+    companion object {
+        fun of(refs: List<String>) = object : BundleTurns { private val left = ArrayDeque(refs); override fun size() = left.size; override fun next() = left.removeFirstOrNull() }
+    }
+}
 internal class SessionTrust(val authorize: () -> Unit, val sign: (BundleEntry) -> SignedScopedObservation,
     val verify: (SignedScopedObservation, ScopedLookup) -> Boolean)
 
@@ -76,7 +86,7 @@ internal object BundleSyncProtocol {
     private val random = SecureRandom()
 
     fun run(inputStream: InputStream, outputStream: OutputStream, client: Boolean, localId: String, peerId: String,
-        host: BundleHost, trust: SessionTrust, refs: List<String>, first: Int? = null, state: (String, SyncState) -> Unit) {
+        host: BundleHost, trust: SessionTrust, refs: BundleTurns, first: Int? = null, state: (String, SyncState) -> Unit) {
         val input = DataInputStream(inputStream); val output = DataOutputStream(outputStream.buffered(4096))
         trust.authorize()
         val nonce = ByteArray(32).also(random::nextBytes)
@@ -114,10 +124,13 @@ internal object BundleSyncProtocol {
     }
 
     private fun send(input: DataInputStream, output: DataOutputStream, secret: ByteArray, direction: String,
-        host: BundleHost, trust: SessionTrust, refs: List<String>, state: (String, SyncState) -> Unit) {
-        val batch = refs.take(MAX_BUNDLES)
-        output.writeByte(batch.size); output.flush()
-        batch.forEachIndexed { index, ref ->
+        host: BundleHost, trust: SessionTrust, refs: BundleTurns, state: (String, SyncState) -> Unit) {
+        val size = refs.size().coerceAtMost(MAX_BUNDLES)
+        output.writeByte(size); output.flush()
+        for (index in 0 until size) {
+            val ref = refs.next()
+            // No providers: the same as a bundle that StreamCore no longer knows.
+            if (ref == null) { output.writeByte(0); output.flush(); continue }
             val key = key(secret, direction, index)
             try {
                 trust.authorize()

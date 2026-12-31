@@ -1,6 +1,6 @@
 # Local endpoint discovery — v0.3.1-alpha (build 8)
 
-![Discovery and authentication](diagrams/lan-discovery.svg)
+![Discovery and authentication](../diagrams/lan-discovery.svg)
 
 DNS-SD/mDNS supplies untrusted location hints, not identity or authorization. The wire TLS and trust policy remain unchanged. No catalog data is sent.
 

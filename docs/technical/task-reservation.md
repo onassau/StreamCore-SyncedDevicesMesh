@@ -1,6 +1,6 @@
 # Distributed task reservation lab — v0.4.0-alpha (build 12)
 
-![Pair-scoped task reservation](diagrams/task-reservation.svg)
+![Pair-scoped task reservation](../diagrams/task-reservation.svg)
 
 ## Try it
 

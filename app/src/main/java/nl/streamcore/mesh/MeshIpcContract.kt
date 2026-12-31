@@ -10,7 +10,9 @@ object MeshIpcContract {
     const val RESPONSE = 100
     // Generic bundle knowledge v1. STATUS keeps its exact original response for older Core versions.
     const val CAPABILITIES = 110
+    /** Optional field "priority": 0 for work in the background, up to [MAX_PRIORITY] for what somebody waits for. */
     const val SYNC = 111
+    const val MAX_PRIORITY = 2
     const val SYNC_STATUS = 112
     const val DEVICES = 113
     const val PRESENCE = 114

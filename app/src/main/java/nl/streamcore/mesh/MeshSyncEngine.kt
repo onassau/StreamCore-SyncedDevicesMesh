@@ -48,13 +48,14 @@ internal class MeshSyncEngine internal constructor(private val context: Context,
         val trusted = peers().toSet()
         return queue.rows(ref).filter { it.peer in trusted }.map { device(it.peer, it.state, it.updatedAt) }
     }
-    /** Durable before returning. Null when no authorized device matches the selection. */
-    fun request(ref: String, targets: Set<String>): List<String>? {
+    /** Durable before returning. Null when no authorized device matches the selection. A higher [priority]
+     * goes before everything that already waits and does not wait for a session that is busy with it. */
+    fun request(ref: String, targets: Set<String>, priority: Int = 0): List<String>? {
         val selected = peers().filter { targets.isEmpty() || alias(it) in targets }
         if (selected.isEmpty()) return null
-        queue.plan(ref, selected, System.currentTimeMillis())
+        queue.plan(ref, selected, System.currentTimeMillis(), priority)
         schedule(true)
-        synchronized(this) { running }?.wake()
+        synchronized(this) { running }?.let { if (priority > 0) it.press(); it.wake() }
         return status(ref)
     }
     /** A device was just paired: look for it now instead of at the next round. */
@@ -84,6 +85,8 @@ internal class MeshSyncEngine internal constructor(private val context: Context,
         private val known = ConcurrentHashMap<String, String>()
         private val busy = ConcurrentHashMap.newKeySet<String>()
         private val sending = ConcurrentHashMap.newKeySet<String>()
+        /** Bundles that a session has in hand, so two sessions with one device never deliver the same one. */
+        private val flying = ConcurrentHashMap.newKeySet<String>()
         private val tried = ConcurrentHashMap<String, Long>()
         private val key = identity()
         @Volatile private var stopped = false
@@ -91,9 +94,38 @@ internal class MeshSyncEngine internal constructor(private val context: Context,
         fun start() {
             timer.execute { adapters.forEach { runCatching { it.start(this) } } }
             timer.scheduleWithFixedDelay({ runCatching { tick() } }, 0, 10, TimeUnit.SECONDS)
-            timer.scheduleWithFixedDelay({ runCatching { if (live.searching().isNotEmpty() && live.eager()) adapters.forEach { it.discover() } } }, 3, 3, TimeUnit.SECONDS)
+            timer.scheduleWithFixedDelay({ runCatching { if (live.searching().isNotEmpty() && live.eager() || pressing()) adapters.forEach { it.discover() } } }, 3, 3, TimeUnit.SECONDS)
         }
         @Volatile private var discovered = 0L
+        @Volatile private var pressUntil = 0L
+        fun press() { pressUntil = android.os.SystemClock.elapsedRealtime() + OutboundQueue.PRESSING }
+        private fun pressing() = android.os.SystemClock.elapsedRealtime() < pressUntil && peers().any(::pressing)
+        /** Something that somebody waits for could go to this device now, and no session has it in hand. */
+        private fun pressing(peer: String): Boolean {
+            val now = System.currentTimeMillis()
+            return queue.due(peer, now, OutboundQueue.MAX_REFS).any { it.pressing(now) && "$peer|${it.ref}" !in flying }
+        }
+        /** Chooses each bundle at its turn: the most urgent first. [urgent]: leave the rest to the session that already delivers. */
+        private inner class Turns(private val peer: String, private val urgent: Boolean) : BundleTurns {
+            private val taken = mutableSetOf<String>()
+            private var current: String? = null
+            private fun rows() = queue.due(peer, Long.MAX_VALUE, OutboundQueue.MAX_REFS).filter { row ->
+                // Asked again after its turn: that is a new delivery.
+                (!urgent || row.priority > 0) && (row.ref !in taken || row.state == SyncState.PLANNED) && "$peer|${row.ref}" !in flying
+            }
+            override fun size() = rows().size
+            override fun next(): String? {
+                end()
+                current = rows().firstOrNull { flying.add("$peer|${it.ref}") }?.ref
+                return current?.also(taken::add)
+            }
+            /** Anything not confirmed by the receiving Core returns to the queue with back-off. */
+            fun end() {
+                val ref = current ?: return; current = null
+                if (queue.rows(ref).any { it.peer == peer && it.state in setOf(SyncState.ACTIVE, SyncState.SENT) }) state(ref, peer, SyncState.WAITING)
+                flying.remove("$peer|$ref")
+            }
+        }
         private fun tick() {
             if (stopped) return
             adapters.forEach { runCatching { it.refresh() } }
@@ -106,7 +138,7 @@ internal class MeshSyncEngine internal constructor(private val context: Context,
             val elapsed = android.os.SystemClock.elapsedRealtime()
             if (due.isNotEmpty() && adapters.none { runCatching { it.available() }.getOrDefault(false) }) problem = SyncProblem.NO_NETWORK
             else if (due.isNotEmpty() && problem in setOf(null, SyncProblem.NO_NETWORK) && due.any { now - it.updatedAt > 12_000 }) problem = SyncProblem.NOT_FOUND
-            if (discovered == 0L || elapsed - discovered > (if (searching) 8_000L else if (due.isEmpty()) IDLE else 45_000L) || due.any { it.state == SyncState.PLANNED }) {
+            if (discovered == 0L || elapsed - discovered > (if (searching) 8_000L else if (due.isEmpty()) IDLE else 45_000L) || due.any { it.state == SyncState.PLANNED || it.pressing(now) }) {
                 discovered = elapsed
                 adapters.forEach { runCatching { it.discover() } }
             }
@@ -126,37 +158,44 @@ internal class MeshSyncEngine internal constructor(private val context: Context,
         override fun server(): SSLServerSocket = (key.pairedContext(membership).serverSocketFactory.createServerSocket() as SSLServerSocket).apply {
             enabledProtocols = arrayOf("TLSv1.3"); needClientAuth = true
         }
+        override fun waiting() = live.searching().isNotEmpty() || pending()
         override fun remembered() = peers().mapNotNull { p -> contacts.getString("host.$p", null)?.let { it to contacts.getInt("port.$p", LanBeacon.PORT) } }
         override fun accepted(socket: SSLSocket, allowed: () -> Boolean) = submit({ runCatching { socket.close() } }) {
-            session(allowed, {}) { cancel -> cancel.track(socket).apply { useClientMode = false; needClientAuth = true } }
+            if (session(allowed, {}) { cancel -> cancel.track(socket).apply { useClientMode = false; needClientAuth = true } }) wake()
         }
         override fun reachable(endpoint: String, address: InetAddress, port: Int, allowed: () -> Boolean, open: () -> Socket) {
             val now = android.os.SystemClock.elapsedRealtime()
             val searching = live.searching()
-            val pause = if (searching.isNotEmpty() && known[endpoint].let { it == null || it in searching }) LIVE_RETRY else if (pending()) RETRY else IDLE
-            if (stopped || peers().isEmpty() || tried[endpoint]?.let { now - it < pause } == true || !busy.add(endpoint)) return
+            val peer = known[endpoint]; val press = peer != null && pressing(peer)
+            // A device that is busy with a long delivery still takes a second connection for what cannot wait.
+            val slot = if (press && endpoint in busy) "$endpoint!" else endpoint
+            val pause = if (press || searching.isNotEmpty() && (peer == null || peer in searching)) LIVE_RETRY else if (pending()) RETRY else IDLE
+            if (stopped || peers().isEmpty() || tried[slot]?.let { now - it < pause } == true || !busy.add(slot)) return
             if (tried.size > 64) tried.clear()
-            tried[endpoint] = now
-            submit({ busy.remove(endpoint) }) {
-                try {
-                    session(allowed, { known[endpoint] = it }, { busy.remove(endpoint) }) { cancel ->
+            tried[slot] = now
+            submit({ busy.remove(slot) }) {
+                val more = try {
+                    session(allowed, { known[endpoint] = it }, { busy.remove(slot) }) { cancel ->
                         val raw = cancel.track(open())
                         raw.connect(InetSocketAddress(address, port), if (searching.isEmpty()) 8_000 else 4_000)
                         cancel.track(key.pairedContext(membership).socketFactory.createSocket(raw, address.hostAddress, port, true) as SSLSocket).apply { useClientMode = true }
                     }
-                } finally { busy.remove(endpoint) }
+                } finally { busy.remove(slot) }
+                // Only now is this device free for the next connection.
+                if (more) wake()
             }
         }
         private fun submit(rejected: () -> Unit, block: () -> Unit) {
             try { sessions.execute { runCatching(block) } } catch (_: RejectedExecutionException) { rejected() }
         }
 
-        private fun session(allowed: () -> Boolean, identified: (String) -> Unit, settled: () -> Unit = {}, connect: (ProbeCancellation) -> SSLSocket) {
+        /** True when more waits for this device than one session carries. */
+        private fun session(allowed: () -> Boolean, identified: (String) -> Unit, settled: () -> Unit = {}, connect: (ProbeCancellation) -> SSLSocket): Boolean {
             val cancel = ProbeCancellation(180_000)
             open[cancel] = ""
-            var owner: String? = null
+            var owner: String? = null; var turns: Turns? = null
             try {
-                if (stopped) return
+                if (stopped) return false
                 val socket = connect(cancel)
                 socket.enabledProtocols = arrayOf("TLSv1.3"); socket.soTimeout = 30_000
                 try { socket.startHandshake() } catch (e: javax.net.ssl.SSLException) { problem = SyncProblem.NOT_TRUSTED; throw e }
@@ -171,9 +210,10 @@ internal class MeshSyncEngine internal constructor(private val context: Context,
                 }
                 fun lasting() { cancel.keep(); socket.tcpNoDelay = true; socket.soTimeout = LiveProtocol.TIMEOUT_MS; settled() }
                 val client = socket.useClientMode
-                if (client && liveAllowed() && live.host(id, socket.inputStream, socket.outputStream, ::check, ::lasting, cancel::close)) return
+                // A room that waits for this device takes its connections, except for what somebody waits for as well.
+                if (client && !pressing(id) && liveAllowed() && live.host(id, socket.inputStream, socket.outputStream, ::check, ::lasting, cancel::close)) return false
                 val first = if (client) null else java.io.DataInputStream(socket.inputStream).readInt()
-                if (first == LiveProtocol.MAGIC) { live.guest(id, socket.inputStream, socket.outputStream, liveAllowed(), ::check, ::lasting, cancel::close); return }
+                if (first == LiveProtocol.MAGIC) { live.guest(id, socket.inputStream, socket.outputStream, liveAllowed(), ::check, ::lasting, cancel::close); return false }
                 val trust = SessionTrust(::check, { membership.signBundle(it, System.currentTimeMillis()) }, { observation, lookup ->
                     val signer = membership.trustedKey(id); val claim = observation.attestation.claim
                     val now = System.currentTimeMillis()
@@ -183,21 +223,23 @@ internal class MeshSyncEngine internal constructor(private val context: Context,
                     signer != null && claim.signer == id && claim.observedAt <= now + CLOCK_SKEW &&
                         ScopedObservationCrypto.verify(observation, signer, lookup, claim.household, maxOf(now, claim.observedAt))
                 })
-                // Both devices may connect at the same moment; one session delivers, the other only receives.
+                // Both devices may connect at the same moment; one session delivers, the other receives and
+                // delivers only what cannot wait for the first one.
                 if (sending.add(id)) owner = id
-                val refs = if (owner == null) emptyList() else queue.due(id, Long.MAX_VALUE).map { it.ref }
+                val brief = owner == null || client && live.wanted(id) != null
+                val mine = Turns(id, brief).also { turns = it }
                 BundleSyncProtocol.run(socket.inputStream, socket.outputStream, socket.useClientMode, membership.fingerprint, id,
-                    host, trust, refs, first) { ref, value -> state(ref, id, value); if (value == SyncState.WAITING) problem = SyncProblem.CORE }
+                    host, trust, mine, first) { ref, value -> state(ref, id, value); if (value == SyncState.WAITING) problem = SyncProblem.CORE }
                 // More than one bounded batch, or a request made while this session was running.
-                if (owner != null && queue.due(id, System.currentTimeMillis()).isNotEmpty()) wake()
+                mine.end()
+                return owner != null && queue.due(id, System.currentTimeMillis(), OutboundQueue.MAX_REFS).any { "$id|${it.ref}" !in flying }
             } catch (e: IncompatiblePeer) {
                 problem = SyncProblem.UPDATE
                 owner?.let { p -> queue.due(p, Long.MAX_VALUE).forEach { state(it.ref, p, SyncState.FAILED) } }
                 throw e
             } finally {
                 open.remove(cancel); cancel.close()
-                // Anything not confirmed by the receiving Core returns to the queue with back-off.
-                owner?.let { p -> sending.remove(p); queue.pending().filter { it.peer == p && it.state in setOf(SyncState.ACTIVE, SyncState.SENT) }.forEach { state(it.ref, p, SyncState.WAITING) } }
+                turns?.end(); owner?.let(sending::remove)
             }
         }
     }

@@ -1,6 +1,6 @@
 # Scope negotiation — v0.3.2-alpha (build 9)
 
-![Scope negotiation](diagrams/scope-negotiation.svg)
+![Scope negotiation](../diagrams/scope-negotiation.svg)
 
 This opt-in synthetic test extends the existing pinned TLS 1.3 connection, not the catalog. Both users select the scope test. The default fixtures have one shared and one unique item per device. Enable different provider on one device to deny before item exchange, or non-overlap on one device to return zero. Neither device imports data or persists the generated session tags.
 
@@ -27,4 +27,4 @@ Reference: [RFC 5869 HKDF](https://www.rfc-editor.org/rfc/rfc5869).
 
 ## v0.3.3 extension
 
-SCS1 remains the ephemeral overlap-only test. SCS2 uses magic 0x53435332, the same ephemeral overlap exchange, and an additional [isolated durable synthetic epoch/delta stage](lab-delta-exchange.md) only after overlap. No fallback between modes.
+SCS1 remains the ephemeral overlap-only test. SCS2 uses magic 0x53435332, the same ephemeral overlap exchange, and an additional [isolated durable synthetic epoch/delta stage](../history/lab-delta-exchange.md) only after overlap. No fallback between modes.
