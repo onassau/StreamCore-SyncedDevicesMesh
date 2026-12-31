@@ -62,7 +62,7 @@ The title travels as a token that only means something to a device with the same
 - Both devices need the same source. The other device never borrows yours.
 - The devices find each other when both are on and reachable. If StreamCore is closed there, Android decides when it may work, and the question can come later.
 - Favorites, your watchlist and what you finished do not travel yet, and a profile is not created on another device by itself. See the [roadmap](https://github.com/onassau/StreamCore/blob/develop/docs/development/roadmap.md#4-synced-devices-mesh-sdm).
-- It needs StreamCore from build 140, so it is in the development version. Not tested between physical devices yet.
+- It needs StreamCore v0.9.3 (test builds: from build 140) on both devices. Not tested between physical devices yet.
 
 ## Related
 

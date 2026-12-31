@@ -4,7 +4,7 @@
 
 **Your devices. One team. No server in between.**
 
-[![Signed release](docs/badges/release.svg)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1)
+[![Signed release](docs/badges/release.svg)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.2)
 [![Development version](docs/badges/development.svg)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop)
 [![Android CI (develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml)
 [![Core and Mesh end-to-end (develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/core-e2e.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/core-e2e.yml)
@@ -15,9 +15,9 @@ An add-on for [StreamCore](https://github.com/onassau/StreamCore/tree/develop#re
 | | Stable | In development |
 | --- | --- | --- |
 | Branch | [`main`](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/main) | [`develop`](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) |
-| Version | **v0.8.1** (build 22) | **v0.8.2** (build 25) |
-| Get it | [**Download the app**](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) | [Test build](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| What’s new | [Changes in v0.8.1](CHANGELOG.md#v081--a-smaller-app-signed-release--build-22) | [Changes in v0.8.2](CHANGELOG.md#v082--a-question-goes-first-development--build-25) |
+| Version | **v0.8.2** (build 25) | **v0.8.2** (build 25) |
+| Get it | [**Download the app**](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.2) | [Test build](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| What’s new | [Changes in v0.8.2](CHANGELOG.md#v082--a-question-goes-first-signed-release--build-25) | [Changes in v0.8.2](CHANGELOG.md#v082--a-question-goes-first-signed-release--build-25) |
 <!-- /version -->
 
 New here? Go to [Get started](#get-started). Test builds install next to the stable app: [how that works](docs/guide/installation.md#test-builds).
@@ -35,7 +35,7 @@ New here? Go to [Get started](#get-started). Test builds install next to the sta
 
 ### Start here. Finish there
 
-Battery empty, or a bigger screen at hand? Send the film to the tablet. It asks **Watch here?** once and goes on at the same minute. Nothing ever plays by itself. New in the development version.
+Battery empty, or a bigger screen at hand? Send the film to the tablet. It asks **Watch here?** once and goes on at the same minute. Nothing ever plays by itself.
 
 ![Send the film, the tablet asks, and it goes on where you were.](docs/diagrams/tour/watch.svg)
 
@@ -65,7 +65,7 @@ One device knows which film it is, with poster, story and cast. Press **Synchron
 
 ### Your order, everybody's order
 
-You put the films of a series in your own order, added one and left one out. Share it, and everyone who joins sees and edits the same list. Everybody is asked once and decides for themselves. New in the development version.
+You put the films of a series in your own order, added one and left one out. Share it, and everyone who joins sees and edits the same list. Everybody is asked once and decides for themselves.
 
 ![You make an order, the others are asked once, and everyone who joins sees the same list.](docs/diagrams/tour/share.svg)
 
@@ -95,7 +95,7 @@ What you send waits on your device and goes out when the other one is back. Woul
 
 ### A question does not stand in line
 
-Your devices are still exchanging a whole catalog, and you send a film to the tablet. It asks **Watch here?** right away; the rest goes on after it. New in the development version.
+Your devices are still exchanging a whole catalog, and you send a film to the tablet. It asks **Watch here?** right away; the rest goes on after it.
 
 ![Before, the question waited behind the long synchronization; now it goes first.](docs/diagrams/tour/first.svg)
 
@@ -125,21 +125,19 @@ Once on every device. After that they find each other.
 
 ![Install on every device, pair by touch or code, press synchronize on a film.](docs/diagrams/tour/start.svg)
 
-1. **Install.** Put [Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) next to [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.8.1) on every device, all on the same Wi-Fi.
+1. **Install.** Put [Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.2) next to [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.9.3) on every device, all on the same Wi-Fi.
 2. **Pair.** Open Mesh on two devices and hold them together, or scan the code.
 3. **Connect.** StreamCore finds the add-on and asks you once whether to trust it. [Step by step](docs/guide/installation.md)
 
 ## Latest release notes
 
-**v0.8.1 (build 22), stable, 26 December 2026**
-
-- The same functions in a download of about 3 MB instead of 22.
-- Everything from v0.8.0: synchronize films, pair by touch and swipe together.
-
-**v0.8.2 (build 25), in development**
+**v0.8.2 (build 25), stable, 31 December 2026**
 
 - "Watch here?" goes first, also during a long synchronization.
-- With the development version of StreamCore: watch on another device, continue everywhere and share film series.
+- Together with StreamCore v0.9.3: watch on another device, continue everywhere and share film series.
+- Less work with a dark screen.
+
+[The full release notes](docs/releases/v0.8.2.md). The release before this one is [v0.8.1](docs/releases/v0.8.1.md).
 
 Tested automatically with two test devices; [Wi-Fi and touch pairing between real devices still have to be confirmed](docs/technical/bundle-sync.md#what-is-proven). [All changes, version by version](CHANGELOG.md)
 

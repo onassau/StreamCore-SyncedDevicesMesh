@@ -2,7 +2,9 @@
 
 Newest version first. Every heading says whether it is a signed release or a version in development. New here? The [README](README.md) shows what the app does.
 
-## v0.8.2 — A question goes first (development · build 25)
+## v0.8.2 — A question goes first (signed release · build 25)
+
+Published on 31 December 2026.
 
 - **"Watch here?" no longer waits** behind a long synchronization. The question and the answer go first, the rest follows.
 - **What you send with a button** goes before the automatic part.
