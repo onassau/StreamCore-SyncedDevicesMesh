@@ -2,7 +2,7 @@
 
 Development increment v0.2.2-alpha (build 5). Core is the only owner of the media library; Mesh must never maintain a duplicate IPTV catalog, metadata cache, posters, bundling state, credentials or profile history.
 
-![Delta journal lifecycle](diagrams/delta-journal.svg)
+![Delta journal lifecycle](../diagrams/delta-journal.svg)
 
 ## Implemented primitives
 
@@ -25,7 +25,7 @@ Synthetic unit and Android instrumentation fixtures cover codec compatibility, d
 
 ## v0.3.3 synthetic transport adapter
 
-The [signed delta lab](lab-delta-exchange.md) exercises the journal in an isolated synthetic database with separate encryption key. The peer receipt confirms journal acceptance or duplicate only, never a Core acknowledgment. Repeated same-day signed observations have the same event ID and cannot resurrect an acknowledged or discarded payload. Epoch reset discards pending synthetic payloads from that peer; existing minimal receipts expire normally. No production transport or Core adapter is exposed.
+The [signed delta lab](../history/lab-delta-exchange.md) exercises the journal in an isolated synthetic database with separate encryption key. The peer receipt confirms journal acceptance or duplicate only, never a Core acknowledgment. Repeated same-day signed observations have the same event ID and cannot resurrect an acknowledged or discarded payload. Epoch reset discards pending synthetic payloads from that peer; existing minimal receipts expire normally. No production transport or Core adapter is exposed.
 
 ## v0.3.4 receipt reconciliation
 

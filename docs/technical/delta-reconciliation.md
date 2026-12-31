@@ -1,6 +1,6 @@
 # Incremental delta reconciliation — v0.3.4-alpha (build 11)
 
-![Merkle page reconciliation](diagrams/delta-reconciliation.svg)
+![Merkle page reconciliation](../diagrams/delta-reconciliation.svg)
 
 ## Try it
 
@@ -8,7 +8,7 @@ Pair and select the peer on both devices, enable synthetic provider overlap and 
 
 ## Wire version SCS3
 
-Magic 0x53435333 signals this mode. Mutual key-pinned TLS, [provider/item overlap](scope-negotiation.md), and [persistent pair epoch](lab-delta-exchange.md) must succeed first. Older SCS2 lab peers are incompatible; no downgrade. Epoch key storage stays compatible.
+Magic 0x53435333 signals this mode. Mutual key-pinned TLS, [provider/item overlap](scope-negotiation.md), and [persistent pair epoch](../history/lab-delta-exchange.md) must succeed first. Older SCS2 lab peers are incompatible; no downgrade. Epoch key storage stays compatible.
 
 One page per sender, client first then listener. All integers unsigned big-endian.
 

@@ -2,7 +2,7 @@
 
 Owner decision, 23 December 2026: the long-term product family includes Android phones/tablets/TV, Apple iOS/iPadOS, LG webOS, Samsung Tizen, Windows and potentially additional platforms. Android remains the only implementation target for the current increment. This is a normative architecture boundary, not a claim that those platforms already work or support every API.
 
-![Platform-neutral boundaries](diagrams/platform-adapters.svg)
+![Platform-neutral boundaries](../diagrams/platform-adapters.svg)
 
 ## Stable shared contract vs replaceable platform implementation
 

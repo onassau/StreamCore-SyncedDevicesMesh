@@ -2,7 +2,7 @@
 
 > Historical pilot. STATUS and operation 90 are unchanged for older StreamCore versions. Real knowledge uses [bundle synchronization](bundle-sync.md).
 
-![IPC pilot](diagrams/host-ipc-pilot.svg)
+![IPC pilot](../diagrams/host-ipc-pilot.svg)
 
 Core discovers the generic service action and pins the current component and signer set. Explicit setup uses Android callingPackage from startActivityForResult; Mesh independently displays and persists the current host signer set only after confirmation, and allows revocation. Messenger requests verify the current unique UID/package/signer, before reading a strict two-field envelope (version, UUID). Core verifies response UID, signer, component, version and correlation. No network role for Binder.
 
@@ -28,6 +28,6 @@ Neither app contains a fixed fingerprint of the other. StreamCore stays unaware 
 
 After moving from a test build to a signed release, or back, the certificate changes. Choose the add-on again in StreamCore and allow access once more.
 
-To check a download yourself, compare the certificate with the [published fingerprint](release-process.md#signing-identity).
+To check a download yourself, compare the certificate with the [published fingerprint](../release-process.md#signing-identity).
 
 Proof: `MeshHostGrantTest` (unknown, changed, shared-user and wrong callers) and the workflow **Core and Mesh end-to-end**, where all apps have different certificates and both a counterfeit StreamCore and a counterfeit Mesh with the right package name are refused.

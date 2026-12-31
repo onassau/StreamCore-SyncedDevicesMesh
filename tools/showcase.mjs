@@ -28,6 +28,10 @@ const panels={
   en:['StreamCore<br>decides.<br>Mesh delivers.','No second catalog, no server and nothing to sign up for.']},
  start:{glow:['#4b2fb0','#0d7a55'],phones:['own-welcome','own-pairing'],
   en:['Install. Pair.<br>Never again.','On every device once. After that they find each other on your own Wi-Fi.']},
+ watch:{glow:['#0f7f94','#0d7a55'],phones:['watch-choose','watch-call'],
+  en:['Start here.<br>Finish there.','Battery empty? Send the film to the tablet. It asks once, and goes on at the same minute.']},
+ share:{glow:['#1c5f8f','#b85a86'],phones:['share-settings','share-offer'],
+  en:['Your order.<br>Everybody’s<br>order.','Put the films of a series in your own order. The others are asked once, and then see the same.']},
 }
 const phone=(name,i,n,h)=>{const mid=(n-1)/2,side=n===3?Math.abs(i-mid):0,w=h*411/891
  return `<div class="phone" style="width:${w}px;height:${h}px;z-index:${10-side};transform:translateY(${n===2?(i?34:-34):side?46:0}px) scale(${side?.86:1});margin:0 ${n===3?-w*.045:16}px"><img src="${data(path.join(screens,name+'.png'),'image/png')}"></div>`}
