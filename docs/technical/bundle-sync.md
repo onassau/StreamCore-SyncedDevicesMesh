@@ -72,6 +72,8 @@ These times say something about the order, not about your Wi-Fi.
 
 Routers and Android versions block different things, so a device tries three ways: DNS-SD, one small broadcast inside the subnet (UDP 47811, without a name or identity), and the address where a paired device answered before. Each gives a hint only; the pinned TLS session decides. An IPv6-first answer, a dropped multicast packet or a busy Android resolver no longer hides a device. An idle device announces itself every five minutes and collects what waits for it.
 
+With a dark screen and nothing waiting, a device no longer listens to every announcement in the network (from build 25), because each one wakes the processor. It still answers at its known address, and announces itself at once when it gets another one. When both changed at the same time, they meet at the next announcement.
+
 The app shows the last contact per device and the most likely reason when delivery waits: no network, not found, not trusted, different version, or StreamCore not available. A guest network or "client isolation" on the router still separates devices.
 
 Two devices meet only when both are active at the same time. Without the always-available mode, open StreamCore on the receiving device to collect waiting knowledge.
