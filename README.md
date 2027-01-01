@@ -125,7 +125,7 @@ Once on every device. After that they find each other.
 
 ![Install on every device, pair by touch or code, press synchronize on a film.](docs/diagrams/tour/start.svg)
 
-1. **Install.** Put [Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.2) next to [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.9.3) on every device, all on the same Wi-Fi.
+1. **Install.** Put [Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.2) next to [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.9.4) on every device, all on the same Wi-Fi.
 2. **Pair.** Open Mesh on two devices and hold them together, or scan the code.
 3. **Connect.** StreamCore finds the add-on and asks you once whether to trust it. [Step by step](docs/guide/installation.md)
 
